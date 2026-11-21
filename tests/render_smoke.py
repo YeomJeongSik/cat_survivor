@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUTPUT=ROOT/'output/preview2_step3/regression'
 OUTPUT.mkdir(parents=True,exist_ok=True)
 sys.path.insert(0,str(ROOT))
-from game.app import App, capture, p, native
+from game.app import App, capture, p, native, CONTROLS_BUTTON
 from game.model import Enemy, SKINS, DEATH_SECONDS, WORLD_WIDTH
 from game.audio import COMBAT_SOUNDS, CHANNELS
 
@@ -40,20 +40,26 @@ def main():
             event=p.SDL_Event()
             event.type=p.SDL_MOUSEBUTTONDOWN
             event.button.button=p.SDL_BUTTON_LEFT
-            event.button.x,event.button.y=WORLD_WIDTH//2+135,640-155
+            controls_x=(CONTROLS_BUTTON[0]+CONTROLS_BUTTON[2])/2
+            controls_y=(CONTROLS_BUTTON[1]+CONTROLS_BUTTON[3])/2
+            event.button.x,event.button.y=round((WORLD_WIDTH-960)/2+controls_x),round(640-controls_y)
             p.SDL_PushEvent(ctypes.byref(event))
             app.events()
             assert app.controls_popup
+            event.type=p.SDL_MOUSEBUTTONUP
+            p.SDL_PushEvent(ctypes.byref(event))
+            app.events()
             app.draw()
             capture(OUTPUT/'title_controls.png')
             app.click(480,320)
             assert app.controls_popup
-            app.click(480,155)
+            app.click(controls_x,controls_y)
             assert not app.controls_popup
-            app.click(480,155)
+            app.click(controls_x,controls_y)
             app.click(20,20)
             assert not app.controls_popup and app.scene=='TITLE'
             app.show_title()  # Repeated menu clicks must remain harmless.
+            app.enter_lobby()
             app.start()
             app.world.cat.x,app.world.cat.y=288,195
             for event_type,key in ((p.SDL_KEYDOWN,p.SDLK_s),(p.SDL_KEYDOWN,p.SDLK_SPACE)):
@@ -71,6 +77,7 @@ def main():
             app.events()
             assert 'down' not in app.keys
             app.start()
+            app.world.stats['unlock']=True
             def mouse(event_type,x,y,button=p.SDL_BUTTON_LEFT):
                 event=p.SDL_Event()
                 event.type=event_type
@@ -81,13 +88,13 @@ def main():
                 p.SDL_PushEvent(ctypes.byref(event))
                 app.events()
             mouse(p.SDL_MOUSEBUTTONDOWN,850,350)
-            assert app.world.cat.ammo==3 and 'shoot' in app.keys
+            assert app.world.cat.ammo==2 and 'shoot' in app.keys
             bullet=app.world.projectiles[0]
             direction=(bullet.dx,bullet.dy)
             mouse(p.SDL_MOUSEMOTION,50,250)
-            app.update(.26)
+            app.update(.31)
             assert (bullet.dx,bullet.dy)==direction
-            assert app.world.cat.ammo==2
+            assert app.world.cat.ammo==1
             mouse(p.SDL_MOUSEBUTTONUP,50,250)
             assert 'shoot' not in app.keys
             app.world.cat.pierce_charges=1

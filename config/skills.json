@@ -1,0 +1,2165 @@
+{
+  "nabi": [
+    {
+      "id": "hp",
+      "name": "으..프로틴..!",
+      "description": "최대 HP가 스킬 레벨마다 1 증가한다. 초기 HP 2에서 최대 레벨에 HP 5가 된다.",
+      "levels": [
+        "HP가 3이 된다.",
+        "HP가 4가 된다.",
+        "HP가 5가 된다."
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "regen",
+      "name": "자연치유",
+      "description": "레벨에 따른 주기마다 HP를 1 회복하는 패시브 스킬. 최대 HP를 초과하여 회복할 수 없다. 회복 주기는 180/150/120초이다.",
+      "levels": [
+        "180",
+        "150",
+        "120"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "leech",
+      "name": "피비린내다..",
+      "description": "직접 적중 시 확률로 HP 1 회복. 모든 공격이 3초의 판정 간격을 공유합니다. 최대 HP를 넘지 않습니다.",
+      "levels": [
+        "0.2%",
+        "0.4%",
+        "0.6%",
+        "0.8%",
+        "1.0%"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "blood",
+      "name": "피가 부족해..",
+      "description": "레벨별 주기마다 20초 동안 흡혈 확률을 2배로 만든다. 주기는 120/100/80초이다. 아이템의 흡혈 확률 효과를 적용한 뒤 최종적으로 2배 처리하며, 버프는 중첩되거나 영구 누적되지 않는다. 두 선행 스킬을 모두 1레벨 이상 습득해야 한다.",
+      "levels": [
+        "120초",
+        "100초",
+        "80초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "leech": 1,
+        "regen": 1
+      }
+    },
+    {
+      "id": "dash",
+      "name": "냥자강",
+      "description": "연속으로 사용할 수 있는 대쉬 횟수가 증가한다. 기본 1회에서 1레벨 2회, 2레벨 3회로 증가한다.",
+      "levels": [
+        "대쉬 2개",
+        "대쉬 3개"
+      ],
+      "costs": [
+        3,
+        3
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "dash_cd",
+      "name": "터보 위장",
+      "description": "레벨당 대쉬 쿨타임 지수 -1. 최대 강화 시 100→97.",
+      "levels": [
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "dash_range",
+      "name": "그건 제 잔상입니다만",
+      "description": "레벨당 대쉬 거리 지수 +1. 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "attack",
+      "name": "숙련된 조교",
+      "description": "레벨마다 전체 공격력 +1. 최대 +5.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "crit",
+      "name": "치명적이군",
+      "description": "레벨당 치명타 확률 +1%p, 최대 +5%p. 아이템 확률 증가는 별도 기획.",
+      "levels": [
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p"
+      ],
+      "costs": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "crit_damage",
+      "name": "강렬하군",
+      "description": "레벨마다 치명타 피해 보정 +2. 최대 +10. 치명타 배율은 1.5에 보정 비율을 곱합니다.",
+      "levels": [
+        "+2",
+        "+2",
+        "+2",
+        "+2",
+        "+2"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "jump",
+      "name": "Jump Jump!",
+      "description": "연속 점프 가능 횟수가 증가한다. 기본 1단 점프에서 1레벨 2단, 2레벨 3단 점프가 가능해진다.",
+      "levels": [
+        "점프 최대 2단 점프 가능",
+        "점프 최대 3단 점프 가능"
+      ],
+      "costs": [
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "move",
+      "name": "누구보다 빠르게 남들과는 다르게",
+      "description": "레벨당 이동속도 지수 +1, 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "ammo",
+      "name": "평타 저장 증가",
+      "description": "평타 최대 저장 수. 시작은 3개, 추가 칸은 비어 있음.",
+      "levels": [
+        "저장 4개",
+        "5개",
+        "6개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "basic_damage",
+      "name": "평타 공격력",
+      "description": "기본 A×0.50에서 소폭 강화.",
+      "levels": [
+        "공격력의 51%",
+        "공격력의 52%",
+        "공격력의 53%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "spread",
+      "name": "3방향 발사",
+      "description": "입력당 한 번 판정하여 정면과 좌우 27.5도로 세 발 발사. 자원은 한 발만 소모합니다.",
+      "levels": [
+        "1%",
+        "2%",
+        "3%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "free",
+      "name": "츄르 소모 면제",
+      "description": "평타 입력당 판정, 성공 시 저장 1발 미차감. 저장 0이면 공격 불가.",
+      "levels": [
+        "0.5%",
+        "1.0%",
+        "1.5%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "size",
+      "name": "통통한 발바닥",
+      "description": "평타 투사체 크기 지수, 그림·판정 일치.",
+      "levels": [
+        "크기 105",
+        "110",
+        "115"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "unlock",
+      "name": "관통 발바닥",
+      "description": "큰 관통 발바닥 투사체 사용.",
+      "levels": [
+        "우클릭 해금"
+      ],
+      "costs": [
+        1
+      ],
+      "group": "special",
+      "parents": {}
+    },
+    {
+      "id": "stock",
+      "name": "우클릭 저장 증가",
+      "description": "특수 스킬 최대 저장 수.",
+      "levels": [
+        "저장 3개",
+        "4개",
+        "5개"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "cost",
+      "name": "우클릭 충전 절약",
+      "description": "기본 5개에서 감소.",
+      "levels": [
+        "충전 츄르 4개",
+        "3개",
+        "2개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "minis",
+      "name": "유도 미니 탄환",
+      "description": "우클릭 시 유도탄 추가 발사. 탄환당 공격력의 2%. 대상이 없으면 조준 방향으로 직진합니다.",
+      "levels": [
+        "1개",
+        "2개",
+        "3개"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "mini_damage",
+      "name": "작은 발바닥의 힘",
+      "description": "미니 탄환 피해 계수 교체. 유도 미니 탄환 1레벨 선행.",
+      "levels": [
+        "미니 탄환 공격력의 2.5%",
+        "공격력의 3%",
+        "공격력의 3.5%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "minis": 1
+      }
+    },
+    {
+      "id": "special_size",
+      "name": "큰 발바닥 크기",
+      "description": "우클릭 본체 크기 지수. 기본 100.",
+      "levels": [
+        "크기 105",
+        "110",
+        "115"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "special_damage",
+      "name": "관통탄 공격력",
+      "description": "우클릭 본체만 강화. 미니 탄환과 별개.",
+      "levels": [
+        "본체 공격력의 72%",
+        "공격력의 74%",
+        "공격력의 76%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    }
+  ],
+  "baby": [
+    {
+      "id": "hp",
+      "name": "으..프로틴..!",
+      "description": "최대 HP가 스킬 레벨마다 1 증가한다. 초기 HP 2에서 최대 레벨에 HP 5가 된다.",
+      "levels": [
+        "HP가 3이 된다.",
+        "HP가 4가 된다.",
+        "HP가 5가 된다."
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "regen",
+      "name": "자연치유",
+      "description": "레벨에 따른 주기마다 HP를 1 회복하는 패시브 스킬. 최대 HP를 초과하여 회복할 수 없다. 회복 주기는 180/150/120초이다.",
+      "levels": [
+        "180",
+        "150",
+        "120"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "leech",
+      "name": "피비린내다..",
+      "description": "직접 적중 시 확률로 HP 1 회복. 모든 공격이 3초의 판정 간격을 공유합니다. 최대 HP를 넘지 않습니다.",
+      "levels": [
+        "0.2%",
+        "0.4%",
+        "0.6%",
+        "0.8%",
+        "1.0%"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "blood",
+      "name": "피가 부족해..",
+      "description": "레벨별 주기마다 20초 동안 흡혈 확률을 2배로 만든다. 주기는 120/100/80초이다. 아이템의 흡혈 확률 효과를 적용한 뒤 최종적으로 2배 처리하며, 버프는 중첩되거나 영구 누적되지 않는다. 두 선행 스킬을 모두 1레벨 이상 습득해야 한다.",
+      "levels": [
+        "120초",
+        "100초",
+        "80초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "leech": 1,
+        "regen": 1
+      }
+    },
+    {
+      "id": "dash",
+      "name": "냥자강",
+      "description": "연속으로 사용할 수 있는 대쉬 횟수가 증가한다. 기본 1회에서 1레벨 2회, 2레벨 3회로 증가한다.",
+      "levels": [
+        "대쉬 2개",
+        "대쉬 3개"
+      ],
+      "costs": [
+        3,
+        3
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "dash_cd",
+      "name": "터보 위장",
+      "description": "레벨당 대쉬 쿨타임 지수 -1. 최대 강화 시 100→97.",
+      "levels": [
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "dash_range",
+      "name": "그건 제 잔상입니다만",
+      "description": "레벨당 대쉬 거리 지수 +1. 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "attack",
+      "name": "숙련된 조교",
+      "description": "레벨마다 전체 공격력 +1. 최대 +5.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "crit",
+      "name": "치명적이군",
+      "description": "레벨당 치명타 확률 +1%p, 최대 +5%p. 아이템 확률 증가는 별도 기획.",
+      "levels": [
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p"
+      ],
+      "costs": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "crit_damage",
+      "name": "강렬하군",
+      "description": "레벨마다 치명타 피해 보정 +2. 최대 +10. 치명타 배율은 1.5에 보정 비율을 곱합니다.",
+      "levels": [
+        "+2",
+        "+2",
+        "+2",
+        "+2",
+        "+2"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "jump",
+      "name": "Jump Jump!",
+      "description": "연속 점프 가능 횟수가 증가한다. 기본 1단 점프에서 1레벨 2단, 2레벨 3단 점프가 가능해진다.",
+      "levels": [
+        "점프 최대 2단 점프 가능",
+        "점프 최대 3단 점프 가능"
+      ],
+      "costs": [
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "move",
+      "name": "누구보다 빠르게 남들과는 다르게",
+      "description": "레벨당 이동속도 지수 +1, 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "interval",
+      "name": "울음 준비",
+      "description": "기본 3초에서 소폭 감소.",
+      "levels": [
+        "주기 2.95초",
+        "2.90초",
+        "2.85초"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "range",
+      "name": "멀리 들리는 응애",
+      "description": "울음의 기본 반경.",
+      "levels": [
+        "반경 90px",
+        "95px",
+        "100px"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "double",
+      "name": "두 번씩 응애",
+      "description": "첫 울음 0.3초 뒤 현재 위치에서 한 번 더 공격합니다. 피해와 반경은 첫 울음 기준이며, 종료 보너스는 복사하지 않습니다.",
+      "levels": [
+        "2타는 기본 1타 피해의 10%",
+        "15%",
+        "20%"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "basic_damage",
+      "name": "쪼꼬만 사자",
+      "description": "울음 기본 피해를 높입니다. 츄르 1개를 먹을 때마다 공격력의 0.03%가 추가로 쌓입니다.",
+      "levels": [
+        "기본 피해 41%",
+        "기본 피해 42%",
+        "기본 피해 43%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "unlock",
+      "name": "응애 폭주",
+      "description": "4초 동안 울음 대기시간 진행 속도 1.1배. 남은 타이머를 초기화하지 않습니다. 츄르 8개당 충전, 최대 저장 2개.",
+      "levels": [
+        "우클릭 해금"
+      ],
+      "costs": [
+        1
+      ],
+      "group": "special",
+      "parents": {}
+    },
+    {
+      "id": "duration",
+      "name": "아직 안 끝났다냥",
+      "description": "폭주 지속시간이 늘어납니다. 기본 4초.",
+      "levels": [
+        "폭주 4.2초",
+        "4.4초",
+        "4.6초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "cost",
+      "name": "작은 배 큰 효율",
+      "description": "기본 충전 비용 8개에서 감소.",
+      "levels": [
+        "충전 츄르 7개",
+        "6개",
+        "5개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "boost_speed",
+      "name": "숨 안 쉬고 응애",
+      "description": "초기 ×1.10을 교체. 대기시간을 초기화하지 않음.",
+      "levels": [
+        "진행 속도 ×1.12",
+        "×1.14",
+        "×1.16"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "boost_range",
+      "name": "온 동네에 응애",
+      "description": "폭주 중만 기본 반경에 배율 적용.",
+      "levels": [
+        "폭주 반경 ×1.02",
+        "×1.04",
+        "×1.06"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "final",
+      "name": "마지막 한마디",
+      "description": "폭주 종료 후 새로 시작하는 다음 울음의 첫 타격만 강화합니다.",
+      "levels": [
+        "다음 1타 피해 +2%",
+        "+4%",
+        "+6%"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    }
+  ],
+  "witch": [
+    {
+      "id": "hp",
+      "name": "으..프로틴..!",
+      "description": "최대 HP가 스킬 레벨마다 1 증가한다. 초기 HP 2에서 최대 레벨에 HP 5가 된다.",
+      "levels": [
+        "HP가 3이 된다.",
+        "HP가 4가 된다.",
+        "HP가 5가 된다."
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "regen",
+      "name": "자연치유",
+      "description": "레벨에 따른 주기마다 HP를 1 회복하는 패시브 스킬. 최대 HP를 초과하여 회복할 수 없다. 회복 주기는 180/150/120초이다.",
+      "levels": [
+        "180",
+        "150",
+        "120"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "leech",
+      "name": "피비린내다..",
+      "description": "직접 적중 시 확률로 HP 1 회복. 모든 공격이 3초의 판정 간격을 공유합니다. 최대 HP를 넘지 않습니다.",
+      "levels": [
+        "0.2%",
+        "0.4%",
+        "0.6%",
+        "0.8%",
+        "1.0%"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "blood",
+      "name": "피가 부족해..",
+      "description": "레벨별 주기마다 20초 동안 흡혈 확률을 2배로 만든다. 주기는 120/100/80초이다. 아이템의 흡혈 확률 효과를 적용한 뒤 최종적으로 2배 처리하며, 버프는 중첩되거나 영구 누적되지 않는다. 두 선행 스킬을 모두 1레벨 이상 습득해야 한다.",
+      "levels": [
+        "120초",
+        "100초",
+        "80초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "leech": 1,
+        "regen": 1
+      }
+    },
+    {
+      "id": "dash",
+      "name": "냥자강",
+      "description": "연속으로 사용할 수 있는 대쉬 횟수가 증가한다. 기본 1회에서 1레벨 2회, 2레벨 3회로 증가한다.",
+      "levels": [
+        "대쉬 2개",
+        "대쉬 3개"
+      ],
+      "costs": [
+        3,
+        3
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "dash_cd",
+      "name": "터보 위장",
+      "description": "레벨당 대쉬 쿨타임 지수 -1. 최대 강화 시 100→97.",
+      "levels": [
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "dash_range",
+      "name": "그건 제 잔상입니다만",
+      "description": "레벨당 대쉬 거리 지수 +1. 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "attack",
+      "name": "숙련된 조교",
+      "description": "레벨마다 전체 공격력 +1. 최대 +5.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "crit",
+      "name": "치명적이군",
+      "description": "레벨당 치명타 확률 +1%p, 최대 +5%p. 아이템 확률 증가는 별도 기획.",
+      "levels": [
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p"
+      ],
+      "costs": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "crit_damage",
+      "name": "강렬하군",
+      "description": "레벨마다 치명타 피해 보정 +2. 최대 +10. 치명타 배율은 1.5에 보정 비율을 곱합니다.",
+      "levels": [
+        "+2",
+        "+2",
+        "+2",
+        "+2",
+        "+2"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "jump",
+      "name": "Jump Jump!",
+      "description": "연속 점프 가능 횟수가 증가한다. 기본 1단 점프에서 1레벨 2단, 2레벨 3단 점프가 가능해진다.",
+      "levels": [
+        "점프 최대 2단 점프 가능",
+        "점프 최대 3단 점프 가능"
+      ],
+      "costs": [
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "move",
+      "name": "누구보다 빠르게 남들과는 다르게",
+      "description": "레벨당 이동속도 지수 +1, 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "orbs",
+      "name": "예언구의 동료",
+      "description": "원 둘레에 균등 간격 배치. 각각 적중 가능.",
+      "levels": [
+        "구슬 2개",
+        "3개",
+        "4개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "orbit_speed",
+      "name": "별의 공전",
+      "description": "평상시 한 바퀴 시간. 특수는 각속도 배율을 적용, 공용 이동속도와 독립.",
+      "levels": [
+        "1회전 2.35초",
+        "2.30초",
+        "2.25초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "basic_damage",
+      "name": "작은 빛의 힘",
+      "description": "예언구 기본 피해를 높입니다. 츄르로 쌓은 추가 피해는 그대로 유지됩니다.",
+      "levels": [
+        "기본 피해 21%",
+        "기본 피해 22%",
+        "기본 피해 23%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "growth",
+      "name": "츄르를 먹는 별",
+      "description": "이번 판 츄르 누적 획득 1개당 피해 성장량. 소비해도 성장은 유지되며 판 종료 시 초기화됩니다.",
+      "levels": [
+        "츄르당 피해 +0.03%",
+        "츄르당 피해 +0.04%",
+        "츄르당 피해 +0.05%"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "unlock",
+      "name": "예언의 확장",
+      "description": "1초 동안 반경과 회전 속도가 증가하고 유지 후 0.25초에 복귀합니다. 기본 총 4초. 츄르 15개당 충전, 최대 저장 2개.",
+      "levels": [
+        "우클릭 해금"
+      ],
+      "costs": [
+        1
+      ],
+      "group": "special",
+      "parents": {}
+    },
+    {
+      "id": "duration",
+      "name": "긴 예언",
+      "description": "확대 1초·복귀 0.25초 고정. 유지시간=총시간-1.25초.",
+      "levels": [
+        "총 4.2초",
+        "4.4초",
+        "4.6초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "cost",
+      "name": "알뜰한 마력",
+      "description": "초기 츄르 15개에서 감소.",
+      "levels": [
+        "충전 츄르 14개",
+        "13개",
+        "12개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "boost_speed",
+      "name": "급속 공전",
+      "description": "순간 변경 없음. 1초에 걸쳐 도달, 유지 후 0.25초 동안 기본 각속도로 복귀.",
+      "levels": [
+        "최대 각속도 ×1.12",
+        "×1.14",
+        "×1.16"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "boost_range",
+      "name": "더 먼 미래",
+      "description": "1초에 걸쳐 확장, 유지 후 0.25초 동안 기본 반경으로 복귀.",
+      "levels": [
+        "최대 반경 ×1.22",
+        "×1.24",
+        "×1.26"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "recall",
+      "name": "운명의 회수",
+      "description": "복귀 경로에 닿은 적에게 구슬 피해의 일부를 추가로 가합니다. 복귀 전체에서 적당 한 번만 적용합니다.",
+      "levels": [
+        "구슬 피해의 5%",
+        "7.5%",
+        "10%"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    }
+  ],
+  "ninja": [
+    {
+      "id": "hp",
+      "name": "으..프로틴..!",
+      "description": "최대 HP가 스킬 레벨마다 1 증가한다. 초기 HP 2에서 최대 레벨에 HP 5가 된다.",
+      "levels": [
+        "HP가 3이 된다.",
+        "HP가 4가 된다.",
+        "HP가 5가 된다."
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "regen",
+      "name": "자연치유",
+      "description": "레벨에 따른 주기마다 HP를 1 회복하는 패시브 스킬. 최대 HP를 초과하여 회복할 수 없다. 회복 주기는 180/150/120초이다.",
+      "levels": [
+        "180",
+        "150",
+        "120"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "leech",
+      "name": "피비린내다..",
+      "description": "직접 적중 시 확률로 HP 1 회복. 모든 공격이 3초의 판정 간격을 공유합니다. 최대 HP를 넘지 않습니다.",
+      "levels": [
+        "0.2%",
+        "0.4%",
+        "0.6%",
+        "0.8%",
+        "1.0%"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "blood",
+      "name": "피가 부족해..",
+      "description": "레벨별 주기마다 20초 동안 흡혈 확률을 2배로 만든다. 주기는 120/100/80초이다. 아이템의 흡혈 확률 효과를 적용한 뒤 최종적으로 2배 처리하며, 버프는 중첩되거나 영구 누적되지 않는다. 두 선행 스킬을 모두 1레벨 이상 습득해야 한다.",
+      "levels": [
+        "120초",
+        "100초",
+        "80초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "leech": 1,
+        "regen": 1
+      }
+    },
+    {
+      "id": "dash",
+      "name": "냥자강",
+      "description": "연속으로 사용할 수 있는 대쉬 횟수가 증가한다. 기본 1회에서 1레벨 2회, 2레벨 3회로 증가한다.",
+      "levels": [
+        "대쉬 2개",
+        "대쉬 3개"
+      ],
+      "costs": [
+        3,
+        3
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "dash_cd",
+      "name": "터보 위장",
+      "description": "레벨당 대쉬 쿨타임 지수 -1. 최대 강화 시 100→97.",
+      "levels": [
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "dash_range",
+      "name": "그건 제 잔상입니다만",
+      "description": "레벨당 대쉬 거리 지수 +1. 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "attack",
+      "name": "숙련된 조교",
+      "description": "레벨마다 전체 공격력 +1. 최대 +5.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "crit",
+      "name": "치명적이군",
+      "description": "레벨당 치명타 확률 +1%p, 최대 +5%p. 아이템 확률 증가는 별도 기획.",
+      "levels": [
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p"
+      ],
+      "costs": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "crit_damage",
+      "name": "강렬하군",
+      "description": "레벨마다 치명타 피해 보정 +2. 최대 +10. 치명타 배율은 1.5에 보정 비율을 곱합니다.",
+      "levels": [
+        "+2",
+        "+2",
+        "+2",
+        "+2",
+        "+2"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "jump",
+      "name": "Jump Jump!",
+      "description": "연속 점프 가능 횟수가 증가한다. 기본 1단 점프에서 1레벨 2단, 2레벨 3단 점프가 가능해진다.",
+      "levels": [
+        "점프 최대 2단 점프 가능",
+        "점프 최대 3단 점프 가능"
+      ],
+      "costs": [
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "move",
+      "name": "누구보다 빠르게 남들과는 다르게",
+      "description": "레벨당 이동속도 지수 +1, 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "ammo",
+      "name": "표창 주머니",
+      "description": "저장하는 츄르의 최대 개수. 한 번 공격할 때 츄르 1개를 소모해 표창 3개를 던진다. 시작 시 3개, 추가 칸은 빈 상태.",
+      "levels": [
+        "최대 저장 4개",
+        "5개",
+        "6개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "basic_damage",
+      "name": "벼린 표창",
+      "description": "표창 한 개의 피해는 동일 강화 기준 나비 기본 평타 피해의 1/3. 세 발을 모두 맞히면 나비 평타 한 발의 피해가 된다.",
+      "levels": [
+        "표창당 공격력의 17%",
+        "17.33%",
+        "17.67%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "speed",
+      "name": "바람을 가르는 표창",
+      "description": "기본 180px/초에서 소폭 증가.",
+      "levels": [
+        "속도 200px/초",
+        "220px/초",
+        "240px/초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "interval",
+      "name": "빠른 손놀림",
+      "description": "츄르 1개로 표창 3개를 연사한다. 발사 간격은 기본 0.2초, 매 발 커서를 다시 조준한다. 특수 스킬 사용 시 남은 연사는 중단된다.",
+      "levels": [
+        "발사 간격 0.19초",
+        "0.18초",
+        "0.17초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "infection",
+      "name": "그림자 전염",
+      "description": "직접 맞은 적 주변에 표창 피해의 10%를 전달합니다. 원래 대상 제외. 전염은 다시 전염되지 않습니다.",
+      "levels": [
+        "확률 0.5%·반경 45px",
+        "1.0%·50px",
+        "1.5%·55px"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "unlock",
+      "name": "벽력일섬",
+      "description": "커서 방향으로 180px 돌진하며 적을 벱니다. 이동 중에만 무적, 도착 즉시 해제. 츄르 10개당 충전, 최대 저장 2개.",
+      "levels": [
+        "우클릭 해금"
+      ],
+      "costs": [
+        1
+      ],
+      "group": "special",
+      "parents": {}
+    },
+    {
+      "id": "special_damage",
+      "name": "일섬 연마",
+      "description": "특수 피해 계수. 낮은 특수 피해로 막타 실패 가능, 의도된 성장 선택.",
+      "levels": [
+        "공격력의 46%",
+        "공격력의 47%",
+        "공격력의 48%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "cost",
+      "name": "절약 인술",
+      "description": "초기 10개에서 소폭 감소.",
+      "levels": [
+        "충전 츄르 9개",
+        "8개",
+        "7개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "stock",
+      "name": "일섬 비축",
+      "description": "특수 스킬 저장 상한.",
+      "levels": [
+        "최대 저장 3개",
+        "4개",
+        "5개"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "special_range",
+      "name": "넓게 가르는 번개",
+      "description": "실제 이동거리와 공격 폭. 길어져도 이동시간 0.12초 유지.",
+      "levels": [
+        "길이 195px·폭 32px",
+        "210px·36px",
+        "225px·40px"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "reset",
+      "name": "끝나지 않는 일섬",
+      "description": "다른 전용 스킬을 모두 최대 강화하면 습득 가능. 직접 돌진으로 처치한 적마다 특수 1충전을 돌려받습니다. 최대 저장 수 초과분은 버립니다.",
+      "levels": [
+        "직접 처치당 특수 스킬 1충전"
+      ],
+      "costs": [
+        3
+      ],
+      "group": "special",
+      "parents": {
+        "ammo": 3,
+        "basic_damage": 3,
+        "speed": 3,
+        "interval": 3,
+        "infection": 3,
+        "unlock": 1,
+        "special_damage": 3,
+        "cost": 3,
+        "stock": 3,
+        "special_range": 3
+      }
+    }
+  ],
+  "black": [
+    {
+      "id": "hp",
+      "name": "으..프로틴..!",
+      "description": "최대 HP가 스킬 레벨마다 1 증가한다. 초기 HP 2에서 최대 레벨에 HP 5가 된다.",
+      "levels": [
+        "HP가 3이 된다.",
+        "HP가 4가 된다.",
+        "HP가 5가 된다."
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "regen",
+      "name": "자연치유",
+      "description": "레벨에 따른 주기마다 HP를 1 회복하는 패시브 스킬. 최대 HP를 초과하여 회복할 수 없다. 회복 주기는 180/150/120초이다.",
+      "levels": [
+        "180",
+        "150",
+        "120"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "leech",
+      "name": "피비린내다..",
+      "description": "직접 적중 시 확률로 HP 1 회복. 모든 공격이 3초의 판정 간격을 공유합니다. 최대 HP를 넘지 않습니다.",
+      "levels": [
+        "0.2%",
+        "0.4%",
+        "0.6%",
+        "0.8%",
+        "1.0%"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "hp": 1
+      }
+    },
+    {
+      "id": "blood",
+      "name": "피가 부족해..",
+      "description": "레벨별 주기마다 20초 동안 흡혈 확률을 2배로 만든다. 주기는 120/100/80초이다. 아이템의 흡혈 확률 효과를 적용한 뒤 최종적으로 2배 처리하며, 버프는 중첩되거나 영구 누적되지 않는다. 두 선행 스킬을 모두 1레벨 이상 습득해야 한다.",
+      "levels": [
+        "120초",
+        "100초",
+        "80초"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "leech": 1,
+        "regen": 1
+      }
+    },
+    {
+      "id": "dash",
+      "name": "냥자강",
+      "description": "연속으로 사용할 수 있는 대쉬 횟수가 증가한다. 기본 1회에서 1레벨 2회, 2레벨 3회로 증가한다.",
+      "levels": [
+        "대쉬 2개",
+        "대쉬 3개"
+      ],
+      "costs": [
+        3,
+        3
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "dash_cd",
+      "name": "터보 위장",
+      "description": "레벨당 대쉬 쿨타임 지수 -1. 최대 강화 시 100→97.",
+      "levels": [
+        "-1",
+        "-1",
+        "-1"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "dash_range",
+      "name": "그건 제 잔상입니다만",
+      "description": "레벨당 대쉬 거리 지수 +1. 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "attack",
+      "name": "숙련된 조교",
+      "description": "레벨마다 전체 공격력 +1. 최대 +5.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {}
+    },
+    {
+      "id": "crit",
+      "name": "치명적이군",
+      "description": "레벨당 치명타 확률 +1%p, 최대 +5%p. 아이템 확률 증가는 별도 기획.",
+      "levels": [
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p",
+        "+1%p"
+      ],
+      "costs": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "crit_damage",
+      "name": "강렬하군",
+      "description": "레벨마다 치명타 피해 보정 +2. 최대 +10. 치명타 배율은 1.5에 보정 비율을 곱합니다.",
+      "levels": [
+        "+2",
+        "+2",
+        "+2",
+        "+2",
+        "+2"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "attack": 1
+      }
+    },
+    {
+      "id": "jump",
+      "name": "Jump Jump!",
+      "description": "연속 점프 가능 횟수가 증가한다. 기본 1단 점프에서 1레벨 2단, 2레벨 3단 점프가 가능해진다.",
+      "levels": [
+        "점프 최대 2단 점프 가능",
+        "점프 최대 3단 점프 가능"
+      ],
+      "costs": [
+        2,
+        2
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "move",
+      "name": "누구보다 빠르게 남들과는 다르게",
+      "description": "레벨당 이동속도 지수 +1, 최대 100→105.",
+      "levels": [
+        "+1",
+        "+1",
+        "+1",
+        "+1",
+        "+1"
+      ],
+      "costs": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "group": "common",
+      "parents": {
+        "dash": 1
+      }
+    },
+    {
+      "id": "range",
+      "name": "할퀴기 범위",
+      "description": "반경과 중심각을 함께 교체. 이펙트와 판정 일치.",
+      "levels": [
+        "반경 114px · 각도 105도",
+        "118px · 110도",
+        "122px · 115도"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "basic_damage",
+      "name": "날카로운 발톱",
+      "description": "평타 피해 계수 교체.",
+      "levels": [
+        "공격력의 61%",
+        "공격력의 62%",
+        "공격력의 63%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "free",
+      "name": "츄르 소모 면제",
+      "description": "수동 평타 시작당 1회. 저장 0이면 공격 시작 불가. 자동 러시는 무료여서 재판정 안 함.",
+      "levels": [
+        "0.5%",
+        "1.0%",
+        "1.5%"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "ammo",
+      "name": "앞발 비축",
+      "description": "평타 최대 저장 수. 출전 시 기본 3개 보유, 추가 칸은 비어 있음.",
+      "levels": [
+        "저장 4개",
+        "5개",
+        "6개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "basic",
+      "parents": {}
+    },
+    {
+      "id": "unlock",
+      "name": "대장 할퀴기",
+      "description": "기본 큰 할퀴기를 사용 가능.",
+      "levels": [
+        "우클릭 해금"
+      ],
+      "costs": [
+        1
+      ],
+      "group": "special",
+      "parents": {}
+    },
+    {
+      "id": "special_range",
+      "name": "대장의 영역",
+      "description": "우클릭 반경·중심각.",
+      "levels": [
+        "161px · 135도",
+        "167px · 140도",
+        "173px · 145도"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "special_damage",
+      "name": "무거운 앞발",
+      "description": "우클릭 1타 피해. 2타는 이 피해에 별도 비율 적용.",
+      "levels": [
+        "1타 공격력의 82%",
+        "공격력의 84%",
+        "공격력의 86%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "cost",
+      "name": "알뜰한 대장",
+      "description": "우클릭 1충전에 필요한 츄르 획득 수.",
+      "levels": [
+        "충전 츄르 4개",
+        "3개",
+        "2개"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "double",
+      "name": "한 번 더 할퀴기",
+      "description": "1타 후 0.3초에 2타. 방향은 첫 타와 같고 원점은 2타 순간 플레이어 위치.",
+      "levels": [
+        "2타는 1타 피해의 10%",
+        "15%",
+        "20%"
+      ],
+      "costs": [
+        2,
+        2,
+        2
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    },
+    {
+      "id": "rush",
+      "name": "냥냥 러시",
+      "description": "우클릭 사용 시 확률로 3초간 무료 자동 할퀴기. 평타 모션이 끝날 때마다 현재 커서 방향으로 공격합니다.",
+      "levels": [
+        "발동 확률 0.5%",
+        "1.0%",
+        "1.5%"
+      ],
+      "costs": [
+        1,
+        1,
+        1
+      ],
+      "group": "special",
+      "parents": {
+        "unlock": 1
+      }
+    }
+  ]
+}

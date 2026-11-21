@@ -2,7 +2,9 @@
 from decimal import Decimal, ROUND_HALF_UP, ROUND_FLOOR
 import json
 import math
+import copy
 from pathlib import Path
+from .skills import budget, validate_skills
 
 RULES=json.loads((Path(__file__).resolve().parents[1]/'config/rewards.json').read_text(encoding='utf-8'))
 
@@ -16,7 +18,7 @@ def bonus_percent(seconds, kind):
 
 
 def initial_character():
-    return dict(level=1,exp=0,skill_points=0)
+    return dict(level=1,exp=0,skill_points=0,skills={})
 
 
 def validate_progress(profile):
@@ -24,7 +26,7 @@ def validate_progress(profile):
         raise ValueError('Invalid saved GOLD')
     if not isinstance(profile['characters'],dict) or 'nabi' not in profile['characters']:
         raise ValueError('Invalid saved characters')
-    for character in profile['characters'].values():
+    for character_id,character in profile['characters'].items():
         level,exp,points=character['level'],character['exp'],character['skill_points']
         if type(level) is not int or not 1<=level<=RULES['max_level']:
             raise ValueError('Invalid saved level')
@@ -32,7 +34,9 @@ def validate_progress(profile):
             raise ValueError('Invalid saved EXP')
         if level==50 and exp!=0:
             raise ValueError('Maximum-level EXP must be zero')
-        if type(points) is not int or not 0<=points<=level-1+(level==50):
+        maximum=budget(level) if 'skills' in character else level-1+(level==50)
+        spent=validate_skills(character_id,character['skills']) if 'skills' in character else 0
+        if type(points) is not int or not 0<=points or points+spent>maximum:
             raise ValueError('Invalid saved skill points')
     for field in ('transactions','claimed_achievements'):
         if field in profile and not isinstance(profile[field],dict):
@@ -89,9 +93,11 @@ def grow_character(character, amount):
             break
         level+=1
         exp=Decimal(0)
-        points+=1+(level==RULES['max_level'])
+        points+=(2 if 'skills' in character else 1)*(1+(level==RULES['max_level']))
     converted=int((remaining*Decimal(RULES['exp_to_gold'])).quantize(Decimal(1),rounding=ROUND_HALF_UP))
-    return dict(character=dict(level=level,exp=float(exp),skill_points=character['skill_points']+points),
+    grown=copy.deepcopy(character)
+    grown.update(level=level,exp=float(exp),skill_points=character['skill_points']+points)
+    return dict(character=grown,
                 applied_exp=float(amount-remaining),overflow_exp=float(remaining),converted_gold=converted,points=points)
 
 

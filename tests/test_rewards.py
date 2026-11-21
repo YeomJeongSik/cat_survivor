@@ -74,7 +74,7 @@ class RewardTest(unittest.TestCase):
     def test_every_level_and_final_extra_point_are_awarded(self):
         w=dead_world(exp=sum(level_cost(level) for level in range(1,50)),gold=0)
         r=self.store.settle(w)
-        self.assertEqual(r['character_after'],dict(level=50,exp=0,skill_points=50))
+        self.assertEqual(r['character_after'],dict(level=50,exp=0,skill_points=100,skills={}))
         self.assertEqual((r['applied_exp'],r['converted_gold']),(w.run_exp,0))
 
     def test_fractional_bonus_exp_is_kept_and_gold_is_floored(self):
@@ -91,10 +91,10 @@ class RewardTest(unittest.TestCase):
         self.assertEqual((r['overflow_exp'],r['converted_gold'],r['combat_gold'],r['gold_gained']),(1.5,1,1,2))
 
     def test_reaching_cap_uses_only_needed_exp_and_gives_two_points(self):
-        self.store.profile['characters']['nabi'].update(level=49,exp=level_cost(49)-1,skill_points=48)
+        self.store.profile['characters']['nabi'].update(level=49,exp=level_cost(49)-1,skill_points=96)
         r=self.store.settle(dead_world(exp=3,gold=0))
         self.assertEqual((r['applied_exp'],r['overflow_exp'],r['converted_gold']),(1,2,1))
-        self.assertEqual(r['character_after'],dict(level=50,exp=0,skill_points=50))
+        self.assertEqual(r['character_after'],dict(level=50,exp=0,skill_points=100,skills={}))
 
     def test_duplicate_run_replays_same_receipt_after_reopen(self):
         w=dead_world(exp=250,gold=20)

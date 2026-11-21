@@ -239,7 +239,9 @@ class App:
                 self.result_clock=RESULT_SECONDS
                 return
         self.controls_popup = False
-        self.world = World(seed=time.time_ns() & 0xffffffff,character_id=self.store.profile['selected_character_id'],bonuses=equipment_bonuses(self.store.profile))
+        selected=self.store.profile['selected_character_id']
+        self.world = World(seed=time.time_ns() & 0xffffffff,character_id=selected,
+                           bonuses=equipment_bonuses(self.store.profile),skills=self.store.profile['characters'][selected].get('skills',{}))
         self.show_play()
         self.saved_result = False
         self.settlement = None
@@ -356,6 +358,13 @@ class App:
                 image = self.art.image(f'v2/tiles/{kind}_{part}.png')
                 image.clip_draw(0,0,width,32,x+width/2,floor-16,width,32)
         self.aim_guide()
+        for x,y,radius,born in w.pulses:
+            color=(245,195,115)
+            p.draw_circle(x,y,round(radius),*color)
+            p.draw_circle(x,y,round(radius*max(.1,(w.time-born)/.3)),*color)
+        for x,y in w.orb_positions:
+            size=self.art.specs[CHARACTER_ART['witch'].attack.path]['frame_width']
+            CHARACTER_ART['witch'].attack.draw(self.art,x,y,w.time,scale=28/size)
         for x,y,angle,radius,born,special in w.swings:
             CHARACTER_ART[w.character_id].attack.draw(self.art,x+math.cos(angle)*radius*.4,
                 y+math.sin(angle)*radius*.4,w.time-born,rotation=angle,scale=radius/45)
@@ -400,16 +409,23 @@ class App:
         if c.heal_left:
             p.draw_circle(c.x,c.y+26,int(34*(1-c.heal_left/.6)),75,216,151)
         for projectile in w.projectiles:
-            CHARACTER_ART[w.character_id].attack.draw(self.art,projectile.x,projectile.y,projectile.clock,
-                            scale=projectile.scale,rotation=math.atan2(projectile.dy,projectile.dx))
+            if w.character_id=='ninja':
+                angle=projectile.clock*18
+                for offset in (0,math.pi/2):
+                    dx,dy=math.cos(angle+offset)*8,math.sin(angle+offset)*8
+                    p.draw_line(projectile.x-dx,projectile.y-dy,projectile.x+dx,projectile.y+dy,210,225,237)
+                p.draw_circle(projectile.x,projectile.y,2,255,245,218)
+            else:
+                CHARACTER_ART[w.character_id].attack.draw(self.art,projectile.x,projectile.y,projectile.clock,
+                                scale=projectile.scale,rotation=math.atan2(projectile.dy,projectile.dx))
 
     def gameplay_ui(self):
         w,c = self.world,self.world.cat
-        for i in range(3):
+        for i in range(w.max_hp):
             self.art.draw(f'ui/heart_{"full" if i<c.hp else "empty"}.png',28+i*34,24,28,28)
-        self.art.outlined_text('근접' if w.character_id=='black' else '일반탄',128,24,16,center=False)
-        for i in range(0 if w.character_id=='black' else BALANCE['ammo_max']):
-            self.art.draw(f'ui/ammo_{"full" if i<c.ammo else "empty"}.png',208+i*23,24,20,20)
+        automatic=w.character_id in ('witch','baby')
+        label=f'자동 · 츄르 {w.pickups}' if automatic else f'츄르 {c.ammo}/{w.ammo_max}'
+        self.art.outlined_text(label,220,24,15,center=False)
         self.charge_hud()
         self.art.outlined_text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d}',480,605,30)
         if w.warning_message:
@@ -485,9 +501,11 @@ class App:
     def controls_panel(self):
         self.modal(*CONTROLS_PANEL)
         self.art.text('조작 방법',480,459,24,INK,True)
-        black=self.store.profile['selected_character_id']=='black'
-        rows=(('A / D','좌우 이동'),('W / SPACE','더블 점프'),('S + SPACE','발판 아래로 내려가기'),
-              ('SHIFT','대시 2회 · 공유 충전'),('마우스 좌','전방 근접 공격' if black else '조준 방향 일반탄'),('마우스 우',('광역 발톱' if black else '관통탄')+' · 츄르 10개 충전'),
+        selected=self.store.profile['selected_character_id']
+        automatic=selected in ('witch','baby')
+        basic_controls='자동 공격 · 입력 불필요' if automatic else '클릭당 표창 3개 · 츄르 1개' if selected=='ninja' else '커서 방향 기본 공격'
+        rows=(('A / D','좌우 이동'),('W / SPACE','점프 · 스킬로 횟수 증가'),('S + SPACE','발판 아래로 내려가기'),
+              ('SHIFT','대시 · 스킬로 횟수 증가'),('마우스 좌',basic_controls),('마우스 우','특수 스킬 · 스킬 트리에서 해금'),
               ('ESC','일시정지 / 계속하기'),('F11','전체 화면'))
         for i,(key,description) in enumerate(rows):
             y=419-i*27
@@ -497,6 +515,8 @@ class App:
 
     def aim_guide(self):
         w,c=self.world,self.world.cat
+        if w.character_id in ('witch','baby'):
+            return
         x,y=c.x,c.y+26
         dx,dy=w.aim_direction()
         distances=[(bound-origin)/direction for origin,direction,bounds in
@@ -534,19 +554,21 @@ class App:
                 stroke(ax,ay,bx,by)
 
     def charge_hud(self):
-        c=self.world.cat
-        self.art.outlined_text(f'대시 {c.dash_charges}/2',319,24,15,center=False)
+        w=self.world
+        c=w.cat
+        self.art.outlined_text(f'대시 {c.dash_charges}/{w.dash_max}',360,24,15,center=False)
         progress=1-c.dash_cd/self.world.dash_cooldown
-        for i in range(BALANCE['dash_max_charges']):
-            left=405+i*54
-            p.draw_rectangle(left-2,18,left+47,29,*FRAME,filled=True)
-            p.draw_rectangle(left,20,left+45,27,*LINE,filled=True)
+        for i in range(w.dash_max):
+            left=480+i*32
+            p.draw_rectangle(left-2,18,left+27,29,*FRAME,filled=True)
+            p.draw_rectangle(left,20,left+25,27,*LINE,filled=True)
             fill=1. if i<c.dash_charges else progress if i==c.dash_charges else 0.
             if fill>0:
-                p.draw_rectangle(left,20,left+45*fill,27,*PRIMARY,filled=True)
-        self.art.outlined_text('광역' if self.world.character_id=='black' else '관통',566,24,15,center=False)
-        for i in range(BALANCE['pierce_max_charges']):
-            x=644+i*44
+                p.draw_rectangle(left,20,left+25*fill,27,*PRIMARY,filled=True)
+        label=f'특수 {c.churu_collected}/{w.special_cost}' if w.stats['unlock'] else '특수 미해금'
+        self.art.outlined_text(label,590,24,15,center=False)
+        for i in range(w.special_max if w.stats['unlock'] else 0):
+            x=750+i*32
             ready=i<c.pierce_charges
             self.art.draw(f'ui/ammo_{"full" if ready else "empty"}.png',x,25,24,24)
             if ready:

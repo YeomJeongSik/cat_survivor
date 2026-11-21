@@ -43,9 +43,9 @@ class VisualAssetTests(unittest.TestCase):
         REWARD_ART['gold'].draw(art,20,30,.4)
         art.sprite.assert_called_once_with('sprites/rewards/gold.png',20,30,.4)
 
-    def test_unfinished_characters_are_visual_only(self):
-        self.assertEqual(set(CHARACTERS),{'nabi','black'})
+    def test_all_playable_characters_have_art(self):
+        self.assertEqual(set(CHARACTERS),{'nabi','black','witch','ninja','baby'})
         for key,spec in CHARACTERS.items():
             self.assertEqual(CHARACTER_ART[key].skin,spec['skin'])
-        self.assertEqual(set(CHARACTER_ART),{'nabi','black','witch','ninja'})
+        self.assertEqual(set(CHARACTER_ART),{'nabi','black','witch','ninja','baby'})
         self.assertEqual(CHARACTER_ART['black'].attack.path,'sprites/attacks/claw_slash.png')

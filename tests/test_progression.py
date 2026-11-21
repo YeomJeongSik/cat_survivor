@@ -48,22 +48,22 @@ class ProgressionTest(unittest.TestCase):
                        Enemy(world.cat.x-60,world.cat.y+26,species='bee'),
                        Enemy(world.cat.x+180,world.cat.y+26,species='bee')]
         world.shoot()
-        self.assertEqual(world.enemies[0].hp,.5)
+        self.assertEqual(world.enemies[0].hp,1.9)
         self.assertEqual(world.enemies[1].hp,1)
         self.assertEqual(world.enemies[2].hp,1)
         self.assertFalse(world.projectiles)
-        self.assertEqual(world.cat.ammo,4)
+        self.assertEqual(world.cat.ammo,2)
         world.shoot()
-        self.assertEqual(world.enemies[0].hp,.5)
+        self.assertEqual(world.enemies[0].hp,1.9)
 
     def test_melee_special_spends_one_charge_hits_each_enemy_once_and_respects_burrow(self):
-        world=World(character_id='black')
+        world=World(character_id='black',skills={'unlock':1})
         world.cat.pierce_charges=1
         world.aim=(960,world.cat.y+26)
         world.enemies=[Enemy(world.cat.x+50,world.cat.y+26,species='squirrel'),
                        Enemy(world.cat.x+50,world.cat.y+26,species='snake')]
         world.shoot(True)
-        self.assertFalse(world.enemies[0].alive)
+        self.assertAlmostEqual(world.enemies[0].hp,1.7)
         self.assertEqual(world.enemies[1].hp,2)
         self.assertEqual(world.cat.pierce_charges,0)
         reward=world.run_exp

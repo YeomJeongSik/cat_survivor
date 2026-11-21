@@ -6,6 +6,7 @@ import math
 import random
 from uuid import uuid4
 from .characters import CHARACTERS
+from .combat import Combat
 from .equipment import RULES as EQUIPMENT
 from .difficulty import SETTINGS, difficulty_at, monster_stats
 from .states import CAT_ACTIVE, ENEMY_GRAPHS, Machine, actor_machine
@@ -165,9 +166,16 @@ class Projectile(Actor):
     piercing: bool = False
     hit_enemies: list = field(default_factory=list,repr=False,compare=False)
 
+    damage: float | None = None
+    speed: float | None = None
+    visual_scale: float | None = None
+    homing: bool = False
+    mini: bool = False
+    infection: float = 0.
+
     @property
     def scale(self):
-        return BALANCE['pierce_scale'] if self.piercing else 1.
+        return self.visual_scale if self.visual_scale is not None else BALANCE['pierce_scale'] if self.piercing else 1.
 
     def state_graph(self):
         return {'IDLE':('FLY',),'FLY':('HIT','DESPAWN'),'HIT':(),'DESPAWN':()}
@@ -190,8 +198,8 @@ class Item(Actor):
         return graph
 
 
-class World:
-    def __init__(self, seed=1, character_id="nabi", bonuses=None):
+class World(Combat):
+    def __init__(self, seed=1, character_id="nabi", bonuses=None, skills=None):
         if character_id not in CHARACTERS:
             raise ValueError("Unknown playable character")
         self.run_id = str(uuid4())
@@ -231,6 +239,7 @@ class World:
         self.spawn_stats = dict(attempted=0, success=0, skipped=0)
         self.bandage_due = None
         self.spawn_food(4)
+        self.init_combat(skills)
 
     @property
     def rules(self):
@@ -263,6 +272,11 @@ class World:
     def _start_death(self):
         self.end_reason = "death"
         self.swings=[]
+        self.delayed=[]
+        self.volley_left=0
+        self.lunge=None
+        self.orb_positions=[]
+        self.pulses=[]
         self.cat.enter('DEAD')
         self.cat.vx = self.cat.vy = 0.
         self.cat.attack_left = 0.
@@ -278,7 +292,7 @@ class World:
             c.vy,c.grounded,c.jumps_used = -80.,False,1
             c.enter('FALL')
             return
-        if self.cat.jumps_used < BALANCE['max_jumps']:
+        if self.cat.jumps_used < self.stats['jumps']:
             self.cat.vy, self.cat.grounded = BALANCE['jump_speed'], False
             self.cat.jumps_used += 1
             self.cat.enter('JUMP')
@@ -286,12 +300,12 @@ class World:
 
     def dash(self, keys):
         c = self.cat
-        if self.mode != 'PLAYING' or c.dash_charges == 0 or c.dash_left > 0:
+        if self.mode != 'PLAYING' or c.dash_charges == 0 or c.dash_left > 0 or self.lunge is not None:
             return
         move = int('right' in keys) - int('left' in keys)
         c.facing = move or c.facing
         c.dash_left = BALANCE['dash_duration']
-        if c.dash_charges == BALANCE['dash_max_charges']:
+        if c.dash_charges == self.dash_max:
             c.dash_cd = self.dash_cooldown
         c.dash_charges -= 1
         c.enter('DASH')
@@ -302,56 +316,6 @@ class World:
         dx,dy = self.aim[0]-c.x,self.aim[1]-c.y-26
         length = math.hypot(dx,dy)
         return (dx/length,dy/length) if length > 1e-9 else (float(c.facing),0.)
-
-    def shoot(self,piercing=False):
-        c = self.cat
-        if self.mode != 'PLAYING' or (not piercing and c.shot_cd > 0):
-            return
-        if self.character_id=='black':
-            return self.melee(piercing)
-        if not (c.pierce_charges if piercing else c.ammo):
-            self.events.append('empty')
-            return
-        dx,dy = self.aim_direction()
-        self.projectiles.append(Projectile(c.x,c.y+26,dx=dx,dy=dy,piercing=piercing))
-        if piercing:
-            c.pierce_charges -= 1
-        else:
-            c.ammo -= 1
-            c.shot_cd = BALANCE['shot_cooldown']
-        c.attack_left = .2
-        self.events.append('shot')
-
-    def hit_enemy(self, enemy, damage):
-        killed=enemy.damage(damage)
-        self.events.append('enemy_hit')
-        if killed:
-            self.run_kills[enemy.species]+=1
-            self.run_exp+=enemy.exp_reward
-            self.run_gold+=enemy.gold_reward
-            self.events.append('enemy_death')
-
-    def melee(self, special=False):
-        c=self.cat
-        if special and not c.pierce_charges:
-            self.events.append('empty')
-            return
-        if special:
-            c.pierce_charges-=1
-        else:
-            c.shot_cd=.4
-        dx,dy=self.aim_direction()
-        radius=112.5 if special else 90.
-        damage=(3. if special else 2.)*self.attack_multiplier
-        c.facing=1 if dx>=0 else -1
-        c.attack_left=.22
-        self.swings.append((c.x,c.y+26,math.atan2(dy,dx),radius,self.time,special))
-        for enemy in self.enemies:
-            ex,ey=enemy.x-c.x,enemy.y-c.y-26
-            length=math.hypot(ex,ey)
-            if enemy.exposed and length<=radius+15 and (length<1e-9 or (ex*dx+ey*dy)/length>=math.cos(math.radians(80 if special else 55))):
-                self.hit_enemy(enemy,damage)
-        self.events.append('shot')
 
     def spawn_food(self, count):
         count = min(count, BALANCE['food_cap'] - sum(i.kind == 'churu' for i in self.items))
@@ -403,19 +367,22 @@ class World:
         was_grounded = c.grounded
         for name in ('shot_cd', 'invincible', 'attack_left', 'heal_left'):
             setattr(c, name, max(0., getattr(c, name)-dt))
-        if c.dash_charges < BALANCE['dash_max_charges']:
+        if c.dash_charges < self.dash_max:
             c.dash_cd -= dt
-            while c.dash_cd <= 1e-9 and c.dash_charges < BALANCE['dash_max_charges']:
+            while c.dash_cd <= 1e-9 and c.dash_charges < self.dash_max:
                 c.dash_charges += 1
                 c.dash_cd += self.dash_cooldown
-            if c.dash_charges == BALANCE['dash_max_charges']:
+            if c.dash_charges == self.dash_max:
                 c.dash_cd = 0.
+        if self.lunge is not None:
+            self.update_lunge(dt)
+            return
         move = int('right' in keys)-int('left' in keys)
         if move and c.dash_left <= 0:
             c.facing = move
         c.vx = move * BALANCE['move_speed']*self.move_multiplier
         if c.dash_left > 0:
-            c.vx = c.facing * BALANCE['dash_speed']*self.move_multiplier
+            c.vx = c.facing * BALANCE['dash_speed']*self.move_multiplier*self.stats['dash_range']
             c.dash_left = max(0., c.dash_left-dt)
             if not self.trails or self.time-self.trails[-1][3] > .025:
                 self.trails.append((c.x, c.y, c.facing, self.time))
@@ -602,7 +569,7 @@ class World:
             self.events.append('siren')
         self.food_time += dt
         self.update_cat(dt,keys)
-        if 'shoot' in keys:
+        if 'shoot' in keys and self.character_id!='ninja':
             self.shoot()
         if self.time+1e-8 >= self.next_spawn_at:
             weights = rules['weights']
@@ -623,22 +590,8 @@ class World:
             self.next_bandage_at += SETTINGS['bandage_interval']
         for e in self.enemies:
             self.update_enemy(e,dt)
-        for p in self.projectiles:
-            p.clock += dt
-            old_x,old_y = p.x,p.y
-            p.x += p.dx*BALANCE['projectile_speed']*dt
-            p.y += p.dy*BALANCE['projectile_speed']*dt
-            p.enter('FLY',reset_clock=False)
-            hits = sorted(((t,e) for e in self.enemies if e.exposed and not any(e is hit for hit in p.hit_enemies)
-                           and (t:=segment_hit(old_x,old_y,p.x,p.y,e.box(5*p.scale))) is not None),key=lambda pair:pair[0])
-            for _,e in hits if p.piercing else hits[:1]:
-                p.hit_enemies.append(e)
-                self.hit_enemy(e,self.attack_multiplier)
-                if not p.piercing:
-                    p.enter('HIT')
-            if p.state != 'HIT' and (not 0 <= p.x <= WORLD_WIDTH or not BALANCE['ground'] <= p.y <= 560):
-                p.enter('DESPAWN')
-        self.projectiles = [p for p in self.projectiles if p.state not in ('HIT','DESPAWN')]
+        self.update_combat(dt)
+        self.update_projectiles(dt)
         self.enemies = [e for e in self.enemies if not(e.state == 'DEAD' and e.clock > .45)]
         c = self.cat
         for i in self.items:
@@ -647,21 +600,17 @@ class World:
                 i.enter('IDLE')
             if i.state != 'PRE_SPAWN_WARNING' and math.hypot(i.x-c.x,i.y-c.y-18) < 35:
                 if i.kind == 'churu':
-                    c.ammo = min(BALANCE['ammo_max'],c.ammo+1)
-                    c.churu_collected += 1
-                    if c.churu_collected >= BALANCE['pierce_pickups']:
-                        c.churu_collected = 0
-                        c.pierce_charges = min(BALANCE['pierce_max_charges'],c.pierce_charges+1)
+                    self.collect_churu()
                     self.events.append('pickup')
                 else:
-                    c.hp = min(3,c.hp+1)
+                    c.hp = min(self.max_hp,c.hp+1)
                     c.heal_left = .6
                     self.events.append('heal')
                 i.enter('COLLECTED')
             elif i.kind == 'churu' and i.clock > BALANCE['food_lifetime']:
                 i.enter('DESPAWN')
         self.items = [i for i in self.items if i.state not in ('COLLECTED','DESPAWN')]
-        if not c.invincible and c.dash_left <= 0:
+        if not c.invincible and c.dash_left <= 0 and self.lunge is None:
             for e in self.enemies:
                 if e.exposed and not e.spawn_grace and segment_hit(c.x,c.y+24,c.x,c.y+24,e.box(13*BALANCE['player_hitbox_scale'])) is not None:
                     c.hp -= 1
@@ -671,4 +620,4 @@ class World:
                         self.begin_death()
                     break
         self.trails = [t for t in self.trails if self.time-t[3] < .23]
-        self.swings = [s for s in self.swings if self.time-s[4]<.22]
+        self.swings = [s for s in self.swings if self.time-s[4]<.3]

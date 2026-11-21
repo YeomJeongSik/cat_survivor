@@ -2,20 +2,29 @@
 from .rewards import initial_character, grow_character
 from .achievements import ACHIEVEMENTS, progress
 from .equipment import apply_equipment
-from .characters import BLACK_PRICE
+from .characters import CHARACTERS
+from .skills import upgrade
 
 
 def apply_operation(profile,operation,args,rng,request_id,gacha_pool=None):
     if operation=='buy_character':
-        if args.get('character_id')!='black':
+        key=args.get('character_id')
+        if not isinstance(key,str) or key not in CHARACTERS or not CHARACTERS[key].get('price'):
             raise ValueError('Unknown character')
-        if 'black' in profile['characters']:
+        if key in profile['characters']:
             raise ValueError('Already owned')
-        if profile['gold']<BLACK_PRICE:
+        price=CHARACTERS[key]['price']
+        if profile['gold']<price:
             raise ValueError('GOLD가 부족합니다.')
-        profile['gold']-=BLACK_PRICE
-        profile['characters']['black']=initial_character()
-        return {'message':'흑냥이를 구매했습니다.'}
+        profile['gold']-=price
+        profile['characters'][key]=initial_character()
+        return {'message':CHARACTERS[key]['name']+'를 구매했습니다.'}
+    if operation=='upgrade_skill':
+        key=args.get('character_id')
+        if not isinstance(key,str) or key not in profile['characters'] or key not in CHARACTERS:
+            raise ValueError('보유하지 않은 캐릭터입니다.')
+        upgrade(key,profile['characters'][key],args.get('skill_id'))
+        return {'message':'스킬을 강화했습니다.'}
     if operation=='claim_achievement':
         achievement=next((a for a in ACHIEVEMENTS if a['id']==args.get('achievement_id')),None)
         key=args.get('character_id')

@@ -39,7 +39,7 @@ class LobbyTest(unittest.TestCase):
             self.assertEqual(app.lobby.panel,name)
             app.action('start',0)
             self.assertEqual(app.scene,'LOBBY')
-            app.click(15,15)
+            app.click(1,1)
             self.assertIsNone(app.lobby.panel)
             self.assertEqual(app.scene,'LOBBY')
 
@@ -61,17 +61,17 @@ class LobbyTest(unittest.TestCase):
     def test_character_selection_is_owned_only_atomic_and_idempotent(self):
         for key in ('black_cat','missing',None,[]):
             with self.assertRaises(ValueError):self.store.select_character(key)
-        with patch.dict(CHARACTERS,{'fixture':dict(CHARACTERS['nabi'])}):
-            with self.assertRaises(ValueError):self.store.select_character('fixture')
-            self.store.profile['characters']['fixture']=initial_character()
+        with patch.dict(CHARACTERS,{'ninja':dict(CHARACTERS['nabi'])}):
+            with self.assertRaises(ValueError):self.store.select_character('ninja')
+            self.store.profile['characters']['ninja']=initial_character()
             before=copy.deepcopy(self.store.profile)
             with patch.object(self.store,'write',side_effect=OSError('disk failure')):
-                with self.assertRaises(OSError):self.store.select_character('fixture')
+                with self.assertRaises(OSError):self.store.select_character('ninja')
             self.assertEqual(self.store.profile,before)
-            self.store.select_character('fixture')
-            self.assertEqual(Store(self.folder.name).profile['selected_character_id'],'fixture')
+            self.store.select_character('ninja')
+            self.assertEqual(Store(self.folder.name).profile['selected_character_id'],'ninja')
             with patch.object(self.store,'write',side_effect=AssertionError('redundant write')):
-                self.store.select_character('fixture')
+                self.store.select_character('ninja')
 
     def test_browse_does_not_equip_and_failed_selection_keeps_panel(self):
         app=headless_app(self.store,World())

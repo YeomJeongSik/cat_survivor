@@ -40,11 +40,20 @@ class Store:
                              not isinstance(self.pending['args'],dict) or type(self.pending['seed']) is not int or not isinstance(self.pending['base'],str)):
             raise ValueError('Invalid pending transaction; original file preserved')
         validate_progress(self.profile)
+        self.skill_backup_needed=self.original_version==1 or any('skills' not in c for c in self.profile['characters'].values())
+        if not self.pending:
+            self.migrate_skills(self.profile)
         selected=self.profile.get('selected_character_id','nabi')
         self.profile['selected_character_id']=selected if isinstance(selected,str) and selected in self.profile['characters'] and selected in CHARACTERS else 'nabi'
         for key in ('bgm_volume','sfx_volume'):
             value = self.profile.get(key,70)
             self.profile[key] = max(0,min(100,round(value/10)*10)) if isinstance(value,(float,int)) and math.isfinite(value) else 70
+        if self.pending:
+            migrated=copy.deepcopy(self.profile)
+            self.migrate_skills(migrated)
+            # A first post-migration transaction may fail before the new profile reaches disk.
+            if self.fingerprint(migrated)==self.pending['base']:
+                self.profile=migrated
 
     def read(self, name, default):
         path = self.folder/name
@@ -76,17 +85,34 @@ class Store:
         os.replace(temporary,path)
 
     def _write_profile(self, candidate):
+        self.migrate_skills(candidate)
         validate_progress(candidate)
         validate_equipment(candidate)
         if not isinstance(candidate.get('selected_character_id'),str) or candidate['selected_character_id'] not in CHARACTERS or candidate['selected_character_id'] not in candidate['characters']:
             raise ValueError('Cannot save an unowned or unavailable character')
         path=self.folder/'profile.json'
+        if path.exists() and self.skill_backup_needed:
+            backup=self.folder/'profile.before-skills.json'
+            if not backup.exists():
+                backup.write_bytes(path.read_bytes())
         if self.original_version==1 and path.exists():
             backup=self.folder/'profile.v1-backup.json'
             if not backup.exists():
                 backup.write_bytes(path.read_bytes())
         self.write('profile.json',candidate)
         self.original_version=2
+        self.skill_backup_needed=False
+
+    @staticmethod
+    def migrate_skills(profile):
+        for character in profile['characters'].values():
+            if 'skills' not in character:
+                character['skills']={}
+                character['skill_points']+=character['level']-1+(character['level']==50)
+
+    @staticmethod
+    def fingerprint(profile):
+        return hashlib.sha256(json.dumps(profile,sort_keys=True,ensure_ascii=False).encode('utf-8')).hexdigest()
 
     def save_profile(self):
         self._require_no_pending()
@@ -144,7 +170,7 @@ class Store:
                 self.write('pending_transaction.json',{})
                 self.pending={}
             return copy.deepcopy(existing['result'])
-        fingerprint=hashlib.sha256(json.dumps(self.profile,sort_keys=True,ensure_ascii=False).encode('utf-8')).hexdigest()
+        fingerprint=self.fingerprint(self.profile)
         if self.pending:
             if (self.pending['id'],self.pending['operation'],self.pending['args'])!=(request_id,operation,args):
                 raise ValueError('미완료 거래를 먼저 재시도하세요.')
@@ -167,4 +193,5 @@ class Store:
         self.profile=candidate
         self.write('pending_transaction.json',{})
         self.pending={}
+        self.migrate_skills(self.profile)
         return result

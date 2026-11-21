@@ -133,7 +133,7 @@ class EquipmentTest(unittest.TestCase):
         enemy=Enemy(580,w.cat.y+26,species='squirrel')
         w.enemies=[enemy];w.aim=(enemy.x,enemy.y)
         w.shoot();w.update(.2)
-        self.assertAlmostEqual(enemy.hp,1.3)
+        self.assertAlmostEqual(enemy.hp,1.9)
 
     def test_invalid_inventory_is_rejected_before_save(self):
         self.store.profile['items']=[item('duplicate'),item('duplicate')]
