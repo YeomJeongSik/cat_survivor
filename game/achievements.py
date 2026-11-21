@@ -72,3 +72,7 @@ def progress(profile,achievement):
 
 def can_claim(profile,achievement):
     return not claimed(profile,achievement) and progress(profile,achievement)>=details(profile,achievement)['target']
+
+
+def ordered_achievements(profile):
+    return sorted(ACHIEVEMENTS,key=lambda achievement:0 if can_claim(profile,achievement) else 2 if claimed(profile,achievement) else 1)

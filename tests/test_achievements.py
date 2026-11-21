@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from game.achievements import ACHIEVEMENTS, can_claim, details, metric_value, progress
+from game.achievements import ACHIEVEMENTS, can_claim, details, metric_value, progress, ordered_achievements, claimed
 from game.model import World, Enemy
 from game.rewards import grow_character, initial_character, level_cost, validate_progress
 from game.skills import CATALOG, validate_skills
@@ -22,8 +22,53 @@ class AchievementTests(unittest.TestCase):
     def achievement(self,key):
         return next(a for a in ACHIEVEMENTS if a['id']==key)
 
+    def test_order_is_ready_then_in_progress_then_claimed_and_stable_within_groups(self):
+        profile=self.store.profile
+        profile['stats'].update(kills=100,bee=30)
+        profile['claimed_achievements']['first_hunt']={'character_id':'nabi','exp':60,'gold':30}
+        groups=[[],[],[]]
+        for achievement in ACHIEVEMENTS:
+            groups[0 if can_claim(profile,achievement) else 2 if claimed(profile,achievement) else 1].append(achievement)
+        self.assertTrue(all(groups))
+        self.assertEqual(ordered_achievements(profile),groups[0]+groups[1]+groups[2])
+        self.store.transact('claim_achievement',dict(achievement_id='repeat_hunt',character_id='nabi',stage=1),'order-repeat')
+        ordered=ordered_achievements(self.store.profile)
+        self.assertEqual(ordered[-1]['id'],'first_hunt')
+        repeat=self.achievement('repeat_hunt')
+        self.assertFalse(claimed(self.store.profile,repeat))
+        self.assertFalse(can_claim(self.store.profile,repeat))
+        self.assertLess(ordered.index(repeat),len(ordered)-1)
 
+    def test_click_claims_immediately_and_plays_only_after_successful_retry(self):
+        self.store.profile['stats']['kills']=1
+        self.store.save_profile()
+        app=headless_app(self.store,None);app.enter_lobby();app.lobby.open(app,'achievements')
+        before=copy.deepcopy(self.store.profile)
+        write=self.store.write
+        def fail(name,value):
+            if name=='profile.json':raise OSError('disk full')
+            write(name,value)
+        with patch.object(self.store,'write',side_effect=fail):
+            app.lobby.action(app,('claim','first_hunt'))
+        self.assertEqual(self.store.profile,before)
+        app.audio.play.assert_not_called()
+        self.assertTrue(self.store.pending)
+        app.lobby.operate(app)
+        self.assertIsNone(app.lobby.confirm)
+        self.assertEqual(self.store.profile['gold'],before['gold']+30)
+        app.audio.play.assert_called_once_with('unlock')
+        app.lobby.operate(app);app.lobby.action(app,('claim','first_hunt'))
+        app.audio.play.assert_called_once_with('unlock')
+        self.assertEqual(Store(self.folder.name).profile['gold'],before['gold']+30)
 
+    def test_successful_click_needs_no_confirmation(self):
+        self.store.profile['stats']['kills']=1
+        app=headless_app(self.store,None);app.enter_lobby();app.lobby.open(app,'achievements')
+        app.lobby.action(app,('claim','first_hunt'))
+        self.assertIsNone(app.lobby.confirm)
+        self.assertEqual(self.store.profile['gold'],30)
+        self.assertIn('first_hunt',self.store.profile['claimed_achievements'])
+        app.audio.play.assert_called_once_with('unlock')
 
     def test_repeat_requires_more_new_kills_and_increases_both_rewards(self):
         achievement=self.achievement('repeat_hunt')

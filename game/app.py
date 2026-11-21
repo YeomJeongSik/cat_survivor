@@ -18,7 +18,7 @@ from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
 from .intro import Intro
-from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, SURFACE, rounded_rect
+from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, REWARD, ROW, SECONDARY, SELECTED, SURFACE, rounded_rect
 
 ART = ROOT/'output/nyangi_art_v1'
 ART_V2 = ROOT/'output/nyangi_art_v2'
@@ -324,12 +324,14 @@ class App:
             self.result_clock=min(RESULT_SECONDS,self.result_clock+dt)
         self.audio.scene(self.scene)
 
-    def button(self,label,rect,action,enabled=True,*,primary=False,wayfinding=False):
+    def button(self,label,rect,action,enabled=True,*,primary=False,wayfinding=False,reward=False):
         left,bottom,right,top = rect
         hover = contains(rect,*self.mouse)
         fill,detail,ink = HUD,LINE,SECONDARY
         if enabled:
-            if primary:
+            if reward:
+                fill,detail,ink = ((249,217,119) if hover else REWARD),REWARD,FRAME
+            elif primary:
                 fill,detail,ink = ((226,167,128) if hover else PRIMARY),PRIMARY,FRAME
             else:
                 fill,detail,ink = (SELECTED if hover else ROW),(ACCENT if hover else LINE),INK
