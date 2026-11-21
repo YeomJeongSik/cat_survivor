@@ -94,6 +94,7 @@ def main():
             direction=(bullet.dx,bullet.dy)
             mouse(p.SDL_MOUSEMOTION,50,250)
             app.update(.31)
+            assert app.world.aim==(50,250)
             assert (bullet.dx,bullet.dy)==direction
             assert app.world.cat.ammo==2
             mouse(p.SDL_MOUSEBUTTONUP,50,250)

@@ -217,6 +217,7 @@ class App:
         self.keys, self.buttons = set(), []
         self.mouse_buttons=set()
         self.mouse, self.dragging = (0,0), None
+        self.world_mouse=(0,0)
         self.scene_viewport = None
         self.running, self.fullscreen = True, False
         self.ui_clock, self.last_mode = 0., None
@@ -297,7 +298,7 @@ class App:
             for event in self.lobby.update(dt):self.audio.play(event)
         if self.scene == 'PLAY':
             if self.world.mode == 'PLAYING':
-                self.world.aim = self.mouse
+                self.world.aim = self.world_mouse
             self.world.update(dt,self.keys)
             if self.world.mode=='GAME_OVER' and self.world.end_reason=='death':
                 self.settlement = settle_run(self.store.profile,self.world)
@@ -793,9 +794,10 @@ class App:
             elif event.type in (p.SDL_MOUSEMOTION,p.SDL_MOUSEBUTTONDOWN,p.SDL_MOUSEBUTTONUP):
                 data = event.motion if event.type == p.SDL_MOUSEMOTION else event.button
                 padding = (p.get_canvas_width()-UI_WIDTH)//2
-                self.mouse = data.x-padding,640-data.y
+                self.world_mouse=data.x,640-data.y
+                self.mouse=self.world_mouse[0]-padding,self.world_mouse[1]
                 if self.scene=='PLAY' and self.world.mode=='PLAYING':
-                    self.world.aim=data.x,self.mouse[1]
+                    self.world.aim=self.world_mouse
                 if event.type == p.SDL_MOUSEMOTION:
                     self.change_volume(self.mouse[0])
                 elif event.type == p.SDL_MOUSEBUTTONDOWN:

@@ -46,7 +46,7 @@ def main():
                     w=World(character_id='black',skills={'unlock':1});app.world=w
                     w.cat.x=520;w.cat.y=300;w.next_spawn_at=math.inf;w.spawn_food=lambda count:None;w.items=[]
                     w.update_enemy=lambda enemy,dt:None
-                    w.aim=(1000,326);app.mouse=w.aim
+                    w.aim=(1000,326);app.world_mouse=w.aim
                     w.enemies=[Enemy(x,326,species='bee',max_hp=4) for x in (610,675,735)]
                     app.draw();capture(OUT/('special_before.png' if special else 'basic_preview.png'))
                     w.cat.pierce_charges=1;w.shoot(special);app.update(.04)

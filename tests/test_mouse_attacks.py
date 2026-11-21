@@ -35,7 +35,26 @@ class MouseAttackTests(unittest.TestCase):
         with patch('game.app.p.SDL_PollEvent',side_effect=poll),patch('game.app.p.get_canvas_width',return_value=WORLD_WIDTH):
             app.events()
 
+    def test_cursor_and_aim_do_not_shift_after_the_click_frame(self):
+        app=self.app('nabi')
+        self.send(app,p.SDL_MOUSEBUTTONDOWN)
+        self.assertEqual(app.mouse,(712,340))
+        self.assertEqual(app.world.aim,(800,340))
+        for _ in range(4):
+            app.update(.01)
+            self.assertEqual(app.world.aim,(800,340))
 
+    def test_ninja_delayed_shot_uses_world_cursor_after_mouse_motion(self):
+        app=self.app('ninja')
+        self.send(app,p.SDL_MOUSEBUTTONDOWN)
+        self.send(app,p.SDL_MOUSEMOTION,x=260,y=100)
+        app.update(.21)
+        self.assertEqual(app.world.aim,(260,540))
+        expected=(260-app.world.cat.x,540-app.world.cat.y-26)
+        length=math.hypot(*expected)
+        shot=app.world.projectiles[-1]
+        self.assertAlmostEqual(shot.dx,expected[0]/length)
+        self.assertAlmostEqual(shot.dy,expected[1]/length)
 
     def test_left_press_fires_once_until_release_for_all_manual_characters(self):
         for key in ('nabi','black','ninja'):

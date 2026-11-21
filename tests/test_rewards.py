@@ -37,6 +37,7 @@ def headless_app(store, world):
     app.keys=set()
     app.mouse_buttons=set()
     app.mouse=(0,0)
+    app.world_mouse=(0,0)
     app.error=''
     app.last_countdown=None
     app.controls_popup=app.exit_confirm=False
