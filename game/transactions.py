@@ -1,13 +1,29 @@
 """Deterministic profile operations; one journaled request commits atomically."""
+import json
+from pathlib import Path
 from .rewards import initial_character, grow_character
 from .achievements import ACHIEVEMENTS, can_claim, details
 from .equipment import apply_equipment
 from .characters import CHARACTERS
 from .skills import upgrade
 
+SHOP=json.loads((Path(__file__).resolve().parents[1]/'config/shop.json').read_text(encoding='utf-8'))
 
 
 def apply_operation(profile,operation,args,rng,request_id,gacha_pool=None):
+    if operation=='buy_exp_potion':
+        key=args.get('character_id')
+        if not isinstance(key,str) or key!=profile['selected_character_id'] or key not in profile['characters']:
+            raise ValueError('현재 선택한 고양이에게만 사용할 수 있습니다.')
+        character=profile['characters'][key]
+        if character['level']>=50:raise ValueError('최고 레벨 고양이는 경험치 물약을 구매할 수 없습니다.')
+        potion=SHOP['exp_potion']
+        if profile['gold']<potion['price']:raise ValueError('GOLD가 부족합니다.')
+        growth=grow_character(character,potion['exp'])
+        profile['characters'][key]=growth['character']
+        profile['gold']+=growth['converted_gold']-potion['price']
+        return dict(message=f'{CHARACTERS[key]["name"]} EXP +{growth["applied_exp"]:g}',
+                    character_id=key,exp=growth['applied_exp'],converted_gold=growth['converted_gold'],cost=potion['price'])
     if operation=='buy_character':
         key=args.get('character_id')
         if not isinstance(key,str) or key not in CHARACTERS or not CHARACTERS[key].get('price'):

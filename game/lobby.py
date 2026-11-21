@@ -1,12 +1,13 @@
 """Lobby navigation and presentation; Store owns persistent operations."""
 from uuid import uuid4
 import pico2d as p
-from .characters import BLACK_PRICE, CHARACTERS
+from .characters import CHARACTERS
 from .visuals import REWARD_ART, NEW_BADGE, EQUIPMENT_ART
 from .gacha import GachaReveal
 from .achievements import ACHIEVEMENTS, can_claim, progress, details, claimed, ordered_achievements
 from .equipment import RULES as GEAR, item_name, definition, stat_value, enhancement_offer, material_allowed, bonuses
 from .rewards import level_cost
+from .transactions import SHOP as SHOP_RULES
 from .skill_tree import draw as draw_skill_tree
 from .ui import ACCENT, ERROR, FRAME, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, rounded_rect
 
@@ -14,7 +15,7 @@ PANEL=(100,100,860,552)
 CLOSE=(696,502,836,538)
 CONTROLS=(275,190,685,490)
 SHOP=(28,34,932,608)
-SHOP_CATEGORIES={'equipment':'장비','character':'캐릭터'}
+SHOP_CATEGORIES={'equipment':'장비','character':'캐릭터','growth':'성장'}
 SETTINGS_BUTTON=(882,566,932,616)
 SETTINGS_PAGES=('sound','controls')
 SETTINGS_BACK=(568,443,660,475)
@@ -39,6 +40,7 @@ class Lobby:
         self.error=''
         self.message=''
         self.confirm=None
+        self.purchase_offer=None
         self.request_id=None
         self.page=0
         self.item_id=None
@@ -52,7 +54,7 @@ class Lobby:
     def bounds(self):
         if self.reveal:
             return self.reveal.BOUNDS
-        if self.confirm:
+        if self.confirm or self.purchase_offer:
             return (210,170,750,470)
         if self.panel=='skills':
             return (4,4,956,636)
@@ -61,7 +63,7 @@ class Lobby:
         return CONTROLS if self.panel in ('settings',*SETTINGS_PAGES) else (40,70,920,552) if self.panel=='equipment' else PANEL
 
     def open(self,app,name):
-        if app.store.pending:
+        if app.store.pending or self.purchase_offer:
             return
         if name not in (*MENU,'settings',*SETTINGS_PAGES):
             return
@@ -81,6 +83,11 @@ class Lobby:
                 app.buttons=[]
             return
         if app.store.pending:
+            return
+        if self.purchase_offer:
+            self.purchase_offer=None
+            self.error=''
+            app.buttons=[]
             return
         if self.confirm:
             self.confirm=None
@@ -121,6 +128,11 @@ class Lobby:
             elif command['operation']=='claim_achievement':
                 app.audio.play('unlock')
                 self.page=0
+            elif command['operation']=='buy_character':
+                self.purchase_offer=command['args']['character_id']
+                app.audio.play('unlock')
+            elif command['operation']=='buy_exp_potion':
+                app.audio.play('unlock')
             app.error=''
             self.error=''
             self.confirm=None
@@ -128,6 +140,21 @@ class Lobby:
         app.buttons=[]
 
     def action(self,app,args):
+        if self.purchase_offer:
+            if args[0]=='equip_purchased':
+                try:
+                    app.store.select_character(self.purchase_offer)
+                except (OSError,ValueError) as exc:
+                    self.error=f'선택 저장 실패: {exc}'
+                    return
+                self.purchase_offer=None
+                self.message='출전 고양이를 변경했습니다.'
+                self.error=''
+            elif args[0] in ('decline_purchased','close'):
+                self.purchase_offer=None
+                self.error=''
+            app.buttons=[]
+            return
         if self.reveal:
             if args[0]=='reveal_close':
                 self.close(app)
@@ -140,6 +167,11 @@ class Lobby:
         elif args[0]=='buy_character':
             info=CHARACTERS[args[1]]
             self.ask(app,'buy_character',{'character_id':args[1]},[info['name']+'를 구매할까요?',f'비용: {info["price"]:,} GOLD'])
+            self.operate(app)
+        elif args[0]=='buy_exp_potion':
+            key=app.store.profile['selected_character_id']
+            self.ask(app,'buy_exp_potion',{'character_id':key},['경험치 물약 구매를 저장합니다.'])
+            self.operate(app)
         elif args[0]=='shop_category' and self.panel=='shop' and not self.confirm:
             self.shop_category=args[1]
             app.buttons=[]
@@ -193,7 +225,7 @@ class Lobby:
                 self.confirm=None
                 app.buttons=[]
         elif args[0]=='buy_black':
-            self.ask(app,'buy_character',{'character_id':'black'},['흑냥이를 구매할까요?',f'비용: {BLACK_PRICE:,} GOLD','구매 후 캐릭터 창에서 선택할 수 있습니다.'])
+            self.action(app,('buy_character','black'))
         elif args[0]=='open':
             self.open(app,args[1])
         elif args[0]=='close':
@@ -297,6 +329,19 @@ class Lobby:
                     art.text(line,480,382-i*32,17,INK,True)
                 app.button('취소',(290,205,425,247),('lobby','cancel'),not bool(app.store.pending))
                 app.button('저장 재시도' if app.store.pending else '확인',(535,205,670,247),('lobby','confirm'),primary=True)
+            elif self.purchase_offer:
+                key=self.purchase_offer
+                app.modal(210,170,750,470)
+                app.buttons=[]
+                art.text('지금 착용하시겠습니까?',480,430,25,INK,True)
+                art.text(CHARACTERS[key]['name']+' 구매 완료',480,383,18,SECONDARY,True)
+                app.cat(480,270,'idle',app.ui_clock,skin=CHARACTERS[key]['skin'],scale=1.5)
+                app.button('아니요',(290,205,425,247),('lobby','decline_purchased'))
+                app.button('예',(535,205,670,247),('lobby','equip_purchased'),primary=True)
+                if self.error:art.fit_text(self.error,480,185,500,13,ERROR,True)
+
+
+
 
     def draw_shop(self,app):
         art=app.art
@@ -316,9 +361,10 @@ class Lobby:
 
         price=GEAR['gacha_price']
         offers=(
-            *((('character',info['name'],info['features'],info['price'],('lobby','buy_character',key))) for key,info in CHARACTERS.items() if info.get('price')),
+            *((('character',info['name'],info['features'],info['price'],('lobby','buy_character',key))) for key,info in CHARACTERS.items() if info.get('price') and key not in profile['characters']),
             ('equipment','장비 뽑기 ×1','장비 1개',price,('lobby','gacha')),
             ('equipment','장비 뽑기 ×10','장비 10개',price*10,('lobby','gacha',10)),
+            ('growth','경험치 물약',f'{CHARACTERS[profile["selected_character_id"]]["name"]}에게 {SHOP_RULES["exp_potion"]["exp"]} EXP',SHOP_RULES['exp_potion']['price'],('lobby','buy_exp_potion')),
         )
         visible=[offer for offer in offers if self.shop_category==offer[0]]
         for i,(category,label,description,cost,action) in enumerate(visible):
@@ -326,23 +372,33 @@ class Lobby:
             left=228+i*(176 if category=='character' else 240)
             x=left+width/2
             rect=(left,207,left+width,513)
-            owned=category=='character' and action[2] in profile['characters']
-            enabled=not owned and gold>=cost
+            maximum=category=='growth' and profile['characters'][profile['selected_character_id']]['level']>=50
+            enabled=not maximum and gold>=cost
             hovered=enabled and contains(rect,*app.mouse)
             app.panel(*rect)
             rounded_rect(left+10,330,left+width-10,503,SELECTED if hovered else ROW,radius=8)
             if category=='character':
                 app.cat(x,356,'idle',app.ui_clock,skin=CHARACTERS[action[2]]['skin'],scale=2.8)
+            elif category=='growth':
+                REWARD_ART['exp'].draw(art,x,417,app.ui_clock,scale=4.)
             else:
                 art.draw('ui/equipment_chest.png',x,417,118,106,alpha=1. if enabled else .7)
             art.text(label,x,305,20,INK,True)
             art.fit_text(description,x,275,width-20,11,SECONDARY,True)
             rounded_rect(left+8,215,left+width-8,250,PRIMARY if hovered else FRAME,radius=7)
-            status='보유 완료' if owned else f'{cost:,} GOLD'
-            if not enabled and not owned:
+            status='최고 레벨' if maximum else f'{cost:,} GOLD'
+            if not enabled and not maximum:
                 status+=' · 부족'
             art.text(status,x,233,15,FRAME if hovered else INK if enabled else SECONDARY,True)
             app.buttons.append((rect,action,enabled))
+
+        if self.shop_category=='character' and not visible:
+            app.panel(228,207,932,513)
+            art.text('모든 고양이를 만나셨습니다.',580,360,23,INK,True)
+        elif self.shop_category=='growth':
+            app.panel(228,105,932,177)
+            art.text('구매 즉시 선택한 고양이에게 적용됩니다.',250,155,16,INK)
+            art.text(f'{SHOP_RULES["exp_potion"]["exp"]} EXP · 물약은 인벤토리에 보관되지 않습니다.',250,128,14,SECONDARY)
 
         if self.shop_category=='equipment':
             app.panel(228,120,932,177)
