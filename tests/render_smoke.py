@@ -221,26 +221,13 @@ def main():
             assert app.store.profile['gold']==80
             assert app.store.profile['characters']['nabi']['level']==3
             original_id=app.world.run_id
-            app.result_clock=0
-            app.draw()
-            capture(OUTPUT/'result_count_start.png')
-            app.update(.8)
-            app.draw()
-            capture(OUTPUT/'result_count_exp.png')
-            app.update(.9)
-            app.draw()
-            capture(OUTPUT/'result_count_gold.png')
-            event=p.SDL_Event()
-            event.type=p.SDL_KEYDOWN
-            event.key.keysym.sym=p.SDLK_RETURN
-            p.SDL_PushEvent(ctypes.byref(event))
-            app.events()
-            assert app.scene=='RESULT' and app.world.run_id==original_id and app.result_clock==3
             app.draw()
             capture(OUTPUT/'result_complete.png')
             assert [action for _,action,_ in app.buttons]==['start','lobby']
             assert not hasattr(app,'show_ranking')
-            # A later, separate Enter restarts.
+            event=p.SDL_Event()
+            event.type=p.SDL_KEYDOWN
+            event.key.keysym.sym=p.SDLK_RETURN
             p.SDL_PushEvent(ctypes.byref(event))
             app.events()
             assert app.scene=='PLAY' and app.world.run_id!=original_id
@@ -266,7 +253,6 @@ def main():
             app.world.run_exp,app.world.run_gold=123,9
             app.world.begin_death()
             app.update(DEATH_SECONDS+.01)
-            app.result_clock=3
             app.draw()
             capture(OUTPUT/'result_max_level.png')
             assert app.settlement['applied_exp']==0 and app.settlement['converted_gold']==62

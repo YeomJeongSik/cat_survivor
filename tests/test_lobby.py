@@ -43,7 +43,7 @@ class LobbyTest(unittest.TestCase):
             self.assertIsNone(app.lobby.panel)
             self.assertEqual(app.scene,'LOBBY')
 
-    def test_return_requires_save_success_and_skips_animation_separately(self):
+    def test_return_requires_save_success_then_one_click(self):
         world=dead_world(exp=240,gold=80)
         app=headless_app(self.store,world)
         with patch.object(self.store,'write',side_effect=OSError('disk failure')):
@@ -51,8 +51,6 @@ class LobbyTest(unittest.TestCase):
         app.enter_lobby()
         self.assertEqual(app.scene,'RESULT')
         app.action('retry_save',0)
-        app.enter_lobby()
-        self.assertEqual(app.scene,'RESULT')
         app.enter_lobby()
         self.assertEqual(app.scene,'LOBBY')
         self.assertEqual(self.store.profile['gold'],80)

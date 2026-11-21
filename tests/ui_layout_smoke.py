@@ -130,7 +130,7 @@ def main():
                     profile['characters'][key]=initial_character()
                 app.start();app.world.pause();check('pause',True,(285,120,675,495))
                 app.exit_confirm=True;check('exit_confirm',True,(275,210,685,430));app.exit_confirm=False
-                app.show_result();app.saved_result=True;app.result_clock=3
+                app.show_result();app.saved_result=True
                 app.settlement=dict(character_id=app.world.character_id,level_before=1,level_after=50,skill_points_gained=100,
                                     survival_time=3600,applied_exp=12345,exp_percent=150,gold_gained=123456,
                                     gold_percent=150,overflow_exp=12345,converted_gold=12345)

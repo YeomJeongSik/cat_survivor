@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 from game.model import ROOT, World, DEATH_SECONDS, Enemy, Projectile
 from game.rewards import RULES, level_cost, settle_run, bonus_percent
 from game.storage import Store
-from game.app import App, RESULT_SECONDS
+from game.app import App
 from game.framework import scene_machine
 from game.lobby import Lobby
 
@@ -31,7 +31,7 @@ def headless_app(store, world):
     app.lobby=Lobby()
     app.dragging=None
     app.audio=Mock()
-    app.ui_clock=app.result_clock=0.
+    app.ui_clock=0.
     app.saved_result=False
     app.settlement=None
     app.keys=set()
@@ -168,7 +168,7 @@ class RewardTest(unittest.TestCase):
             with self.assertRaises(ValueError):Store(self.folder.name)
             self.assertEqual(path.read_bytes(),before)
 
-    def test_ui_blocks_leaving_and_restart_until_save_then_skip_is_separate(self):
+    def test_ui_blocks_failed_save_then_restarts_with_one_click(self):
         app=headless_app(self.store,dead_world())
         original_id=app.world.run_id
         with patch.object(self.store,'write',side_effect=OSError('disk failure')):
@@ -179,14 +179,20 @@ class RewardTest(unittest.TestCase):
         self.assertEqual((app.scene,app.world.run_id),('RESULT',original_id))
         app.action('retry_save',0)
         self.assertTrue(app.saved_result)
-        app.start()
-        self.assertEqual((app.scene,app.world.run_id,app.result_clock),('RESULT',original_id,RESULT_SECONDS))
         before=copy.deepcopy(self.store.profile)
-        app.update(10)
-        self.assertEqual(self.store.profile,before)
-        app.start()
+        app.buttons=[((165,77,455,125),'start',True)]
+        app.click(300,100)
         self.assertEqual(app.scene,'PLAY')
         self.assertNotEqual(app.world.run_id,original_id)
+        self.assertEqual(self.store.profile,before)
+
+    def test_lobby_button_works_on_the_first_frame_of_results(self):
+        app=headless_app(self.store,dead_world())
+        app.update(0)
+        self.assertTrue(app.saved_result)
+        app.buttons=[((505,77,795,125),'lobby',True)]
+        app.click(650,100)
+        self.assertEqual(app.scene,'LOBBY')
 
     def test_confirm_exit_cancels_or_discards_without_touching_profile(self):
         w=World();w.run_exp=100;w.run_gold=30;w.pause()

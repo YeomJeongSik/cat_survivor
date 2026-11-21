@@ -6,7 +6,7 @@ import tempfile
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from game.app import App,p,native,capture,INK,RESULT_SECONDS
+from game.app import App,p,native,capture,INK
 from game.model import Enemy,DEATH_SECONDS
 from game.equipment import material_allowed,bonuses
 OUTPUT=ROOT/'output/preview2_complete'
@@ -114,10 +114,11 @@ def main():
             app.world.shoot()
             assert app.world.run_kills['bee']==1
             app.world.begin_death();app.update(DEATH_SECONDS+.01)
-            app.result_clock=RESULT_SECONDS;draw('black_result');click(775,104)
+            draw('black_result');click(775,104)
             click(775,255)
             before=app.store.profile['gold']
-            click(757,438);draw('achievement_claim');confirm()
+            click(757,438);draw('achievement_claim')
+            assert app.lobby.confirm is None
             assert app.store.profile['gold']==before+30
             draw('achievements')
             click(766,509);click(775,317);click(340,417)

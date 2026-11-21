@@ -34,7 +34,6 @@ ART_V11 = ROOT/'output/nyangi_art_v11'
 KEY_BINDINGS = {p.SDLK_a:'left',p.SDLK_d:'right',p.SDLK_w:'up',p.SDLK_s:'down'}
 CONTROLS_BUTTON = (72,130,332,174)
 CONTROLS_PANEL = (275,190,685,490)
-RESULT_SECONDS = 3.
 TEXT_RASTER_SCALE = 2
 UI_WIDTH = 960
 
@@ -227,7 +226,6 @@ class App:
         self.ui_clock, self.last_mode = 0., None
         self.saved_result, self.error = False, ''
         self.settlement = None
-        self.result_clock = 0.
         self.exit_confirm = False
         self.controls_popup = False
         self.audio = Audio(self.store.profile)
@@ -245,9 +243,6 @@ class App:
         if self.scene=='RESULT':
             if not self.saved_result:
                 return
-            if self.result_clock<RESULT_SECONDS:
-                self.result_clock=RESULT_SECONDS
-                return
         self.lobby.close(self)
         self.controls_popup=False
         self.exit_confirm=False
@@ -263,9 +258,6 @@ class App:
         if self.scene=='RESULT':
             if not self.saved_result:
                 return
-            if self.result_clock<RESULT_SECONDS:
-                self.result_clock=RESULT_SECONDS
-                return
         self.controls_popup = False
         selected=self.store.profile['selected_character_id']
         self.world = World(seed=time.time_ns() & 0xffffffff,character_id=selected,
@@ -273,7 +265,6 @@ class App:
         self.show_play()
         self.saved_result = False
         self.settlement = None
-        self.result_clock = 0.
         self.exit_confirm = False
         self.error = ''
         self.keys.clear()
@@ -306,7 +297,6 @@ class App:
             self.world.update(dt,self.keys)
             if self.world.mode=='GAME_OVER' and self.world.end_reason=='death':
                 self.settlement = settle_run(self.store.profile,self.world)
-                self.result_clock = 0.
                 self.keys.clear()
                 self.show_result()
                 self.retry_settlement()
@@ -320,8 +310,6 @@ class App:
                     self.last_countdown=number
             else:
                 self.last_countdown=None
-        if self.scene=='RESULT' and self.saved_result:
-            self.result_clock=min(RESULT_SECONDS,self.result_clock+dt)
         self.audio.scene(self.scene)
 
     def button(self,label,rect,action,enabled=True,*,primary=False,wayfinding=False,reward=False):
@@ -517,13 +505,10 @@ class App:
         self.art.text(f'{seconds//60:02d}:{seconds%60:02d}',733,444,36,INK,True)
         if result['level_before']!=result['level_after']:
             self.art.text(f'Lv. {result["level_before"]} → {result["level_after"]}   스킬 포인트 +{result["skill_points_gained"]}',278,431,16,SECONDARY)
-        def progress(start):
-            t=max(0.,min(1.,(self.result_clock-start)/1.3))
-            return 1-(1-t)**3
         def number(value):
             return f'{value:,.2f}'.rstrip('0').rstrip('.')
-        exp=result['applied_exp']*progress(0)
-        gold=int(result['gold_gained']*progress(1.4))
+        exp=result['applied_exp']
+        gold=result['gold_gained']
         for y,kind,value,percent in ((354,'exp',number(exp),result['exp_percent']),
                                     (273,'gold',f'{gold:,}',result['gold_percent'])):
             p.draw_line(166,y+31,794,y+31,*LINE)
@@ -534,7 +519,6 @@ class App:
         if result['overflow_exp']:
             self.art.text(f'만렙 초과 EXP {number(result["overflow_exp"])} → GOLD +{result["converted_gold"]}',480,175,16,INK,True)
         if self.saved_result:
-            self.art.text('저장 완료' if self.result_clock>=RESULT_SECONDS else '클릭 또는 Enter로 합산 완료',480,145,14,INK,True)
             self.button('다시 시작하기',(165,77,455,125),'start',primary=True)
             self.button('로비로',(505,77,795,125),'lobby')
         else:
@@ -693,9 +677,6 @@ class App:
         if self.scene=='RESULT' and action!='retry_save':
             if not self.saved_result:
                 return
-            if self.result_clock<RESULT_SECONDS:
-                self.result_clock=RESULT_SECONDS
-                return
         if isinstance(action,tuple):
             if action[0]=='lobby' and self.scene=='LOBBY':
                 self.lobby.action(self,action[1:])
@@ -754,9 +735,6 @@ class App:
             elif not contains(CONTROLS_PANEL,x,y):
                 self.controls_popup=False
                 self.audio.play('click')
-            return
-        if self.scene=='RESULT' and self.saved_result and self.result_clock<RESULT_SECONDS:
-            self.result_clock=RESULT_SECONDS
             return
         for rect,action,enabled in reversed(self.buttons):
             if contains(rect,x,y):
