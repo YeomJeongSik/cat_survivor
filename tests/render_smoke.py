@@ -28,7 +28,7 @@ def main():
             app.draw()
             capture(OUTPUT/'title_first_run.png')
             text = next(iter(app.art.labels.values()))
-            background = app.art.image('backgrounds/title_campus_evening.png')
+            background = app.art.image('menu/title_campus_clean_v2.png')
             mode,width = ctypes.c_int(),ctypes.c_int()
             assert p.SDL_GetTextureScaleMode(background.texture,ctypes.byref(mode))==0
             assert mode.value==p.SDL_ScaleModeNearest
@@ -60,6 +60,7 @@ def main():
             assert not app.controls_popup and app.scene=='TITLE'
             app.show_title()  # Repeated menu clicks must remain harmless.
             app.enter_lobby()
+            if app.audio.available:assert app.audio.current=='lobby_afternoon'
             app.start()
             app.world.cat.x,app.world.cat.y=288,195
             for event_type,key in ((p.SDL_KEYDOWN,p.SDLK_s),(p.SDL_KEYDOWN,p.SDLK_SPACE)):
@@ -166,7 +167,7 @@ def main():
                 app.audio.play('siren')
                 assert p.Mix_Playing(5)==1
                 assert p.Mix_PlayingMusic()==1
-                assert app.audio.current=='jelly_rush'
+                assert app.audio.current=='campus_chase'
                 app.store.profile['sfx_volume']=0
                 app.audio.volumes(app.store.profile)
                 assert p.Mix_Volume(0,-1)==0 and p.Mix_VolumeMusic(-1)==128
@@ -176,10 +177,11 @@ def main():
                     app.audio.play(name)
                     channel=CHANNELS[name]
                     assert p.Mix_Playing(channel)==1,name
-                    assert ctypes.cast(p.Mix_GetChunk(channel),ctypes.c_void_p).value==ctypes.cast(app.audio.sounds[name].wav,ctypes.c_void_p).value,name
+                    assert ctypes.cast(p.Mix_GetChunk(channel),ctypes.c_void_p).value in {
+                        ctypes.cast(sound.wav,ctypes.c_void_p).value for sound in app.audio.variants[name]},name
                 for species in ('magpie','squirrel','bee','snake'):
                     assert p.Mix_Playing(CHANNELS[species+'_attack'])==1
-                print('COMBAT AUDIO PASS: all 8 v2 WAVs play on the expected SDL channels')
+                print('COMBAT AUDIO PASS: all 8 combat events use the v3 WAV/variation pool on the expected SDL channels')
                 print('AUDIO MIXER PASS: real BGM playback, live 0/100 volume, siren SFX channel')
             app.dragging=None
             app.world.pause()

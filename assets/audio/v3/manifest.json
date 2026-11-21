@@ -1,0 +1,249 @@
+{
+  "generator": "Original score rendered locally by FluidSynth 2.6.2 with GeneralUser GS 2.0.3",
+  "style": "Nylon guitar, soft piano, upright bass, brushed percussion; woody and cloth-like SFX; no square-wave melody or jackpot arpeggios",
+  "soundfont_source": "https://github.com/mrbumpy409/GeneralUser-GS",
+  "license": "Original project compositions; GeneralUser GS license permits rendered music, including commercial use",
+  "files": [
+    {
+      "file": "bgm/campus_stroll.wav",
+      "seconds": 49.231,
+      "peak": 0.4119693594164861,
+      "rms": 0.07499875454989159,
+      "sha256": "e50abc51002c0f3247cdcca4ea80de19b398a6ccbdee296b2846929423c3cc35",
+      "title": "벤치에 남은 햇볕"
+    },
+    {
+      "file": "bgm/jelly_rush.wav",
+      "seconds": 53.333,
+      "peak": 0.44615009002960293,
+      "rms": 0.0749999932431588,
+      "sha256": "12d5be87f6ae4dba2a26c588da74ed512fc140a82e29f649f39155aa1686ecb2",
+      "title": "수업 끝난 뒤의 발걸음"
+    },
+    {
+      "file": "bgm/sunset_record.wav",
+      "seconds": 41.143,
+      "peak": 0.434919278542436,
+      "rms": 0.07499930563947203,
+      "sha256": "e5993e4e0cbe37ae4e243bb4f02244be3cd2a415dd22dfc047643bc46e626fdc",
+      "title": "주머니 속 낙엽"
+    },
+    {
+      "file": "sfx/shot.wav",
+      "seconds": 0.24,
+      "peak": 0.2542802209540086,
+      "rms": 0.05500008116012604,
+      "sha256": "cffa103239aea27cb57192a4fdd2cf966407aab7d448fd86ea168890a80459db"
+    },
+    {
+      "file": "sfx/shot_2.wav",
+      "seconds": 0.24,
+      "peak": 0.22907193212683494,
+      "rms": 0.054999984239892684,
+      "sha256": "e0b326710549c40ba3f2af56b4fa5e39a5b81f2391eec047f729c973676b5220"
+    },
+    {
+      "file": "sfx/shot_3.wav",
+      "seconds": 0.24,
+      "peak": 0.22467726676229133,
+      "rms": 0.05499987334684685,
+      "sha256": "93d2aa50c42c73fccee2f1a92886e6c2d302c5dd4e53b3564a769d972efa0ef9"
+    },
+    {
+      "file": "sfx/dash.wav",
+      "seconds": 0.24,
+      "peak": 0.5299539170506913,
+      "rms": 0.09999945293903789,
+      "sha256": "5582e0d2d14ad1d867b4a4f5d68b6979f1897dbfd6187ff0196a23dfe20474e9"
+    },
+    {
+      "file": "sfx/jump.wav",
+      "seconds": 0.24,
+      "peak": 0.5299539170506913,
+      "rms": 0.09999945293903789,
+      "sha256": "5582e0d2d14ad1d867b4a4f5d68b6979f1897dbfd6187ff0196a23dfe20474e9"
+    },
+    {
+      "file": "sfx/land.wav",
+      "seconds": 0.12,
+      "peak": 0.3483993041779839,
+      "rms": 0.09962197873858228,
+      "sha256": "dfea6f4cd28136121dbaec7c6343168b51f6f7bf4f950c70dbecc03bc991de8c"
+    },
+    {
+      "file": "sfx/land_2.wav",
+      "seconds": 0.12,
+      "peak": 0.2944730979338969,
+      "rms": 0.0982113701953386,
+      "sha256": "32596ebe1f5ed59a2811bfc735aefb1174c3ed3e3500d2a2d72c07691113ca1c"
+    },
+    {
+      "file": "sfx/land_3.wav",
+      "seconds": 0.12,
+      "peak": 0.3269142735068819,
+      "rms": 0.09795560100821663,
+      "sha256": "47a927f5a33432d179a28e38c73d28057e4bac2c02652ee7299bed3f28f00a74"
+    },
+    {
+      "file": "sfx/enemy_death.wav",
+      "seconds": 0.24,
+      "peak": 0.3030182805871761,
+      "rms": 0.09957495649076913,
+      "sha256": "c0d9eab63098d1064375f8e4b8042608d5d7fc88d41962e3c8fc5b79ff417039"
+    },
+    {
+      "file": "sfx/magpie_attack.wav",
+      "seconds": 0.35,
+      "peak": 0.575884273812067,
+      "rms": 0.09924083499901737,
+      "sha256": "026d23354a4a37eefb064538b6a3fad08be3581feaa7cb9a4d0dfad8b5ba50c5"
+    },
+    {
+      "file": "sfx/bee_attack.wav",
+      "seconds": 0.24,
+      "peak": 0.33323160496841336,
+      "rms": 0.0999977474770789,
+      "sha256": "20aa78b5760640f11b4a0deb78eb4db4fae213fc143b7167768a5ad8ee5a8959"
+    },
+    {
+      "file": "sfx/squirrel_attack.wav",
+      "seconds": 0.23,
+      "peak": 0.5800042725913266,
+      "rms": 0.05071062412504714,
+      "sha256": "131705af40667dc222d6083b6071dc4b211ae2c9fbe25c4a5e45f361eb180437"
+    },
+    {
+      "file": "sfx/snake_attack.wav",
+      "seconds": 0.24,
+      "peak": 0.4174932096316416,
+      "rms": 0.09999972993842843,
+      "sha256": "592ceb9b149aceeb28bc4c095b3a100240eae5628e2847da55a5e754f25c0407"
+    },
+    {
+      "file": "sfx/enemy_hit.wav",
+      "seconds": 0.14,
+      "peak": 0.5316934720908231,
+      "rms": 0.09992623036683757,
+      "sha256": "b946f94784117a64009984a218fb811530e7728f63f3158a0007b2e6fc48c995"
+    },
+    {
+      "file": "sfx/enemy_hit_2.wav",
+      "seconds": 0.14,
+      "peak": 0.5355082857753227,
+      "rms": 0.09962683949077235,
+      "sha256": "ae9b260895150e0dc8fe0dbfaa257c7f3220863c3891e8d0522acc4242842c9c"
+    },
+    {
+      "file": "sfx/enemy_hit_3.wav",
+      "seconds": 0.14,
+      "peak": 0.5453962828455459,
+      "rms": 0.09886645479862637,
+      "sha256": "60040f98c0793504a6891505e120b6f282007f7aab2786d5d870e9e11f174608"
+    },
+    {
+      "file": "sfx/siren.wav",
+      "seconds": 0.24,
+      "peak": 0.4792016357921079,
+      "rms": 0.09999957848491027,
+      "sha256": "a90e6b39be7d6826d1f86bfc3b07afe9ab332ef439a02a47ece77abc716102b2"
+    },
+    {
+      "file": "sfx/click.wav",
+      "seconds": 0.08,
+      "peak": 0.37687307351908933,
+      "rms": 0.06656922948166032,
+      "sha256": "339e6b80e433937207b6f1ff72bcec60ea958ffbd9bf5916b72f2f68180a2675"
+    },
+    {
+      "file": "sfx/click_2.wav",
+      "seconds": 0.08,
+      "peak": 0.4000061037018952,
+      "rms": 0.06781937752399377,
+      "sha256": "d4700098661e166aa71a9a5ce26eff55a567e1c675b120c60ce0ae766632a47a"
+    },
+    {
+      "file": "sfx/click_3.wav",
+      "seconds": 0.08,
+      "peak": 0.3742484817041536,
+      "rms": 0.06429538551542707,
+      "sha256": "0575764515b52f457901bd93497cbef424a9c0ab4bc3850bd9821cdb5b4a7a49"
+    },
+    {
+      "file": "sfx/countdown.wav",
+      "seconds": 0.12,
+      "peak": 0.5800042725913266,
+      "rms": 0.08633031211369722,
+      "sha256": "845c3ed6e3fd9f02c732301337c174ca09e69571d39a5ef9626a742405ac31bd"
+    },
+    {
+      "file": "sfx/hurt.wav",
+      "seconds": 0.23,
+      "peak": 0.2898648030030213,
+      "rms": 0.09977492553256437,
+      "sha256": "08c4636169e9415ec3cfcf90331653dc01ae51708fce37e701a3bc7e7c4b5d5b"
+    },
+    {
+      "file": "sfx/cat_death.wav",
+      "seconds": 0.65,
+      "peak": 0.4600360118411817,
+      "rms": 0.09706103048722883,
+      "sha256": "2c764f8c1141cfa461cb0bb4c9647c290c91797d4abe6520cda21e53d53ad6da"
+    },
+    {
+      "file": "sfx/pickup.wav",
+      "seconds": 0.18,
+      "peak": 0.336802270577105,
+      "rms": 0.0998532290154477,
+      "sha256": "89d0d9a9e063089b2d5f5058dbbae17f8a4cfcf679724847afeb094600fbe4b6"
+    },
+    {
+      "file": "sfx/pickup_2.wav",
+      "seconds": 0.18,
+      "peak": 0.3420819727164525,
+      "rms": 0.09983213214534363,
+      "sha256": "a3d8473dad8efbbde8ed6054175b59e8af42aa77e2dc47d7fdfa7ad20f24e638"
+    },
+    {
+      "file": "sfx/pickup_3.wav",
+      "seconds": 0.18,
+      "peak": 0.3436994537186804,
+      "rms": 0.09980689962825169,
+      "sha256": "3de48b78f1cdddca1e881954b9eaf261ccebaf2513110eaab99a77a19a9859f4"
+    },
+    {
+      "file": "sfx/heal.wav",
+      "seconds": 0.65,
+      "peak": 0.5299844355601673,
+      "rms": 0.09998122682029453,
+      "sha256": "33540994bbed642dbbca622faa1f6f38286191e4b63bc19a4b0c8b1393d2a44e"
+    },
+    {
+      "file": "sfx/unlock.wav",
+      "seconds": 0.8,
+      "peak": 0.5350810266426588,
+      "rms": 0.09999984406969804,
+      "sha256": "a03a851cc3b16a0a6560865f4692614f05b66cdf39df2af97b70adc4a94023df"
+    },
+    {
+      "file": "sfx/clear.wav",
+      "seconds": 1.2,
+      "peak": 0.467238380077517,
+      "rms": 0.10000002351866519,
+      "sha256": "37a37719e0403967a8f544cf27ac779146d059c269366f1284f5f704a151cc36"
+    },
+    {
+      "file": "sfx/empty.wav",
+      "seconds": 0.1,
+      "peak": 0.5501266518143254,
+      "rms": 0.09998619367345798,
+      "sha256": "e25839b38f6de35a4b9db41ca840ed7db2eb723acf1d68240607953913a00237"
+    },
+    {
+      "file": "sfx/no_target.wav",
+      "seconds": 0.1,
+      "peak": 0.5674001281777398,
+      "rms": 0.09975605403372885,
+      "sha256": "b5fae91f37d0080efa6d6b8c3cf2a60ed00fdd3ea669507c1e86925727dd3474"
+    }
+  ]
+}

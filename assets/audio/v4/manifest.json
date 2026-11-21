@@ -1,0 +1,29 @@
+{
+  "generator": "Local FluidSynth 2.6.2 / GeneralUser GS 2.0.3; original compositions",
+  "intro_sha256": "e50abc51002c0f3247cdcca4ea80de19b398a6ccbdee296b2846929423c3cc35",
+  "intro_preserved": true,
+  "styles": {
+    "LOBBY": "88 BPM 3/4 nylon guitar waltz, soft piano and upright bass",
+    "PLAY": "112 BPM 4/4 pizzicato strings, steel guitar, finger bass, brushed percussion"
+  },
+  "files": [
+    {
+      "file": "bgm/lobby_afternoon.wav",
+      "seconds": 49.091,
+      "peak": 0.3639332255012665,
+      "rms": 0.07499998321877739,
+      "sha256": "4a36761ff81ec08c21b1dfe85e39ac807a24f312afbe740e6dc32bbaf27aeb31",
+      "title": "산책을 준비하는 오후",
+      "scene": "LOBBY"
+    },
+    {
+      "file": "bgm/campus_chase.wav",
+      "seconds": 51.429,
+      "peak": 0.4356822412793359,
+      "rms": 0.07499995885943889,
+      "sha256": "245637181ad3b3e39eac4c11f2c7f60a7fd12a6d33cafbb6fe8711a7b4c44128",
+      "title": "운동장 한 바퀴",
+      "scene": "PLAY"
+    }
+  ]
+}

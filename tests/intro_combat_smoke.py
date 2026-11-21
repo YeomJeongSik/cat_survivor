@@ -36,7 +36,7 @@ def main():
                         assert p.Mix_Playing(CHANNELS[name]),name
                     for scene in ('LOBBY','PLAY','RESULT','TITLE'):
                         app.audio.scene(scene);assert p.Mix_PlayingMusic()
-                    print('AUDIO SDL PASS: scene music and effect playback; volume controls preserved')
+                    print(f'AUDIO SDL PASS: all {len(CHANNELS)} events and four music tracks play; volume controls preserved')
                 else:raise AssertionError('Audio device unavailable; playback was not verified')
                 app.show_play()
                 for key in ('nabi','ninja','witch','black','baby'):
