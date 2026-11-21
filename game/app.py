@@ -16,6 +16,7 @@ from .equipment import bonuses as equipment_bonuses
 from .rewards import settle_run
 from .framework import capture, run, scene_machine
 from .audio import Audio
+from .intro import Intro
 from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, SURFACE, rounded_rect
 
 ART = ROOT/'output/nyangi_art_v1'
@@ -207,6 +208,7 @@ class Art:
 class App:
     def __init__(self,save_folder=None):
         self.art = Art()
+        self.intro = Intro()
         self.store = Store(save_folder or ROOT/'save')
         self.world = None
         self.lobby = Lobby()
@@ -359,8 +361,9 @@ class App:
         CHARACTER_ART[character_id].draw(self.art,x,y,state,clock,skin=skin,flip=flip,alpha=alpha,scale=scale)
 
     def background(self):
-        name = 'backgrounds/title_campus_evening.png' if self.scene=='TITLE' else 'backgrounds/campus_field_wide.png'
+        name = 'menu/title_campus_clean_v2.png' if self.scene=='TITLE' else 'backgrounds/campus_field_wide.png'
         self.art.draw(name,p.get_canvas_width()/2,320,WORLD_WIDTH,640)
+        if self.scene=='TITLE':self.intro.draw(self.art,self.ui_clock)
 
     def gameplay(self):
         w,c = self.world,self.world.cat

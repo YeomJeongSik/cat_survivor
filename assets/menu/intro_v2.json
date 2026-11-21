@@ -1,0 +1,17 @@
+{
+  "width": 1752,
+  "height": 897,
+  "content_box": [
+    138,
+    42,
+    1635,
+    849
+  ],
+  "breathing_seconds": 5.5,
+  "source": "ChatGPT image generation; approved title edit",
+  "sha256": "3881f91e81d020e2ec3bb476bbdc55988165e0a80737f482146b6ba3ccefdef4",
+  "cat_prompt": "Extract and faithfully recreate ONLY the sleeping orange-and-white cat from this reference as a single isolated game sprite on true transparent alpha background. Preserve the exact curled sleeping pose, closed happy eyes, white muzzle, chest and forepaws, orange tabby stripes, curled striped tail, warm sunset illumination and crisp small pixel-art clusters of the original cat. Full visible cat including ears, whiskers, paws and tail, no cropping. Side three-quarter view, head at left, body and curled tail at right. No bench, no ground, no leaves, no scenery, no cast shadow detached from the cat, no frame, no text. Cat alone, centered and filling most of a landscape image with a small transparent safety margin. This sprite will be layered onto the original bench and animated with very gentle breathing; keep its anatomy and silhouette almost identical to the reference cat.",
+  "background_prompt": "Edit this exact game title background, preserving its exact canvas composition, warm pixel-art rendering, sunset light, empty dark left side, campus architecture, trees, path, and bench. Remove ONLY the sleeping orange-and-white cat from the lower-right bench. Reconstruct the wooden bench seat and backrest naturally behind the cat; preserve the leaves already on the bench and the entire rest of the scene. No animals, no text, no UI. The purpose is a clean background plate for re-adding the same cat as an animated transparent sprite. Keep the original wide aspect ratio and all objects in their current positions.",
+  "user_authorized": true,
+  "background_sha256": "db4b4a3fc5311c609a15395a288d5a4e979804001a952b65dd2d7da505eb6af2"
+}
