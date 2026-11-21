@@ -59,6 +59,9 @@ class EquipmentCatalogTests(unittest.TestCase):
                          ['sprites/equipment_fx/unique.png','sprites/equipment/ninja_scroll.png'])
         self.assertEqual(art.sprite.call_args_list[0].args,( 'sprites/equipment_fx/unique.png',200,300,.25))
         self.assertEqual(art.sprite.call_args_list[0].kwargs,{'scale':.5})
+        art.reset_mock()
+        EQUIPMENT_ART.draw(art,item,200,300,.25,size=32,effects=False)
+        self.assertEqual([c.args[0] for c in art.sprite.call_args_list],['sprites/equipment/ninja_scroll.png'])
 
     def test_20_icon_files_and_4_looping_effects_match_manifest(self):
         root=ROOT/'output/nyangi_art_v7'

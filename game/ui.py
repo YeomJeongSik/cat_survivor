@@ -1,13 +1,28 @@
 """Shared colors for the campus menus and HUD."""
+from math import isqrt
+import pico2d as p
 
-INK = (248, 242, 213)
-SECONDARY = (190, 211, 195)
-FRAME = (23, 36, 34)
-SURFACE = (36, 62, 57)
-LINE = (97, 136, 109)
-ROW = (43, 74, 67)
-SELECTED = (56, 87, 70)
-PRIMARY = (174, 210, 151)
-ACCENT = (224, 204, 124)
-HUD = (25, 46, 42)
-ERROR = (255, 175, 147)
+INK = (239, 232, 218)
+SECONDARY = (193, 184, 172)
+FRAME = (24, 25, 29)
+SURFACE = (40, 40, 45)
+LINE = (100, 94, 91)
+ROW = (49, 48, 52)
+SELECTED = (70, 60, 55)
+PRIMARY = (205, 145, 108)
+ACCENT = (229, 191, 137)
+HUD = (29, 29, 34)
+ERROR = (249, 164, 149)
+
+
+def rounded_rect(left,bottom,right,top,fill,outline=None,radius=10):
+    radius=min(radius,int((right-left)/2),int((top-bottom)/2))
+    if outline is not None:
+        rounded_rect(left,bottom,right,top,outline,radius=radius)
+        rounded_rect(left+1,bottom+1,right-1,top-1,fill,radius=max(0,radius-1))
+        return
+    p.draw_rectangle(left,bottom+radius,right,top-radius,*fill,filled=True)
+    for row in range(radius):
+        inset=radius-isqrt(radius*radius-(radius-row-1)**2)
+        p.draw_line(left+inset,bottom+row,right-inset,bottom+row,*fill)
+        p.draw_line(left+inset,top-row,right-inset,top-row,*fill)

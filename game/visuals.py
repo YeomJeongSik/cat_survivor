@@ -39,9 +39,10 @@ class EquipmentArt:
         self.icons={key:SpriteAsset(f'sprites/equipment/{key}.png') for key in RULES['types']}
         self.effects={rarity:SpriteAsset(f'sprites/equipment_fx/{rarity}.png') for rarity in RULES['rarities']}
 
-    def draw(self,art,item,x,y,clock=0.,size=48):
+    def draw(self,art,item,x,y,clock=0.,size=48,*,effects=True):
         spec=definition(item)
-        self.effects[spec['rarity']].draw(art,x,y,clock,scale=size/64)
+        if effects:
+            self.effects[spec['rarity']].draw(art,x,y,clock,scale=size/64)
         self.icons[spec['type']].draw(art,x,y,0.,scale=size/64)
 
 

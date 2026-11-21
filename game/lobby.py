@@ -1,5 +1,4 @@
-"""Lobby layout and panel state; economic actions belong to later features."""
-from math import isqrt
+"""Lobby navigation and presentation; Store owns persistent operations."""
 from uuid import uuid4
 import pico2d as p
 from .characters import BLACK_PRICE, CHARACTERS
@@ -8,10 +7,11 @@ from .gacha import GachaReveal
 from .achievements import ACHIEVEMENTS, can_claim, progress
 from .equipment import RULES as GEAR, item_name, definition, stat_value, enhancement_offer, material_allowed, bonuses
 from .rewards import level_cost
-from .ui import ACCENT, ERROR, FRAME, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED
+from .skill_tree import draw as draw_skill_tree
+from .ui import ACCENT, ERROR, FRAME, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, rounded_rect
 
 PANEL=(100,100,860,552)
-CLOSE=(696,492,836,526)
+CLOSE=(696,502,836,538)
 CONTROLS=(275,190,685,490)
 SHOP=(28,34,932,608)
 SHOP_CATEGORIES={'equipment':'장비','character':'캐릭터'}
@@ -46,6 +46,7 @@ class Lobby:
         self.slot=0
         self.reveal=None
         self.shop_category='equipment'
+        self.skill_id=None
 
     @property
     def bounds(self):
@@ -53,6 +54,8 @@ class Lobby:
             return self.reveal.BOUNDS
         if self.confirm:
             return (210,170,750,470)
+        if self.panel=='skills':
+            return (4,4,956,636)
         if self.panel=='shop':
             return SHOP
         return CONTROLS if self.panel in ('settings',*SETTINGS_PAGES) else (40,70,920,552) if self.panel=='equipment' else PANEL
@@ -126,7 +129,15 @@ class Lobby:
             if args[0]=='reveal_close':
                 self.close(app)
             return
-        if args[0]=='shop_category' and self.panel=='shop' and not self.confirm:
+        if args[0]=='skill' and self.panel=='skills':
+            self.skill_id=args[1]
+        elif args[0]=='skill_upgrade' and self.panel=='skills':
+            self.ask(app,'upgrade_skill',dict(character_id=app.store.profile['selected_character_id'],skill_id=self.skill_id),['스킬 강화를 저장합니다.'])
+            self.operate(app)
+        elif args[0]=='buy_character':
+            info=CHARACTERS[args[1]]
+            self.ask(app,'buy_character',{'character_id':args[1]},[info['name']+'를 구매할까요?',f'비용: {info["price"]:,} GOLD'])
+        elif args[0]=='shop_category' and self.panel=='shop' and not self.confirm:
             self.shop_category=args[1]
             app.buttons=[]
         elif args[0]=='page':
@@ -196,9 +207,8 @@ class Lobby:
         selected=profile['selected_character_id']
         info=CHARACTERS[selected]
         character=profile['characters'][selected]
-        app.panel(28,566,227,616)
+        app.panel(28,566,932,616)
         art.text('산책 준비',48,592,24,INK)
-        app.panel(602,566,870,616)
         REWARD_ART['gold'].draw(art,632,592,app.ui_clock,scale=1.4)
         art.text(f'GOLD   {profile["gold"]:,}',658,592,20,ACCENT)
         app.button('',SETTINGS_BUTTON,('lobby','open','settings'))
@@ -224,28 +234,28 @@ class Lobby:
         app.buttons.append(((46,317,340,351),('lobby','open','skills'),True))
         inventory={item['id']:item for item in profile['items']}
         for i,rect in enumerate(SLOTS):
-            p.draw_rectangle(*rect,*(SELECTED if contains(rect,*app.mouse) else ROW),filled=True)
+            rounded_rect(*rect,SELECTED if contains(rect,*app.mouse) else ROW,radius=7)
             x=(rect[0]+rect[2])/2
             equipped=inventory.get(profile['equipment_slots'][i])
             label=GEAR['types'][definition(equipped)['type']]['name'] if equipped else '빈 슬롯' if i<profile['unlocked_slots'] else '잠금'
             if equipped:
-                EQUIPMENT_ART.draw(art,equipped,x,294,app.ui_clock,size=28)
+                EQUIPMENT_ART.draw(art,equipped,x,294,app.ui_clock,size=28,effects=False)
                 art.text(label,x,272,10,INK,True)
             else:
                 art.text(label,x,287,13,INK,True)
             app.buttons.append((rect,('lobby','open','equipment'),True))
         app.cat(483,132,'groom' if app.ui_clock%8>4 else 'idle',app.ui_clock,skin=info['skin'],scale=3.5)
-        p.draw_rectangle(871,178,889,526,*FRAME,filled=True)
-        p.draw_rectangle(875,182,884,526,107,88,63,filled=True)
+        app.panel(630,214,920,536)
         for name,(label,rect) in MENU.items():
-            app.button(label,rect,('lobby','open',name),wayfinding=True)
+            hovered=contains(rect,*app.mouse)
+            if hovered:rounded_rect(*rect,SELECTED,radius=7)
+            art.text(label,654,(rect[1]+rect[3])/2,21,ACCENT if hovered else INK)
+            p.draw_line(654,rect[1],906,rect[1],*LINE)
+            app.buttons.append((rect,('lobby','open',name),True))
         claimable=sum(can_claim(profile,achievement) for achievement in ACHIEVEMENTS)
         if claimable:
-            p.draw_circle(895,255,16,104,29,40,filled=True)
-            for dy in range(-14,15):
-                span=isqrt(14*14-dy*dy)
-                p.draw_line(895-span,255+dy,895+span,255+dy,173+3*(dy+14)//2,39+dy+14,55+dy+14)
-            art.text(str(claimable),895,255,16,(255,255,255),True)
+            p.draw_circle(895,255,14,*ACCENT,filled=True)
+            art.text(str(claimable),895,255,16,FRAME,True)
         app.button('출전하기',(630,80,920,128),'start',primary=True)
         art.outlined_text('Enter',775,54,14)
     def draw(self,app):
@@ -253,7 +263,7 @@ class Lobby:
         if app.store.pending:
             self.panel=self.panel or 'shop'
             self.confirm=dict(operation=app.store.pending['operation'],args=app.store.pending['args'],lines=['저장이 끝나지 않은 거래가 있습니다.','같은 결과로 저장을 재시도합니다.'])
-        if self.panel!='shop':
+        if not self.panel:
             self.draw_lobby(app)
         if self.panel:
             app.buttons=[]
@@ -268,7 +278,7 @@ class Lobby:
                 self.draw_shop(app)
             else:
                 self.draw_panel(app)
-            if self.message or self.error:
+            if (self.message or self.error) and self.panel!='skills':
                 x,y={'equipment':(480,150),'shop':(577,76)}.get(self.panel,(480,115))
                 art.text(('저장 실패 · 확인 버튼으로 재시도' if app.store.pending else (self.error or self.message))[:38],x,y,14,INK,True)
             if self.confirm:
@@ -298,27 +308,28 @@ class Lobby:
 
         price=GEAR['gacha_price']
         offers=(
-            ('character','흑냥이','근접 캐릭터',BLACK_PRICE,('lobby','buy_black')),
+            *((('character',info['name'],info['features'],info['price'],('lobby','buy_character',key))) for key,info in CHARACTERS.items() if info.get('price')),
             ('equipment','장비 뽑기 ×1','장비 1개',price,('lobby','gacha')),
             ('equipment','장비 뽑기 ×10','장비 10개',price*10,('lobby','gacha',10)),
         )
         visible=[offer for offer in offers if self.shop_category==offer[0]]
         for i,(category,label,description,cost,action) in enumerate(visible):
-            left=228+i*240
-            x=left+112
-            rect=(left,207,left+224,513)
-            owned=category=='character' and 'black' in profile['characters']
+            width=168 if category=='character' else 224
+            left=228+i*(176 if category=='character' else 240)
+            x=left+width/2
+            rect=(left,207,left+width,513)
+            owned=category=='character' and action[2] in profile['characters']
             enabled=not owned and gold>=cost
             hovered=enabled and contains(rect,*app.mouse)
             app.panel(*rect)
-            p.draw_rectangle(left+10,330,left+214,503,*(SELECTED if hovered else ROW),filled=True)
+            rounded_rect(left+10,330,left+width-10,503,SELECTED if hovered else ROW,radius=8)
             if category=='character':
-                app.cat(x,356,'idle',app.ui_clock,skin=CHARACTERS['black']['skin'],scale=3.)
+                app.cat(x,356,'idle',app.ui_clock,skin=CHARACTERS[action[2]]['skin'],scale=2.8)
             else:
                 art.draw('ui/equipment_chest.png',x,417,118,106,alpha=1. if enabled else .7)
             art.text(label,x,305,20,INK,True)
-            art.text(description,x,275,14,SECONDARY,True)
-            p.draw_rectangle(left+8,215,left+216,250,*(PRIMARY if hovered else FRAME),filled=True)
+            art.fit_text(description,x,275,width-20,11,SECONDARY,True)
+            rounded_rect(left+8,215,left+width-8,250,PRIMARY if hovered else FRAME,radius=7)
             status='보유 완료' if owned else f'{cost:,} GOLD'
             if not enabled and not owned:
                 status+=' · 부족'
@@ -351,6 +362,9 @@ class Lobby:
         selected=profile['selected_character_id']
         info=CHARACTERS[selected]
         character=profile['characters'][selected]
+        if self.panel=='skills':
+            draw_skill_tree(app,self,selected,character)
+            return
         title=MENU[self.panel][0]
         app.modal(*((40,70,920,552) if self.panel=='equipment' else PANEL))
         art.text(title,124,520,24,ACCENT)
@@ -358,15 +372,15 @@ class Lobby:
         if self.panel=='character':
             p.draw_line(480,195,480,482,*LINE)
             for index,key in enumerate(k for k in profile['characters'] if k in CHARACTERS):
-                rect=(132,378-index*110,456,474-index*110)
+                rect=(132,407-index*53,456,454-index*53)
                 color=SELECTED if key==self.preview or contains(rect,*app.mouse) else ROW
-                p.draw_rectangle(*rect,*color,filled=True)
+                rounded_rect(*rect,color,radius=7)
                 if key==self.preview:
-                    p.draw_rectangle(rect[0],rect[1],rect[0]+3,rect[3],*ACCENT,filled=True)
+                    p.draw_line(rect[0],rect[1]+8,rect[0],rect[3]-8,*ACCENT)
                 y=(rect[1]+rect[3])/2
                 app.cat(180,y-18,'idle',app.ui_clock,skin=CHARACTERS[key]['skin'])
-                art.text(CHARACTERS[key]['name'],240,y+14,19,INK)
-                art.text('출전 중' if key==selected else '미리보기',240,y-15,14,INK)
+                art.text(CHARACTERS[key]['name'],240,y+10,17,INK)
+                art.text('출전 중' if key==selected else '미리보기',240,y-12,12,SECONDARY)
                 app.buttons.append((rect,('lobby','preview',key),True))
             preview=CHARACTERS[self.preview]
             growth=profile['characters'][self.preview]
@@ -378,22 +392,17 @@ class Lobby:
             app.button('선택하기',(525,130,815,178),('lobby','select'),primary=True)
             if self.error:
                 art.text('선택 저장 실패 · 선택하기로 재시도',480,195,16,ERROR,True)
-        elif self.panel=='skills':
-            art.text(f'{info["name"]}   Lv. {character["level"]}',132,451,22,INK)
-            art.text(f'미사용 스킬 포인트  {character["skill_points"]}',132,409,18,INK)
-            art.text('스킬 디자인 준비 중',480,300,24,INK,True)
-            art.text('스킬 구성이 정해지면 이곳에서 포인트를 사용할 수 있습니다.',480,255,17,INK,True)
         elif self.panel=='equipment':
             self.draw_equipment(app)
         elif self.panel=='achievements':
             self.page=min(self.page,(len(ACHIEVEMENTS)-1)//5)
             for i,achievement in enumerate(ACHIEVEMENTS[self.page*5:self.page*5+5]):
                 y=442-i*55
-                p.draw_line(132,y-32,826,y-32,*LINE)
+                p.draw_line(132,y-38,826,y-38,*LINE)
                 claimed=achievement['id'] in profile['claimed_achievements']
                 current=progress(profile,achievement)
                 art.text(achievement['name'],132,y,18,INK)
-                art.text(f'{achievement["description"]}  {current:g}/{achievement["target"]}',132,y-23,14,INK)
+                art.fit_text(f'{achievement["description"]}  {current:g}/{achievement["target"]}',132,y-23,390,14,SECONDARY)
                 reward=f'EXP +{achievement["exp"]}' if achievement['exp'] else f'GOLD +{achievement["gold"]}'
                 art.text(reward,540,y-8,15,INK)
                 app.button('수령 완료' if claimed else '수령',(690,y-25,825,y+17),('lobby','claim',achievement['id']),can_claim(profile,achievement))
@@ -441,44 +450,46 @@ class Lobby:
         for slot in range(3):
             left=100+slot*250
             rect=(left,460,left+220,490)
-            p.draw_rectangle(*rect,*(SELECTED if slot==self.slot else ROW),filled=True)
+            rounded_rect(*rect,SELECTED if slot==self.slot else ROW,radius=7)
             if slot==self.slot:
-                p.draw_rectangle(left,460,left+220,462,*ACCENT,filled=True)
+                p.draw_line(left+8,462,left+212,462,*ACCENT)
             item=by_id.get(profile['equipment_slots'][slot])
             text=f'{slot+1} · '+(GEAR['types'][definition(item)['type']]['name'] if item else '빈 슬롯' if slot<profile['unlocked_slots'] else f'잠금 {GEAR["slot_costs"][slot]} G')
             if item:
-                EQUIPMENT_ART.draw(art,item,left+20,475,app.ui_clock,size=20)
-            art.text(text,left+120 if item else left+110,475,15,INK,True)
+                EQUIPMENT_ART.draw(art,item,left+20,475,app.ui_clock,size=20,effects=False)
+            art.fit_text(text,left+120 if item else left+110,475,180 if item else 200,15,INK,True)
             app.buttons.append((rect,('lobby','slot',slot),slot<=profile['unlocked_slots']))
         target=by_id.get(self.material_target)
         shown=[item for item in inventory if material_allowed(profile,target,item)] if target else inventory
         self.page=min(self.page,max(0,(len(shown)-1)//5))
+        if self.item_id not in by_id:
+            self.item_id=shown[0]['id'] if shown else None
         art.text('소모할 재료 선택' if target else f'보유 장비  {len(inventory)}개',100,435,18,INK)
         for index,item in enumerate(shown[self.page*5:self.page*5+5]):
-            y=392-index*42
-            rect=(100,y-18,490,y+18)
+            y=390-index*46
+            rect=(100,y-21,490,y+21)
             highlighted=item['id']==self.item_id
-            p.draw_rectangle(*rect,*(SELECTED if highlighted else ROW),filled=True)
+            if highlighted:rounded_rect(*rect,SELECTED,radius=7)
+            p.draw_line(100,y-23,490,y-23,*LINE)
             if highlighted:
-                p.draw_rectangle(100,y-18,103,y+18,*ACCENT,filled=True)
-            EQUIPMENT_ART.draw(art,item,122,y,app.ui_clock,size=30)
-            art.text(item_name(item),149,y+5,16,INK)
+                p.draw_line(100,y-14,100,y+14,*ACCENT)
+            EQUIPMENT_ART.draw(art,item,122,y,app.ui_clock,size=30,effects=False)
+            art.fit_text(item_name(item),149,y+8,280,16,INK)
             if item.get('is_new',False):
-                NEW_BADGE.draw(art,461,y+5,scale=.8)
+                art.text('새 장비',442,y+8,10,ACCENT)
             status=('잠금 · ' if item['locked'] else '')+('장착 · ' if item['id'] in profile['equipment_slots'] else '')+f'강화 +{item["enhancement"]} / 중첩 {item["stacks"]}'
-            art.text(status,149,y-11,12,INK)
+            art.text(status,149,y-12,12,SECONDARY)
             app.buttons.append((rect,('lobby','item',item['id']),True))
         if not shown:
             art.text('사용 가능한 재료가 없습니다.' if target else '상점에서 장비를 뽑아보세요.',295,335,18,INK,True)
-        if self.item_id not in by_id:
-            self.item_id=shown[0]['id'] if shown else None
         selected=by_id.get(self.item_id)
+        p.draw_line(510,164,510,442,*LINE)
         if selected:
             spec=definition(selected)
-            EQUIPMENT_ART.draw(art,selected,820,419,app.ui_clock,size=58)
-            art.text(item_name(selected),535,435,20,INK)
+            EQUIPMENT_ART.draw(art,selected,820,419,app.ui_clock,size=58,effects=False)
+            art.fit_text(item_name(selected),535,435,245,20,INK)
             art.text(f'{GEAR["types"][spec["type"]]["label"]} +{stat_value(selected)*100:.2f}%',535,403,17,INK)
-            art.text(f'강화 +{selected["enhancement"]} / 중첩 {selected["stacks"]}',535,375,16,INK)
+            art.text(f'강화 +{selected["enhancement"]} / 중첩 {selected["stacks"]}',535,375,16,SECONDARY)
             app.button('장착',(540,315,675,357),('lobby','gear','equip'),primary=True)
             app.button('해제',(705,315,840,357),('lobby','gear','unequip'),profile['equipment_slots'][self.slot] is not None)
             cost,chance=enhancement_offer(selected)

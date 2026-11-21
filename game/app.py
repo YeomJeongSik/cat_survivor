@@ -16,7 +16,7 @@ from .equipment import bonuses as equipment_bonuses
 from .rewards import settle_run
 from .framework import capture, run, scene_machine
 from .audio import Audio
-from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, SURFACE
+from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, SURFACE, rounded_rect
 
 ART = ROOT/'output/nyangi_art_v1'
 ART_V2 = ROOT/'output/nyangi_art_v2'
@@ -154,15 +154,30 @@ class Art:
         image.clip_composite_draw(frame*fw,0,fw,fh,rotation,'h' if flip else '',x,y,fw*scale,fh*scale)
         image.opacify(1.)
 
+    def get_font(self,size):
+        if size not in self.fonts:
+            font=Path('C:/Windows/Fonts/malgunbd.ttf')
+            if not font.exists():
+                raise FileNotFoundError('Korean font is required: C:/Windows/Fonts/malgunbd.ttf')
+            self.fonts[size]=p.load_font(str(font),size*TEXT_RASTER_SCALE)
+        return self.fonts[size]
+
+    def text_width(self,text,size):
+        width,height=ctypes.c_int(),ctypes.c_int()
+        if p.TTF_SizeUTF8(self.get_font(size).font,text.encode('utf-8'),ctypes.byref(width),ctypes.byref(height)):
+            raise RuntimeError('Could not measure text')
+        return round(width.value/TEXT_RASTER_SCALE)
+
+    def fit_text(self,text,x,y,width,size=18,color=INK,center=False):
+        while size>12 and self.text_width(text,size)>width:
+            size-=1
+        self.text(text,x,y,size,color,center)
+
     def text(self,text,x,y,size=18,color=INK,center=False):
         key = (text,size,color)
         if key not in self.labels:
-            if size not in self.fonts:
-                font = Path('C:/Windows/Fonts/malgunbd.ttf')
-                if not font.exists():
-                    raise FileNotFoundError('Korean font is required: C:/Windows/Fonts/malgunbd.ttf')
-                self.fonts[size] = p.load_font(str(font),size*TEXT_RASTER_SCALE)
-            surface = p.TTF_RenderUTF8_Blended(self.fonts[size].font,text.encode('utf-8'),p.SDL_Color(*color))
+            font=self.get_font(size)
+            surface = p.TTF_RenderUTF8_Blended(font.font,text.encode('utf-8'),p.SDL_Color(*color))
             if not surface:
                 raise RuntimeError('Could not render text')
             texture = p.SDL_CreateTextureFromSurface(native.renderer,surface)
@@ -299,33 +314,26 @@ class App:
     def button(self,label,rect,action,enabled=True,*,primary=False,wayfinding=False):
         left,bottom,right,top = rect
         hover = contains(rect,*self.mouse)
-        fill,detail,ink = HUD,(65,91,79),(153,177,159)
+        fill,detail,ink = HUD,LINE,SECONDARY
         if enabled:
             if primary:
-                fill,detail,ink = ((204,229,175) if hover else PRIMARY),(128,166,112),FRAME
+                fill,detail,ink = ((226,167,128) if hover else PRIMARY),PRIMARY,FRAME
             else:
                 fill,detail,ink = (SELECTED if hover else ROW),(ACCENT if hover else LINE),INK
-        p.draw_rectangle(left+3,bottom,right-3,top,*FRAME,filled=True)
-        p.draw_rectangle(left,bottom+3,right,top-3,*FRAME,filled=True)
-        p.draw_rectangle(left+3,bottom+4,right-3,top-3,*fill,filled=True)
-        p.draw_rectangle(left+6,top-4,right-6,top-3,*detail,filled=True)
+        rounded_rect(left,bottom,right,top,fill,detail,radius=8)
         y=(bottom+top)/2
         if wayfinding:
-            self.art.text(label,left+24,y,18,ink)
+            self.art.fit_text(label,left+24,y,right-left-64,18,ink)
             marker=ink
             p.draw_rectangle(right-25,y-5,right-23,y+5,*marker,filled=True)
             p.draw_rectangle(right-22,y-3,right-20,y+3,*marker,filled=True)
             p.draw_rectangle(right-19,y-1,right-17,y+1,*marker,filled=True)
         elif label:
-            self.art.text(label,(left+right)/2,y,18,ink,True)
+            self.art.fit_text(label,(left+right)/2,y,right-left-24,18,ink,True)
         self.buttons.append((rect,action,enabled))
 
     def panel(self,left,bottom,right,top):
-        p.draw_rectangle(left+6,bottom,right-6,top,*FRAME,filled=True)
-        p.draw_rectangle(left,bottom+6,right,top-6,*FRAME,filled=True)
-        p.draw_rectangle(left+3,bottom+3,right-3,top-3,*ROW,filled=True)
-        p.draw_rectangle(left+6,bottom+6,right-6,top-6,*SURFACE,filled=True)
-        p.draw_rectangle(left+6,top-5,right-6,top-3,*LINE,filled=True)
+        rounded_rect(left,bottom,right,top,SURFACE,LINE,radius=12)
 
     def shade(self):
         viewport = p.SDL_Rect()
@@ -509,7 +517,7 @@ class App:
               ('ESC','일시정지 / 계속하기'),('F11','전체 화면'))
         for i,(key,description) in enumerate(rows):
             y=419-i*27
-            p.draw_rectangle(294,y-10,406,y+10,*ROW,filled=True)
+            rounded_rect(294,y-10,406,y+10,ROW,radius=4)
             self.art.text(key,350,y,15,INK,True)
             self.art.text(description,420,y,16)
 
