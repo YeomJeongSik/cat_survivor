@@ -137,6 +137,8 @@ class Combat:
             elif self.character_id=='ninja':
                 self.lunge=dict(direction=self.aim_direction(),left=s['dash_length'])
                 c.dash_left=0
+                c.dash_guard=0
+                c.dash_queue.clear()
                 self.lunge_hits=set()
                 c.attack_left=.12
                 self.events.append('shot')

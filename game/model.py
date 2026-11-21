@@ -70,6 +70,8 @@ class Cat(Actor):
     hp: int = 3
     ammo: int = BALANCE['ammo_max']
     dash_left: float = 0.
+    dash_guard: float = 0.
+    dash_queue: list[int] = field(default_factory=list)
     dash_cd: float = 0.
     dash_charges: int = BALANCE['dash_max_charges']
     churu_collected: int = 0
@@ -276,6 +278,8 @@ class World(Combat):
         self.delayed=[]
         self.volley_left=0
         self.lunge=None
+        self.cat.dash_queue.clear()
+        self.cat.dash_guard=self.cat.dash_left=0.
         self.orb_positions=[]
         self.pulses=[]
         self.cat.enter('DEAD')
@@ -301,11 +305,16 @@ class World(Combat):
 
     def dash(self, keys):
         c = self.cat
-        if self.mode != 'PLAYING' or c.dash_charges == 0 or c.dash_left > 0 or self.lunge is not None:
+        if self.mode != 'PLAYING' or c.dash_charges == 0 or self.lunge is not None:
             return
         move = int('right' in keys) - int('left' in keys)
+        if c.dash_left>0:
+            if len(c.dash_queue)<c.dash_charges:
+                c.dash_queue.append(move or c.facing)
+            return
         c.facing = move or c.facing
         c.dash_left = BALANCE['dash_duration']
+        c.dash_guard=max(c.dash_guard,BALANCE['dash_duration']+BALANCE['dash_invincible_tail'])
         if c.dash_charges == self.dash_max:
             c.dash_cd = self.dash_cooldown
         c.dash_charges -= 1
@@ -366,7 +375,7 @@ class World(Combat):
     def update_cat(self, dt, keys):
         c = self.cat
         was_grounded = c.grounded
-        for name in ('shot_cd', 'invincible', 'hurt_left', 'attack_left', 'heal_left'):
+        for name in ('shot_cd', 'invincible', 'dash_guard', 'hurt_left', 'attack_left', 'heal_left'):
             setattr(c, name, max(0., getattr(c, name)-dt))
         if c.dash_charges < self.dash_max:
             c.dash_cd -= dt
@@ -409,6 +418,9 @@ class World(Combat):
         if state != c.state:
             c.enter(state)
         c.clock += dt
+        if c.dash_left<=0 and c.dash_queue:
+            direction=c.dash_queue.pop(0)
+            self.dash({'left' if direction<0 else 'right'})
 
     def update_enemy(self, e, dt):
         e.clock += dt
@@ -610,7 +622,7 @@ class World(Combat):
             elif i.kind == 'churu' and i.clock > BALANCE['food_lifetime']:
                 i.enter('DESPAWN')
         self.items = [i for i in self.items if i.state not in ('COLLECTED','DESPAWN')]
-        if not c.invincible and c.dash_left <= 0 and self.lunge is None:
+        if not c.invincible and not c.dash_guard and c.dash_left <= 0 and self.lunge is None:
             for e in self.enemies:
                 if e.exposed and not e.spawn_grace and segment_hit(c.x,c.y+24,c.x,c.y+24,e.box(13*BALANCE['player_hitbox_scale'])) is not None:
                     c.hp -= 1

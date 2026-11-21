@@ -422,8 +422,14 @@ class App:
             state = 'attack'
         impact=c.hurt_left>.45
         self.cat(c.x,c.y,state,c.clock,flip=c.facing<0,
-                 alpha=.4 if not impact and w.mode=='PLAYING' and c.invincible and int(w.time*12)%2 else 1.,
+                 alpha=.4 if not impact and w.mode=='PLAYING' and (c.invincible or c.dash_guard) and int(w.time*12)%2 else 1.,
                  tint=(255,105,90) if impact else None)
+        if w.character_id=='baby' and w.mode in ('PLAYING','PAUSED','COUNTDOWN'):
+            progress=max(0.,min(1.,w.howl_progress/w.stats['interval']))
+            y=min(600,c.y+54)
+            p.draw_rectangle(c.x-22,y-3,c.x+22,y+4,*FRAME,filled=True)
+            p.draw_rectangle(c.x-20,y-1,c.x+20,y+2,*LINE,filled=True)
+            if progress:p.draw_rectangle(c.x-20,y-1,c.x-20+40*progress,y+2,*ACCENT,filled=True)
         if c.hurt_left:
             age=.65-c.hurt_left
             if age<.3:

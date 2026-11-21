@@ -439,7 +439,7 @@ class RulesTest(unittest.TestCase):
             w.tick(.001,set())
             self.assertEqual(w.cat.hp,hp)
 
-    def test_dash_prevents_contact_damage_only_during_dash(self):
+    def test_dash_protects_movement_boundary_and_short_tail_then_expires(self):
         w=World(skills={'hp':1})
         w.next_spawn_at=math.inf
         e=Enemy(w.cat.x,w.cat.y+24,species='bee',state='TARGET_LOCK',spawn_grace=0)
@@ -452,6 +452,10 @@ class RulesTest(unittest.TestCase):
         self.assertGreater(w.cat.dash_left,0)
         e.x=w.cat.x+BALANCE['dash_speed']*.03
         w.tick(.03,set())
+        self.assertEqual(w.cat.hp,3)
+        self.assertGreater(w.cat.dash_guard,0)
+        e.x=w.cat.x
+        w.tick(BALANCE['dash_invincible_tail']+.01,set())
         self.assertEqual(w.cat.hp,2)
 
     def test_killing_every_enemy_does_not_change_difficulty_or_end_run(self):
