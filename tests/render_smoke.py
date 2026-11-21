@@ -28,7 +28,7 @@ def main():
             app.draw()
             capture(OUTPUT/'title_first_run.png')
             text = next(iter(app.art.labels.values()))
-            background = app.art.image('backgrounds/campus_title_duel_wide.png')
+            background = app.art.image('backgrounds/title_campus_evening.png')
             mode,width = ctypes.c_int(),ctypes.c_int()
             assert p.SDL_GetTextureScaleMode(background.texture,ctypes.byref(mode))==0
             assert mode.value==p.SDL_ScaleModeNearest

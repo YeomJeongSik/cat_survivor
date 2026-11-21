@@ -30,7 +30,7 @@ ART_V9 = ROOT/'output/nyangi_art_v9'
 ART_V10 = ROOT/'output/nyangi_art_v10'
 ART_V11 = ROOT/'output/nyangi_art_v11'
 KEY_BINDINGS = {p.SDLK_a:'left',p.SDLK_d:'right',p.SDLK_w:'up',p.SDLK_s:'down'}
-CONTROLS_BUTTON = (335,132,625,178)
+CONTROLS_BUTTON = (72,130,332,174)
 CONTROLS_PANEL = (275,190,685,490)
 RESULT_SECONDS = 3.
 TEXT_RASTER_SCALE = 2
@@ -106,7 +106,11 @@ class Art:
 
     def image(self, name):
         if name not in self.images:
-            if name in self.v11_specs:
+            if name.startswith('menu/'):
+                path=ROOT/'assets'/name
+            elif name=='backgrounds/title_campus_evening.png':
+                path=ROOT/'assets/menu/title_campus_evening_v1.png'
+            elif name in self.v11_specs:
                 path = ART_V11/'png'/name
             elif name in self.v10_specs:
                 path = ART_V10/'png'/name
@@ -355,8 +359,8 @@ class App:
         CHARACTER_ART[character_id].draw(self.art,x,y,state,clock,skin=skin,flip=flip,alpha=alpha,scale=scale)
 
     def background(self):
-        name = 'backgrounds/campus_title_duel_wide.png' if self.scene=='TITLE' else 'backgrounds/campus_field_wide.png'
-        self.art.draw(name,p.get_canvas_width()/2,320)
+        name = 'backgrounds/title_campus_evening.png' if self.scene=='TITLE' else 'backgrounds/campus_field_wide.png'
+        self.art.draw(name,p.get_canvas_width()/2,320,WORLD_WIDTH,640)
 
     def gameplay(self):
         w,c = self.world,self.world.cat
@@ -609,9 +613,12 @@ class App:
         elif self.scene == 'LOBBY':
             self.lobby.draw(self)
         else:
-            self.art.draw('ui/title_wordmark_trail.png',480,499)
-            self.button('시작하기',(335,182,625,230),'start',primary=True)
-            self.button('키 설명',CONTROLS_BUTTON,'controls')
+            self.art.text('냥이',72,494,58,INK)
+            self.art.text('서바이버',72,405,58,INK)
+            self.button('시작하기',(72,192,332,240),'start',primary=True)
+            color=ACCENT if contains(CONTROLS_BUTTON,*self.mouse) else SECONDARY
+            self.art.text('키 설명',72,152,16,color)
+            self.buttons.append((CONTROLS_BUTTON,'controls',True))
             if self.controls_popup:
                 self.controls_panel()
         if self.error:
