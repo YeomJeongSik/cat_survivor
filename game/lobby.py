@@ -4,7 +4,7 @@ import pico2d as p
 from .characters import BLACK_PRICE, CHARACTERS
 from .visuals import REWARD_ART, NEW_BADGE, EQUIPMENT_ART
 from .gacha import GachaReveal
-from .achievements import ACHIEVEMENTS, can_claim, progress
+from .achievements import ACHIEVEMENTS, can_claim, progress, details, claimed
 from .equipment import RULES as GEAR, item_name, definition, stat_value, enhancement_offer, material_allowed, bonuses
 from .rewards import level_cost
 from .skill_tree import draw as draw_skill_tree
@@ -145,8 +145,12 @@ class Lobby:
             app.buttons=[]
         elif args[0]=='claim':
             achievement=next(a for a in ACHIEVEMENTS if a['id']==args[1])
-            self.ask(app,'claim_achievement',{'achievement_id':args[1],'character_id':app.store.profile['selected_character_id']},
-                     [achievement['name'],f'EXP +{achievement["exp"]} / GOLD +{achievement["gold"]}','EXP는 현재 선택한 캐릭터에게 지급됩니다.'])
+            if not can_claim(app.store.profile,achievement):return
+            offer=details(app.store.profile,achievement)
+            request={'achievement_id':args[1],'character_id':app.store.profile['selected_character_id']}
+            if achievement.get('repeat'):request['stage']=offer['stage']
+            self.ask(app,'claim_achievement',request,
+                     [achievement['name'],f'EXP +{offer["exp"]:,} / GOLD +{offer["gold"]:,}','EXP는 현재 선택한 캐릭터에게 지급됩니다.'])
         elif args[0]=='gacha':
             count=args[1] if len(args)>1 else 1
             self.ask(app,'gacha',{'count':count},[f'장비를 {count}회 뽑을까요?',f'비용: {GEAR["gacha_price"]*count:,} GOLD','중복 장비도 나옵니다.'])
@@ -395,19 +399,24 @@ class Lobby:
         elif self.panel=='equipment':
             self.draw_equipment(app)
         elif self.panel=='achievements':
-            self.page=min(self.page,(len(ACHIEVEMENTS)-1)//5)
-            for i,achievement in enumerate(ACHIEVEMENTS[self.page*5:self.page*5+5]):
+            achievements=ACHIEVEMENTS
+            self.page=min(self.page,(len(achievements)-1)//5)
+            for i,achievement in enumerate(achievements[self.page*5:self.page*5+5]):
                 y=442-i*55
                 p.draw_line(132,y-38,826,y-38,*LINE)
-                claimed=achievement['id'] in profile['claimed_achievements']
+                offer=details(profile,achievement)
+                completed=claimed(profile,achievement)
                 current=progress(profile,achievement)
-                art.text(achievement['name'],132,y,18,INK)
-                art.fit_text(f'{achievement["description"]}  {current:g}/{achievement["target"]}',132,y-23,390,14,SECONDARY)
-                reward=f'EXP +{achievement["exp"]}' if achievement['exp'] else f'GOLD +{achievement["gold"]}'
-                art.text(reward,540,y-8,15,INK)
-                app.button('수령 완료' if claimed else '수령',(690,y-25,825,y+17),('lobby','claim',achievement['id']),can_claim(profile,achievement))
+                title=achievement['name']+(f' · 반복 {offer["stage"]}단계' if achievement.get('repeat') else '')
+                art.fit_text(title,132,y,390,18,INK)
+                art.fit_text(f'{achievement["description"]}  {current:,}/{offer["target"]:,}',132,y-23,390,14,SECONDARY)
+                art.fit_text(f'EXP +{offer["exp"]:,}',540,y+2,136,14,INK)
+                art.fit_text(f'GOLD +{offer["gold"]:,}',540,y-20,136,13,SECONDARY)
+                available=can_claim(profile,achievement)
+                app.button('수령 완료' if completed else '수령',(690,y-25,825,y+17),('lobby','claim',achievement['id']),available)
             app.button('이전',(170,140,305,182),('lobby','page',-1),self.page>0)
             app.button('다음',(655,140,790,182),('lobby','page',1),(self.page+1)*5<len(ACHIEVEMENTS))
+            art.text(f'{self.page+1} / {(len(ACHIEVEMENTS)+4)//5}',480,161,16,SECONDARY,True)
 
 
     def gear_action(self,app,operation):

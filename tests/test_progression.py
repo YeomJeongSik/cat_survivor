@@ -90,8 +90,8 @@ class ProgressionTest(unittest.TestCase):
         self.store.profile['characters']['nabi'].update(level=50,exp=0,skill_points=50)
         before=self.store.profile['gold']
         result=self.store.transact('claim_achievement',{'achievement_id':'survivor','character_id':'nabi'},'achievement-max')
-        self.assertEqual((result['exp'],result['gold']),(0,75))
-        self.assertEqual(self.store.profile['gold'],before+75)
+        self.assertEqual((result['exp'],result['gold']),(0,225))
+        self.assertEqual(self.store.profile['gold'],before+225)
         self.assertFalse(self.store.profile['settled_runs'])
 
     def test_abandoned_run_does_not_advance_achievements(self):

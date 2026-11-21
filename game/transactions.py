@@ -1,9 +1,10 @@
 """Deterministic profile operations; one journaled request commits atomically."""
 from .rewards import initial_character, grow_character
-from .achievements import ACHIEVEMENTS, progress
+from .achievements import ACHIEVEMENTS, can_claim, details
 from .equipment import apply_equipment
 from .characters import CHARACTERS
 from .skills import upgrade
+
 
 
 def apply_operation(profile,operation,args,rng,request_id,gacha_pool=None):
@@ -30,14 +31,15 @@ def apply_operation(profile,operation,args,rng,request_id,gacha_pool=None):
         key=args.get('character_id')
         if achievement is None or key not in profile['characters']:
             raise ValueError('Unknown achievement or character')
-        if achievement['id'] in profile['claimed_achievements']:
-            raise ValueError('이미 수령한 업적입니다.')
-        if progress(profile,achievement)<achievement['target']:
+        offer=details(profile,achievement)
+        if achievement.get('repeat') and args.get('stage')!=offer['stage']:
+            raise ValueError('반복 업적 단계가 변경되었습니다. 목록에서 다시 선택하세요.')
+        if not can_claim(profile,achievement):
             raise ValueError('업적 조건을 아직 달성하지 못했습니다.')
-        growth=grow_character(profile['characters'][key],achievement['exp'])
+        growth=grow_character(profile['characters'][key],offer['exp'])
         profile['characters'][key]=growth['character']
-        gold=achievement['gold']+growth['converted_gold']
+        gold=offer['gold']+growth['converted_gold']
         profile['gold']+=gold
-        profile['claimed_achievements'][achievement['id']]=dict(character_id=key,exp=growth['applied_exp'],gold=gold)
+        profile['claimed_achievements'][achievement['id']]=dict(character_id=key,exp=growth['applied_exp'],gold=gold,count=offer['stage'])
         return dict(message='업적 보상을 수령했습니다.',exp=growth['applied_exp'],gold=gold)
     return apply_equipment(profile,operation,args,rng,request_id,gacha_pool=gacha_pool)

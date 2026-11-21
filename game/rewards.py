@@ -10,7 +10,7 @@ RULES=json.loads((Path(__file__).resolve().parents[1]/'config/rewards.json').rea
 
 
 def level_cost(level):
-    return RULES['level_exp_base']+(level-1)*RULES['level_exp_growth']
+    return RULES['level_exp_base']+(level-1)*RULES['level_exp_growth']+(level-1)**2*RULES['level_exp_acceleration']
 
 
 def bonus_percent(seconds, kind):
@@ -41,6 +41,9 @@ def validate_progress(profile):
     for field in ('transactions','claimed_achievements'):
         if field in profile and not isinstance(profile[field],dict):
             raise ValueError('Invalid saved ledger')
+    for receipt in profile.get('claimed_achievements',{}).values():
+        if not isinstance(receipt,dict) or type(receipt.get('count',1)) is not int or receipt.get('count',1)<1:
+            raise ValueError('Invalid saved achievement stage')
     if 'stats' in profile:
         stats=profile['stats']
         if not isinstance(stats,dict) or any(type(stats.get(key)) is not int or stats[key]<0 for key in ('kills','runs','magpie','squirrel','bee','snake')):
@@ -102,6 +105,7 @@ def grow_character(character, amount):
 
 
 assert RULES['max_level']==50 and RULES['level_exp_base']>0 and RULES['level_exp_growth']>=0
+assert RULES['level_exp_acceleration']>0
 assert Decimal(RULES['exp_to_gold']).is_finite() and Decimal(RULES['exp_to_gold'])>=0
 for kind in ('exp','gold'):
     steps=RULES[kind+'_bonuses']

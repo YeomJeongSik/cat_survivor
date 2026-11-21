@@ -2,6 +2,7 @@
   "max_level": 50,
   "level_exp_base": 100,
   "level_exp_growth": 25,
+  "level_exp_acceleration": 5,
   "exp_to_gold": "0.5",
   "exp_bonuses": [
     {
