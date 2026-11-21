@@ -18,12 +18,15 @@ def apply_operation(profile,operation,args,rng,request_id,gacha_pool=None):
         character=profile['characters'][key]
         if character['level']>=50:raise ValueError('최고 레벨 고양이는 경험치 물약을 구매할 수 없습니다.')
         potion=SHOP['exp_potion']
-        if profile['gold']<potion['price']:raise ValueError('GOLD가 부족합니다.')
-        growth=grow_character(character,potion['exp'])
+        count=args.get('count',1)
+        if type(count) is not int or count<1:raise ValueError('구매 수량은 1개 이상이어야 합니다.')
+        cost=potion['price']*count
+        if profile['gold']<cost:raise ValueError('GOLD가 부족합니다.')
+        growth=grow_character(character,potion['exp']*count)
         profile['characters'][key]=growth['character']
-        profile['gold']+=growth['converted_gold']-potion['price']
+        profile['gold']+=growth['converted_gold']-cost
         return dict(message=f'{CHARACTERS[key]["name"]} EXP +{growth["applied_exp"]:g}',
-                    character_id=key,exp=growth['applied_exp'],converted_gold=growth['converted_gold'],cost=potion['price'])
+                    character_id=key,count=count,exp=growth['applied_exp'],converted_gold=growth['converted_gold'],cost=cost)
     if operation=='buy_character':
         key=args.get('character_id')
         if not isinstance(key,str) or key not in CHARACTERS or not CHARACTERS[key].get('price'):

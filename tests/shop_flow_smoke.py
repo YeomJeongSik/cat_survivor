@@ -10,6 +10,7 @@ from game.app import App,p,native,capture,INK
 from game.model import WORLD_WIDTH,DEATH_SECONDS
 from game.characters import CHARACTERS
 from game.rewards import initial_character
+from game.lobby import POTION_BAR
 
 OUT=ROOT/'output/shop_flow'
 
@@ -52,6 +53,10 @@ def main():
                 app.lobby.shop_category='growth';draw('potion')
                 before=copy.deepcopy(app.store.profile)
                 click_action(('lobby','buy_exp_potion'))
+                assert app.lobby.potion_order['count']==0 and app.store.profile==before
+                draw('potion_quantity')
+                app.lobby.action(app,('potion_step',1));draw('potion_quantity_one')
+                click_action(('lobby','potion_buy'))
                 assert app.store.profile['gold']==before['gold']-75
                 assert app.store.profile['characters']['witch']['exp']==50
                 assert app.store.profile['characters']['nabi']==before['characters']['nabi']

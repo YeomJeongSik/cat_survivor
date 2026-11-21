@@ -19,6 +19,8 @@ SHOP_CATEGORIES={'equipment':'장비','character':'캐릭터','growth':'성장'}
 SETTINGS_BUTTON=(882,566,932,616)
 SETTINGS_PAGES=('sound','controls')
 SETTINGS_BACK=(568,443,660,475)
+POTION_BOUNDS=(210,130,750,530)
+POTION_BAR=(280,350,680)
 MENU={
     'character':('캐릭터 선택',(630,480,920,526)),
     'skills':('스킬 트리',(630,418,920,464)),
@@ -41,6 +43,7 @@ class Lobby:
         self.message=''
         self.confirm=None
         self.purchase_offer=None
+        self.potion_order=None
         self.request_id=None
         self.page=0
         self.item_id=None
@@ -56,6 +59,8 @@ class Lobby:
             return self.reveal.BOUNDS
         if self.confirm or self.purchase_offer:
             return (210,170,750,470)
+        if self.potion_order is not None:
+            return POTION_BOUNDS
         if self.panel=='skills':
             return (4,4,956,636)
         if self.panel=='shop':
@@ -63,7 +68,7 @@ class Lobby:
         return CONTROLS if self.panel in ('settings',*SETTINGS_PAGES) else (40,70,920,552) if self.panel=='equipment' else PANEL
 
     def open(self,app,name):
-        if app.store.pending or self.purchase_offer:
+        if app.store.pending or self.purchase_offer or self.potion_order is not None:
             return
         if name not in (*MENU,'settings',*SETTINGS_PAGES):
             return
@@ -83,6 +88,11 @@ class Lobby:
                 app.buttons=[]
             return
         if app.store.pending:
+            return
+        if self.potion_order is not None:
+            self.potion_order=None
+            app.dragging=None
+            app.buttons=[]
             return
         if self.purchase_offer:
             self.purchase_offer=None
@@ -140,6 +150,21 @@ class Lobby:
         app.buttons=[]
 
     def action(self,app,args):
+        if self.potion_order is not None:
+            if args[0]=='potion_step':
+                self.potion_order['count']=max(0,min(self.potion_max(app.store.profile),self.potion_order['count']+args[1]))
+            elif args[0]=='potion_buy':
+                count=self.potion_order['count']
+                if count<=0:return
+                request=dict(character_id=self.potion_order['character_id'],count=count)
+                self.potion_order=None
+                app.dragging=None
+                self.ask(app,'buy_exp_potion',request,['선택한 수량의 경험치 물약 구매를 저장합니다.'])
+                self.operate(app)
+            elif args[0] in ('potion_cancel','close'):
+                self.close(app)
+            app.buttons=[]
+            return
         if self.purchase_offer:
             if args[0]=='equip_purchased':
                 try:
@@ -170,8 +195,9 @@ class Lobby:
             self.operate(app)
         elif args[0]=='buy_exp_potion':
             key=app.store.profile['selected_character_id']
-            self.ask(app,'buy_exp_potion',{'character_id':key},['경험치 물약 구매를 저장합니다.'])
-            self.operate(app)
+            self.potion_order=dict(character_id=key,count=0)
+            self.message=self.error=''
+            app.buttons=[]
         elif args[0]=='shop_category' and self.panel=='shop' and not self.confirm:
             self.shop_category=args[1]
             app.buttons=[]
@@ -339,9 +365,52 @@ class Lobby:
                 app.button('아니요',(290,205,425,247),('lobby','decline_purchased'))
                 app.button('예',(535,205,670,247),('lobby','equip_purchased'),primary=True)
                 if self.error:art.fit_text(self.error,480,185,500,13,ERROR,True)
+            elif self.potion_order is not None:
+                self.draw_potion_order(app)
 
+    @staticmethod
+    def potion_max(profile):
+        return profile['gold']//SHOP_RULES['exp_potion']['price']
 
+    def set_potion_count(self,profile,x):
+        if self.potion_order is None:return
+        left,y,right=POTION_BAR
+        ratio=max(0.,min(1.,(x-left)/(right-left)))
+        self.potion_order['count']=int(ratio*self.potion_max(profile)+.5)
 
+    def draw_potion_order(self,app):
+        art,profile=app.art,app.store.profile
+        maximum=self.potion_max(profile)
+        count=self.potion_order['count']=min(self.potion_order['count'],maximum)
+        potion=SHOP_RULES['exp_potion']
+        app.modal(*POTION_BOUNDS)
+        app.buttons=[]
+        art.text('몇 개를 구매하시겠습니까?',480,490,25,INK,True)
+        key=self.potion_order['character_id']
+        art.fit_text(f'{CHARACTERS[key]["name"]} · 보유 {profile["gold"]:,} GOLD',480,454,480,16,SECONDARY,True)
+        art.fit_text(f'{count:,}개',480,402,280,28,INK,True)
+        app.button('-',(280,384,324,422),('lobby','potion_step',-1),count>0)
+        app.button('+',(636,384,680,422),('lobby','potion_step',1),count<maximum)
+        left,y,right=POTION_BAR
+        p.draw_rectangle(left,y-2,right,y+2,*LINE,filled=True)
+        ticks=min(maximum,40)
+        for index in range(ticks+1):
+            value=round(index*maximum/ticks) if ticks else 0
+            x=left+(right-left)*value/maximum if maximum else left
+            height=8 if index in (0,ticks) else 4
+            p.draw_line(x,y-height,x,y+height,*SECONDARY)
+        handle=left+(right-left)*count/maximum if maximum else left
+        if count:p.draw_rectangle(left,y-2,handle,y+2,*ACCENT,filled=True)
+        rounded_rect(handle-6,y-11,handle+6,y+11,INK,radius=4)
+        art.text('0개',left,320,14,SECONDARY)
+        maximum_label=f'최대 {maximum:,}개'
+        art.text(maximum_label,right-art.text_width(maximum_label,14),320,14,SECONDARY)
+        app.buttons.append(((left-8,y-16,right+8,y+16),('potion_count',left),maximum>0))
+        art.fit_text(f'총 {count*potion["price"]:,} GOLD',480,283,480,19,INK,True)
+        art.fit_text(f'획득 {count*potion["exp"]:,} EXP',480,253,480,18,ACCENT,True)
+        art.text('만렙 초과 EXP는 GOLD로 전환됩니다.',480,224,13,SECONDARY,True)
+        app.button('취소',(280,157,425,199),('lobby','potion_cancel'))
+        app.button('구매하기',(535,157,680,199),('lobby','potion_buy'),count>0,primary=True)
 
     def draw_shop(self,app):
         art=app.art

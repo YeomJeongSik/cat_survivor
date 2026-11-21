@@ -680,6 +680,9 @@ class App:
         if isinstance(action,tuple):
             if action[0]=='lobby' and self.scene=='LOBBY':
                 self.lobby.action(self,action[1:])
+            elif action[0]=='potion_count' and self.scene=='LOBBY' and self.lobby.potion_order is not None:
+                self.dragging=('potion_count',action[1])
+                self.change_volume(x)
             elif action[0] == 'volume':
                 _,key,left = action
                 self.dragging = (key,left)
@@ -715,6 +718,9 @@ class App:
     def change_volume(self,x):
         if self.dragging:
             key,left = self.dragging
+            if key=='potion_count':
+                self.lobby.set_potion_count(self.store.profile,x)
+                return
             self.store.profile[key] = max(0,min(100,int((x-left-8)/240*10+.5)*10))
             self.audio.volumes(self.store.profile)
 
@@ -751,6 +757,7 @@ class App:
             elif event.type == p.SDL_WINDOWEVENT and event.window.event == p.SDL_WINDOWEVENT_FOCUS_LOST:
                 self.keys.clear()
                 self.mouse_buttons.clear()
+                self.dragging=None
                 if self.scene == 'PLAY' and self.world.mode == 'PLAYING':
                     self.world.pause()
             elif event.type in (p.SDL_KEYDOWN,p.SDL_KEYUP):
@@ -815,8 +822,9 @@ class App:
                 elif event.type == p.SDL_MOUSEBUTTONUP:
                     self.mouse_buttons.discard(event.button.button)
                     if self.dragging:
+                        save_volume=self.dragging[0]!='potion_count'
                         self.dragging=None
-                        self.save()
+                        if save_volume:self.save()
 
 
 def main():
