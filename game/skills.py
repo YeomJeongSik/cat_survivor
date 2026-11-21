@@ -76,7 +76,7 @@ def combat_stats(character_id, ranks):
                      dash_length=180+15*r('special_range'),dash_width=28+4*r('special_range'))
     elif character_id=='witch':
         stats.update(basic=.20+.01*r('basic_damage'),growth=.0002+.0001*r('growth'),
-                     cost=15-r('cost'), orbs=1+r('orbs'), period=2.4-.05*r('orbit_speed'),
+                     cost=15-r('cost'), orbs=2+2*r('orbs'), period=2.4-.05*r('orbit_speed'),
                      radius=90.,boost_range=1.20+.02*r('boost_range'))
     elif character_id=='baby':
         stats.update(basic=.40+.01*r('basic_damage'),growth=.0003,cost=8-r('cost'),

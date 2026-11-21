@@ -239,6 +239,36 @@ class SkillsCombatTests(unittest.TestCase):
         w.update(.78);self.assertEqual(e.hp,hp)
         w.update(.03);self.assertLess(e.hp,hp)
 
+    def test_witch_starts_with_two_gains_two_per_rank_and_special_doubles_temporarily(self):
+        for rank in range(4):
+            w=arena('witch',{'orbs':rank,'unlock':1})
+            ordinary=2+rank*2
+            self.assertEqual(w.stats['orbs'],ordinary)
+            w.stats['period']=math.inf;w.stats['boost_range']=1
+            w.update(.01);positions=list(w.orb_positions)
+            self.assertEqual(len(positions),ordinary)
+            w.cat.pierce_charges=1;w.shoot(True);w.update(.01)
+            self.assertEqual(len(w.orb_positions),ordinary*2)
+            self.assertEqual(w.orb_positions[:ordinary],positions)
+            self.assertEqual(w.stats['orbs'],ordinary)
+            w.pause();before=list(w.orb_positions);w.update(1)
+            self.assertEqual(w.orb_positions,before)
+            w.pause();w.update(3);w.update(w.stats['duration'])
+            self.assertIsNone(w.buff_start)
+            self.assertEqual(w.orb_positions,positions)
+
+    def test_temporary_orbs_do_not_sweep_through_enemies_when_count_changes(self):
+        w=arena('witch',{'unlock':1})
+        w.stats['period']=math.inf;w.stats['boost_range']=1
+        w.update(.01)
+        e=target(w,x=w.cat.x-45,y=w.cat.y+26+45)
+        w.cat.pierce_charges=1;w.shoot(True);w.update(.01)
+        self.assertEqual(e.hp,e.max_hp)
+        self.assertEqual(len(w.orb_positions),4)
+        w.update(w.stats['duration'])
+        self.assertEqual(e.hp,e.max_hp)
+        self.assertEqual(len(w.orb_positions),2)
+
     def test_baby_double_howl_tracks_position_but_snapshots_damage(self):
         w=arena('baby',{'double':1})
         first=target(w,x=w.cat.x)

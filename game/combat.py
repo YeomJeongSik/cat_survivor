@@ -268,8 +268,12 @@ class Combat:
             old_positions=self.orb_positions
             self.orbit_angle+=dt*math.tau/s['period']*(1+(s['boost_speed']-1)*boost)
             radius=s['radius']*(1+(s['boost_range']-1)*boost)
-            self.orb_positions=[(c.x+math.cos(self.orbit_angle+i*math.tau/s['orbs'])*radius,
-                                 c.y+26+math.sin(self.orbit_angle+i*math.tau/s['orbs'])*radius) for i in range(s['orbs'])]
+            angles=[i*math.tau/s['orbs'] for i in range(s['orbs'])]
+            # Preserve ordinary orb IDs and paths when temporary orbs appear or disappear.
+            if self.buff_start is not None:
+                angles += [(i+.5)*math.tau/s['orbs'] for i in range(s['orbs'])]
+            self.orb_positions=[(c.x+math.cos(self.orbit_angle+angle)*radius,
+                                 c.y+26+math.sin(self.orbit_angle+angle)*radius) for angle in angles]
             from .model import segment_hit
             recalling=self.buff_start is not None and self.buff_end-self.time<=.25+1e-9
             live={id(e) for e in self.enemies if e.exposed}
