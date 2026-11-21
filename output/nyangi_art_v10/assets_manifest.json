@@ -1,0 +1,798 @@
+{
+  "version": 10,
+  "entries": [
+    {
+      "file": "sprites/cat/witch/idle.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "9d3e3aba0c31ca2ac92a3b031000a043ef64e577a85fc52f5e6307b5eb42f81d",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/idle.png",
+      "source_sha256": "7c7e530b9c8d42dfcbea49d80d3b6c602991fb747c2e7249916b396b8c821cb6",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/idle.png",
+      "reference_sha256": "92af3176df96ff4694fd2d5148bbdd7c8cba0f7f31f357d7351f810e1c576261",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/walk.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "b1ed1010e5961a07c199243be627d0899202f22610a6f85dc80b576a9d9f512f",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/walk.png",
+      "source_sha256": "3fee0160c51e0880e1c55e710d9c8ccfc35b0cac5c8ff5d6eb8f3bec75395f7e",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/walk.png",
+      "reference_sha256": "4ff142301651e7d89c1a84db0018362a5701d5eb24cb1ee7b40dad015fbd308e",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/jump.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "11c2946d7701c5ad3c75a33a4ccac7ecb0456f827748411113033d8986678138",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/jump.png",
+      "source_sha256": "a0d1cf1a8888d064d3c8946bf90fa08ee2f1fb715ed749d8a2e8ab00db9eb533",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/jump.png",
+      "reference_sha256": "44bc57d8016f41d17eaf5d4bb52eedc15a59dd37b4652f686f107195dd26c9b0",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/fall.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "a63c2f60b0f5a4c7a931a44fca36f93939621dd93bebac1773fdf1e7232050a5",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/fall.png",
+      "source_sha256": "555ca0b9cf4923fb50d872fc509d46a8012b48f4a8fbe79868235568ba2111a7",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/fall.png",
+      "reference_sha256": "65403374a83c47b2107de5dece7ac9e5f39e6cc2e07a43ecc6271b8d270245fa",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/dash.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "3846a21c16cef511bca2d78fadb58efff3129fcb27dc21be31f92eb9b0579b35",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/dash.png",
+      "source_sha256": "58f10624124d695d725f0d1f206a1aba9164c1d3a6e89796f6366788e6fe16e7",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/dash.png",
+      "reference_sha256": "5821410f935cdd3501577068da0fcba48090fb20812c1fa2dbc5936c2a25c3eb",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/attack.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "0bba64f0de828416e9d82fe6dc9e96d757b1a9396f51ce302103be986c62a6c6",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/attack.png",
+      "source_sha256": "85920a6431ed4c847b928a448ef2abc827be84b9856722bf3a7be41bf84d7548",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/attack.png",
+      "reference_sha256": "ab0d67a315f1d0760a246e064737d874fbb20944e33df2b0133656caba315262",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/hit.png",
+      "width": 256,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 4,
+      "sha256": "4a3140d36071c6d4ccb27509898222733f79c468cb45e7be28ee7bca677f2084",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/hit.png",
+      "source_sha256": "f1d59e7b428e3c6a0bd9b815099e05e2d5e6e524914c3e1c1c1d22129aad83bc",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/hit.png",
+      "reference_sha256": "31d5b0c49c177a95f5eb9a07d61b0a6396fa9614a490b20e591727eb2529121d",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/dead.png",
+      "width": 448,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 7,
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 7,
+      "sha256": "e5d519daafa3e34d5dfb479b09313d938292d89d3a7e541921627cf5bcdfa89e",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/dead.png",
+      "source_sha256": "2a1acfc805d31a4592ac7e606f90813222309c037607d66f0900e8c8c56256f7",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/dead.png",
+      "reference_sha256": "3597a1fb557d0d05154f23826cfa63b2cb6efab4e82f91283297e568575d2a23",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    },
+    {
+      "file": "sprites/cat/witch/groom.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "610dba863f237be8f1792a0f1c6ec67611cbe5d91d882c790e19ee35cbe8aeac",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/groom.png",
+      "source_sha256": "525f40a6a7cbb15143237ce606a1ea57c9e5746849f1248b1146d2b5adfad9d8",
+      "reference_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/groom.png",
+      "reference_sha256": "4f5c9382f7b3aac6217fe2a2a122dad3a7833f299c6a4b690a8aa4eb9af713ba",
+      "normalization_scale": 0.8125,
+      "palette": [
+        [
+          26,
+          30,
+          40
+        ],
+        [
+          38,
+          24,
+          55
+        ],
+        [
+          42,
+          48,
+          63
+        ],
+        [
+          52,
+          32,
+          70
+        ],
+        [
+          64,
+          74,
+          92
+        ],
+        [
+          73,
+          43,
+          96
+        ],
+        [
+          87,
+          100,
+          120
+        ],
+        [
+          100,
+          61,
+          132
+        ],
+        [
+          113,
+          128,
+          148
+        ],
+        [
+          129,
+          85,
+          157
+        ],
+        [
+          146,
+          161,
+          180
+        ],
+        [
+          178,
+          190,
+          205
+        ],
+        [
+          181,
+          171,
+          193
+        ]
+      ]
+    }
+  ],
+  "method": "Russian blue body repainted inside original cat silhouette; separate clean purple hat contour"
+}

@@ -25,6 +25,10 @@ ART_V4 = ROOT/'output/nyangi_art_v4'
 ART_V5 = ROOT/'output/nyangi_art_v5'
 ART_V6 = ROOT/'output/nyangi_art_v6'
 ART_V7 = ROOT/'output/nyangi_art_v7'
+ART_V8 = ROOT/'output/nyangi_art_v8'
+ART_V9 = ROOT/'output/nyangi_art_v9'
+ART_V10 = ROOT/'output/nyangi_art_v10'
+ART_V11 = ROOT/'output/nyangi_art_v11'
 KEY_BINDINGS = {p.SDLK_a:'left',p.SDLK_d:'right',p.SDLK_w:'up',p.SDLK_s:'down'}
 CONTROLS_BUTTON = (335,132,625,178)
 CONTROLS_PANEL = (275,190,685,490)
@@ -83,6 +87,18 @@ class Art:
         equipment = json.loads((ART_V7/'assets_manifest.json').read_text(encoding='utf-8-sig'))
         self.v7_specs = {entry['file']:entry for entry in equipment['entries']}
         self.specs.update(self.v7_specs)
+        characters = json.loads((ART_V8/'assets_manifest.json').read_text(encoding='utf-8-sig'))
+        self.v8_specs = {entry['file']:entry for entry in characters['entries']}
+        self.specs.update(self.v8_specs)
+        witch = json.loads((ART_V9/'assets_manifest.json').read_text(encoding='utf-8-sig'))
+        self.v9_specs = {entry['file']:entry for entry in witch['entries']}
+        self.specs.update(self.v9_specs)
+        repainted = json.loads((ART_V10/'assets_manifest.json').read_text(encoding='utf-8-sig'))
+        self.v10_specs = {entry['file']:entry for entry in repainted['entries']}
+        self.specs.update(self.v10_specs)
+        body_sized = json.loads((ART_V11/'assets_manifest.json').read_text(encoding='utf-8-sig'))
+        self.v11_specs = {entry['file']:entry for entry in body_sized['entries']}
+        self.specs.update(self.v11_specs)
         self.overrides = versioned['overrides']
         for original,replacement in self.overrides.items():
             self.specs[original] = {**self.v2_specs[replacement],'file':original}
@@ -90,7 +106,15 @@ class Art:
 
     def image(self, name):
         if name not in self.images:
-            if name in self.v7_specs:
+            if name in self.v11_specs:
+                path = ART_V11/'png'/name
+            elif name in self.v10_specs:
+                path = ART_V10/'png'/name
+            elif name in self.v9_specs:
+                path = ART_V9/'png'/name
+            elif name in self.v8_specs:
+                path = ART_V8/'png'/name
+            elif name in self.v7_specs:
                 path = ART_V7/'png'/name
             elif name in self.v6_specs:
                 path = ART_V6/'png'/name

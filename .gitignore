@@ -18,6 +18,10 @@ reference_materials/
 !/output/nyangi_art_v5/
 !/output/nyangi_art_v6/
 !/output/nyangi_art_v7/
+!/output/nyangi_art_v8/
+!/output/nyangi_art_v9/
+!/output/nyangi_art_v10/
+!/output/nyangi_art_v11/
 /output/nyangi_art_v1/*
 !/output/nyangi_art_v1/png/
 !/output/nyangi_art_v1/assets_manifest.json
@@ -40,3 +44,15 @@ reference_materials/
 /output/nyangi_art_v7/*
 !/output/nyangi_art_v7/png/
 !/output/nyangi_art_v7/assets_manifest.json
+/output/nyangi_art_v8/*
+!/output/nyangi_art_v8/png/
+!/output/nyangi_art_v8/assets_manifest.json
+/output/nyangi_art_v9/*
+!/output/nyangi_art_v9/png/
+!/output/nyangi_art_v9/assets_manifest.json
+/output/nyangi_art_v10/*
+!/output/nyangi_art_v10/png/
+!/output/nyangi_art_v10/assets_manifest.json
+/output/nyangi_art_v11/*
+!/output/nyangi_art_v11/png/
+!/output/nyangi_art_v11/assets_manifest.json

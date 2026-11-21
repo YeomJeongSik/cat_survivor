@@ -1,0 +1,867 @@
+{
+  "version": 8,
+  "frame_width": 64,
+  "frame_height": 64,
+  "pivot": [
+    32,
+    58
+  ],
+  "reference_idle_height": 33,
+  "entries": [
+    {
+      "file": "sprites/cat/tobi_default/idle.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/idle.png",
+      "source_sha256": "92af3176df96ff4694fd2d5148bbdd7c8cba0f7f31f357d7351f810e1c576261",
+      "normalization_scale": 1,
+      "sha256": "92af3176df96ff4694fd2d5148bbdd7c8cba0f7f31f357d7351f810e1c576261"
+    },
+    {
+      "file": "sprites/cat/tobi_default/walk.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/walk.png",
+      "source_sha256": "4ff142301651e7d89c1a84db0018362a5701d5eb24cb1ee7b40dad015fbd308e",
+      "normalization_scale": 1,
+      "sha256": "4ff142301651e7d89c1a84db0018362a5701d5eb24cb1ee7b40dad015fbd308e"
+    },
+    {
+      "file": "sprites/cat/tobi_default/jump.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/jump.png",
+      "source_sha256": "44bc57d8016f41d17eaf5d4bb52eedc15a59dd37b4652f686f107195dd26c9b0",
+      "normalization_scale": 1,
+      "sha256": "44bc57d8016f41d17eaf5d4bb52eedc15a59dd37b4652f686f107195dd26c9b0"
+    },
+    {
+      "file": "sprites/cat/tobi_default/fall.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/fall.png",
+      "source_sha256": "65403374a83c47b2107de5dece7ac9e5f39e6cc2e07a43ecc6271b8d270245fa",
+      "normalization_scale": 1,
+      "sha256": "65403374a83c47b2107de5dece7ac9e5f39e6cc2e07a43ecc6271b8d270245fa"
+    },
+    {
+      "file": "sprites/cat/tobi_default/dash.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/dash.png",
+      "source_sha256": "5821410f935cdd3501577068da0fcba48090fb20812c1fa2dbc5936c2a25c3eb",
+      "normalization_scale": 1,
+      "sha256": "5821410f935cdd3501577068da0fcba48090fb20812c1fa2dbc5936c2a25c3eb"
+    },
+    {
+      "file": "sprites/cat/tobi_default/attack.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/attack.png",
+      "source_sha256": "ab0d67a315f1d0760a246e064737d874fbb20944e33df2b0133656caba315262",
+      "normalization_scale": 1,
+      "sha256": "ab0d67a315f1d0760a246e064737d874fbb20944e33df2b0133656caba315262"
+    },
+    {
+      "file": "sprites/cat/tobi_default/hit.png",
+      "width": 256,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 4,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/hit.png",
+      "source_sha256": "31d5b0c49c177a95f5eb9a07d61b0a6396fa9614a490b20e591727eb2529121d",
+      "normalization_scale": 1,
+      "sha256": "31d5b0c49c177a95f5eb9a07d61b0a6396fa9614a490b20e591727eb2529121d"
+    },
+    {
+      "file": "sprites/cat/tobi_default/dead.png",
+      "width": 448,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 7,
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 7,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/dead.png",
+      "source_sha256": "3597a1fb557d0d05154f23826cfa63b2cb6efab4e82f91283297e568575d2a23",
+      "normalization_scale": 1,
+      "sha256": "3597a1fb557d0d05154f23826cfa63b2cb6efab4e82f91283297e568575d2a23"
+    },
+    {
+      "file": "sprites/cat/tobi_default/groom.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/groom.png",
+      "source_sha256": "4f5c9382f7b3aac6217fe2a2a122dad3a7833f299c6a4b690a8aa4eb9af713ba",
+      "normalization_scale": 1,
+      "sha256": "4f5c9382f7b3aac6217fe2a2a122dad3a7833f299c6a4b690a8aa4eb9af713ba"
+    },
+    {
+      "file": "sprites/cat/black/idle.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "65e09847de3ac226fa16a97248ecc93088ee7ee423c762644722ff3cc9b11727",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/idle.png",
+      "source_sha256": "55f5f0a4763e7d0d298f124efa0818322961f8855daa4d6dfdc2739ae31fc38a",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/walk.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "da7b88113116e631294d870723cbb424c13ad54c1e4290b8d141da11df9b4e8c",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/walk.png",
+      "source_sha256": "5b89d8a883c7d44113f0ba1a7cec8d2ab017a5cd947edf11cb7fe68c000c764c",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/jump.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "f6189b7e6c6bae25d1e9e1d3e024c1a673e1e099487d0ce88961ee338eb516cc",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/jump.png",
+      "source_sha256": "cce4819cdaa32e2bae11ee8ca21d9aa9f155612dc16c06a785c74c8627070c65",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/fall.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "14ff47bd51959b4fdc93ddd25a0302c088d79a244ff5ef3f559fc3af62796a8a",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/fall.png",
+      "source_sha256": "0b803d4763d7ecf1630f725e567f7eae75601b88e7815676fa155e82aaa49073",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/dash.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "b7c543e569b202741cb66aab4387d4abdba05111f5b46878a7b1c970c48ac7ab",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/dash.png",
+      "source_sha256": "d2b2b7738e3843ff5c169b5f7a50d2584ffe374bdc8780d429781c4f28608cfb",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/attack.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "791b48eaafc918f0a853b1d51df2a2dc88b3af693b58060618f83e3c22d8f303",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/attack.png",
+      "source_sha256": "110477f41fb0e28fff9270946472e54af9e172b4ebbc0ce5d8d3c69863f7e994",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/hit.png",
+      "width": 256,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 4,
+      "sha256": "ec7077b9067ff5cae69549f252fa5e1be1a713d5011820f7778acb5ba4fa9a7c",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/hit.png",
+      "source_sha256": "11554f6b1b402563fe2a08c62d43d1e22b63b5e7c08be189a3490388959fac5b",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/dead.png",
+      "width": 448,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 7,
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 7,
+      "sha256": "6f6f2833265e8dd2689af45e0a9c459befe5036f8ffa928fceafd4b591bb40be",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/dead.png",
+      "source_sha256": "eeefe229b6441df18a25e89223d6d4ca8522fbcfb39f00086830df25c4ba97bc",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/black/groom.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "3d6e9d68821e32224881836c6f4de846e2fdc6d1b7858592846ce82bea3d4e86",
+      "source_file": "output/nyangi_art_v4/png/sprites/cat/black/groom.png",
+      "source_sha256": "69114618cb8136b67f312feeca6b6c5f504cee7e8f18a8c88e676bb79628a0c7",
+      "normalization_scale": 1
+    },
+    {
+      "file": "sprites/cat/witch/idle.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "abfa2ea39d06217dd42b37bf9c12ff63fbaeae2117e4f4440bf8f2a9e4440522",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/idle.png",
+      "source_sha256": "7c7e530b9c8d42dfcbea49d80d3b6c602991fb747c2e7249916b396b8c821cb6",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/walk.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "658092136ef7f8d1dc4fd88fc32347dc9142f95ac031f35e28a744317bf36a84",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/walk.png",
+      "source_sha256": "3fee0160c51e0880e1c55e710d9c8ccfc35b0cac5c8ff5d6eb8f3bec75395f7e",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/jump.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "46d8868b25512bf475a3808a84af3a78bf1f0742679e7dbc93e3ce2e5d3e8b8c",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/jump.png",
+      "source_sha256": "a0d1cf1a8888d064d3c8946bf90fa08ee2f1fb715ed749d8a2e8ab00db9eb533",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/fall.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "a6a422cec90e24404ab34d0db3035ae16acddb4a92fd76d1ec5de8570c5cc251",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/fall.png",
+      "source_sha256": "555ca0b9cf4923fb50d872fc509d46a8012b48f4a8fbe79868235568ba2111a7",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/dash.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "adecd4c3dcab6d0ec714fe3b2a949083864e7e71c50447f169f080185ae229cf",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/dash.png",
+      "source_sha256": "58f10624124d695d725f0d1f206a1aba9164c1d3a6e89796f6366788e6fe16e7",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/attack.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "a152a77a19d157b12ab009fb7d2b166cfccecb00a707e3b32774329942cc7d1a",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/attack.png",
+      "source_sha256": "85920a6431ed4c847b928a448ef2abc827be84b9856722bf3a7be41bf84d7548",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/hit.png",
+      "width": 256,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 4,
+      "sha256": "e9c399559c72d9457950795ad3d3adfa1108338903baf629f9609a5823e86e0f",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/hit.png",
+      "source_sha256": "f1d59e7b428e3c6a0bd9b815099e05e2d5e6e524914c3e1c1c1d22129aad83bc",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/dead.png",
+      "width": 448,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 7,
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 7,
+      "sha256": "73b6092978da8b8e69619564b4691e162ad141abefcf0b7813fe1a011d61119f",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/dead.png",
+      "source_sha256": "2a1acfc805d31a4592ac7e606f90813222309c037607d66f0900e8c8c56256f7",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/witch/groom.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "1cda2c7d6dd01218ec03799bba6952830ca812d5e0103ea6cfe96635b81fe6a8",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/witch/groom.png",
+      "source_sha256": "525f40a6a7cbb15143237ce606a1ea57c9e5746849f1248b1146d2b5adfad9d8",
+      "normalization_scale": 0.8125
+    },
+    {
+      "file": "sprites/cat/ninja/idle.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "8c7653e4e9fa9998cd46336992a9ef114d757a8f4c5af4927372644b372a7cbd",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/idle.png",
+      "source_sha256": "f2ea98c6dbe01f1d7e3addb1d17542ff511bba13bfe4d838ed97cf54f105a1db",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/walk.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "6a3d5a5942331090c16f58fec764e8aebde1f942812f61e135e6b4997602ea16",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/walk.png",
+      "source_sha256": "a78d1f4eb7cdacaa03eb94e082d5ae868455dc270d472805e1e93cb8e8c2e31e",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/jump.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "18eba149c14c16e0bda3f3cd58a9caeb6c8b805fb8ab0f86c429d8f7d9fc0cec",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/jump.png",
+      "source_sha256": "a79c2c681822e27053a8782e7dec0a1e450cc605540218500d08839006cd325e",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/fall.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "9286ed31b2bcf887b208f6d6fd49204b5e6f6a2b45a04507b82da86d1339e06b",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/fall.png",
+      "source_sha256": "3c86e3c9537d3694f4ee53222f406cddabad7c9c57b97045cc7db0640f78e46a",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/dash.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "61e9088af5e28d3353459d4e3de7250a3d54d99488b81b934cdba1a6155df7af",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/dash.png",
+      "source_sha256": "bbbb10b72a63abd718f2cefafa71fde9463a015cc271789fad138551042765e8",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/attack.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "29afa9665fe11bf1b155bb07ab0d7935e4a1e24e7a771df1c7da25d5088e650c",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/attack.png",
+      "source_sha256": "85f07fb19226797087511fd19dd271bee1f3fbc4ae8a9b59df1f19c2be454e51",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/hit.png",
+      "width": 256,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 4,
+      "sha256": "b2ee6c674550fad37f4391d8116aee1bb4f2369828bcf01197fbf0830deaccc5",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/hit.png",
+      "source_sha256": "3bcf2ae25d2a5828467bdd3ea64fa13e0660348c2df0e0cc1c24e6b96c416282",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/dead.png",
+      "width": 448,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 7,
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 7,
+      "sha256": "a558b5f0b4435a68464ffe331cebdb49c2246cdfdedfeaa44e345b0dc782efdb",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/dead.png",
+      "source_sha256": "b30f399bbc6417d6560d09f36ca8d7b46ac737824b4674dbe71dac2d04c27222",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/ninja/groom.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "sha256": "40b4c4edcd7f2bf9d992cd0c3838400ebff4c587aa4a0fa8344e980c526bc88c",
+      "source_file": "output/nyangi_art_v5/png/sprites/cat/ninja/groom.png",
+      "source_sha256": "8964c02d541f5711ff08d17adadef258febd4f9d71ed85e8f9fb664d9e168a79",
+      "normalization_scale": 1.03125
+    },
+    {
+      "file": "sprites/cat/baby/idle.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/idle.png",
+      "source_sha256": "92af3176df96ff4694fd2d5148bbdd7c8cba0f7f31f357d7351f810e1c576261",
+      "normalization_scale": 1,
+      "sha256": "92af3176df96ff4694fd2d5148bbdd7c8cba0f7f31f357d7351f810e1c576261"
+    },
+    {
+      "file": "sprites/cat/baby/walk.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/walk.png",
+      "source_sha256": "4ff142301651e7d89c1a84db0018362a5701d5eb24cb1ee7b40dad015fbd308e",
+      "normalization_scale": 1,
+      "sha256": "4ff142301651e7d89c1a84db0018362a5701d5eb24cb1ee7b40dad015fbd308e"
+    },
+    {
+      "file": "sprites/cat/baby/jump.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/jump.png",
+      "source_sha256": "44bc57d8016f41d17eaf5d4bb52eedc15a59dd37b4652f686f107195dd26c9b0",
+      "normalization_scale": 1,
+      "sha256": "44bc57d8016f41d17eaf5d4bb52eedc15a59dd37b4652f686f107195dd26c9b0"
+    },
+    {
+      "file": "sprites/cat/baby/fall.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/fall.png",
+      "source_sha256": "65403374a83c47b2107de5dece7ac9e5f39e6cc2e07a43ecc6271b8d270245fa",
+      "normalization_scale": 1,
+      "sha256": "65403374a83c47b2107de5dece7ac9e5f39e6cc2e07a43ecc6271b8d270245fa"
+    },
+    {
+      "file": "sprites/cat/baby/dash.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/dash.png",
+      "source_sha256": "5821410f935cdd3501577068da0fcba48090fb20812c1fa2dbc5936c2a25c3eb",
+      "normalization_scale": 1,
+      "sha256": "5821410f935cdd3501577068da0fcba48090fb20812c1fa2dbc5936c2a25c3eb"
+    },
+    {
+      "file": "sprites/cat/baby/attack.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/attack.png",
+      "source_sha256": "ab0d67a315f1d0760a246e064737d874fbb20944e33df2b0133656caba315262",
+      "normalization_scale": 1,
+      "sha256": "ab0d67a315f1d0760a246e064737d874fbb20944e33df2b0133656caba315262"
+    },
+    {
+      "file": "sprites/cat/baby/hit.png",
+      "width": 256,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 4,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 4,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/hit.png",
+      "source_sha256": "31d5b0c49c177a95f5eb9a07d61b0a6396fa9614a490b20e591727eb2529121d",
+      "normalization_scale": 1,
+      "sha256": "31d5b0c49c177a95f5eb9a07d61b0a6396fa9614a490b20e591727eb2529121d"
+    },
+    {
+      "file": "sprites/cat/baby/dead.png",
+      "width": 448,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 7,
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 7,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/dead.png",
+      "source_sha256": "3597a1fb557d0d05154f23826cfa63b2cb6efab4e82f91283297e568575d2a23",
+      "normalization_scale": 1,
+      "sha256": "3597a1fb557d0d05154f23826cfa63b2cb6efab4e82f91283297e568575d2a23"
+    },
+    {
+      "file": "sprites/cat/baby/groom.png",
+      "width": 512,
+      "height": 64,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frames": 8,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ],
+      "unique_frames": 8,
+      "source_file": "output/nyangi_art_v1/png/sprites/cat/tobi_default/groom.png",
+      "source_sha256": "4f5c9382f7b3aac6217fe2a2a122dad3a7833f299c6a4b690a8aa4eb9af713ba",
+      "normalization_scale": 1,
+      "sha256": "4f5c9382f7b3aac6217fe2a2a122dad3a7833f299c6a4b690a8aa4eb9af713ba"
+    }
+  ]
+}
