@@ -76,6 +76,7 @@ class Cat(Actor):
     pierce_charges: int = 0
     shot_cd: float = 0.
     invincible: float = 0.
+    hurt_left: float = 0.
     attack_left: float = 0.
     heal_left: float = 0.
     idle_time: float = 0.
@@ -365,7 +366,7 @@ class World(Combat):
     def update_cat(self, dt, keys):
         c = self.cat
         was_grounded = c.grounded
-        for name in ('shot_cd', 'invincible', 'attack_left', 'heal_left'):
+        for name in ('shot_cd', 'invincible', 'hurt_left', 'attack_left', 'heal_left'):
             setattr(c, name, max(0., getattr(c, name)-dt))
         if c.dash_charges < self.dash_max:
             c.dash_cd -= dt
@@ -544,6 +545,7 @@ class World(Combat):
             raise ValueError('dt must be finite and nonnegative')
         if self.mode == 'DYING':
             self.cat.clock += dt
+            self.cat.hurt_left=max(0.,self.cat.hurt_left-dt)
             if self.cat.clock >= DEATH_SECONDS:
                 self.finish_death()
             return
@@ -613,6 +615,7 @@ class World(Combat):
                 if e.exposed and not e.spawn_grace and segment_hit(c.x,c.y+24,c.x,c.y+24,e.box(13*BALANCE['player_hitbox_scale'])) is not None:
                     c.hp -= 1
                     c.invincible = BALANCE['invincible_seconds']
+                    c.hurt_left = .65
                     self.events.append('hurt')
                     if c.hp <= 0:
                         self.begin_death()

@@ -147,7 +147,7 @@ class Art:
         image.draw(x,y,width,height)
         image.opacify(1.)
 
-    def sprite(self,name,x,y,clock=0.,flip=False,alpha=1.,foot=False,scale=1.,rotation=0.):
+    def sprite(self,name,x,y,clock=0.,flip=False,alpha=1.,foot=False,scale=1.,rotation=0.,tint=None):
         spec = self.specs[name]
         image = self.image(name)
         fw,fh = spec['frame_width'],spec['frame_height']
@@ -157,8 +157,12 @@ class Art:
             x += (fw/2-spec['pivot'][0])*scale
             y += (spec['pivot'][1]-fh/2)*scale
         image.opacify(alpha)
-        image.clip_composite_draw(frame*fw,0,fw,fh,rotation,'h' if flip else '',x,y,fw*scale,fh*scale)
-        image.opacify(1.)
+        if tint is not None:p.SDL_SetTextureColorMod(image.texture,*tint)
+        try:
+            image.clip_composite_draw(frame*fw,0,fw,fh,rotation,'h' if flip else '',x,y,fw*scale,fh*scale)
+        finally:
+            image.opacify(1.)
+            if tint is not None:p.SDL_SetTextureColorMod(image.texture,255,255,255)
 
     def get_font(self,size):
         if size not in self.fonts:
@@ -359,9 +363,9 @@ class App:
         self.shade()
         self.panel(left,bottom,right,top)
 
-    def cat(self,x,y,state='idle',clock=0.,skin=None,flip=False,alpha=1.,scale=1.):
+    def cat(self,x,y,state='idle',clock=0.,skin=None,flip=False,alpha=1.,scale=1.,tint=None):
         character_id=self.world.character_id if self.scene in ('PLAY','RESULT') and self.world else self.store.profile['selected_character_id']
-        CHARACTER_ART[character_id].draw(self.art,x,y,state,clock,skin=skin,flip=flip,alpha=alpha,scale=scale)
+        CHARACTER_ART[character_id].draw(self.art,x,y,state,clock,skin=skin,flip=flip,alpha=alpha,scale=scale,tint=tint)
 
     def background(self):
         name = 'menu/title_campus_clean_v2.png' if self.scene=='TITLE' else 'backgrounds/campus_field_wide.png'
@@ -426,7 +430,20 @@ class App:
         state = states.get(c.state,c.state.lower())
         if c.attack_left > 0 and c.grounded and c.state in ('IDLE','GROOM'):
             state = 'attack'
-        self.cat(c.x,c.y,state,c.clock,flip=c.facing<0,alpha=.4 if w.mode=='PLAYING' and c.invincible and int(w.time*12)%2 else 1.)
+        impact=c.hurt_left>.45
+        self.cat(c.x,c.y,state,c.clock,flip=c.facing<0,
+                 alpha=.4 if not impact and w.mode=='PLAYING' and c.invincible and int(w.time*12)%2 else 1.,
+                 tint=(255,105,90) if impact else None)
+        if c.hurt_left:
+            age=.65-c.hurt_left
+            if age<.3:
+                radius=30+age*70
+                for i in range(8):
+                    angle=math.tau*i/8
+                    dx,dy=math.cos(angle),math.sin(angle)
+                    p.draw_line(c.x+dx*radius,c.y+26+dy*radius,c.x+dx*(radius+10),c.y+26+dy*(radius+10),*INK)
+                    p.draw_line(c.x+dx*radius+1,c.y+26+dy*radius,c.x+dx*(radius+10)+1,c.y+26+dy*(radius+10),*ERROR)
+            self.art.outlined_text('-1 HP',max(45,min(WORLD_WIDTH-45,c.x)),min(568,c.y+76+age*30),20,ERROR)
         if c.heal_left:
             p.draw_circle(c.x,c.y+26,int(34*(1-c.heal_left/.6)),75,216,151)
         for projectile in w.projectiles:
@@ -444,6 +461,9 @@ class App:
         w,c = self.world,self.world.cat
         for i in range(w.max_hp):
             self.art.draw(f'ui/heart_{"full" if i<c.hp else "empty"}.png',28+i*34,24,28,28)
+        if c.hurt_left:
+            x=28+c.hp*34
+            p.draw_rectangle(x-16,8,x+16,40,*ERROR)
         automatic=w.character_id in ('witch','baby')
         label=f'자동 · 츄르 {w.pickups}' if automatic else f'츄르 {c.ammo}/{w.ammo_max}'
         self.art.outlined_text(label,220,24,15,center=False)

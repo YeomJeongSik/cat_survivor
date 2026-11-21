@@ -5,6 +5,7 @@ from pathlib import Path
 import pico2d as p
 
 ROOT=Path(__file__).resolve().parents[1]
+LEAF_COUNT=28
 LEAF=((-1,0),(-.4,.2),(-.55,.7),(-.15,.45),(0,1),(.15,.45),(.55,.7),
       (.4,.2),(1,0),(.5,-.3),(.6,-.65),(.15,-.5),(0,-.9),(-.15,-.5),(-.6,-.65),(-.5,-.3))
 
@@ -38,7 +39,7 @@ class Intro:
         self.box=json.loads((ROOT/'assets/menu/intro_v2.json').read_text(encoding='utf-8'))['content_box']
 
     def draw(self,art,clock):
-        for index in range(12):
+        for index in range(LEAF_COUNT):
             x,y,angle=leaf_pose(index,clock)
             draw_leaf(x,y,5+index%4,angle,((209,139,65),(219,166,82),(180,99,55))[index%3])
         image=art.image('menu/sleeping_cat_v1.png')

@@ -1,7 +1,7 @@
 import json
 import math
 import unittest
-from game.intro import cat_pose,leaf_pose,ROOT
+from game.intro import cat_pose,leaf_pose,ROOT,LEAF_COUNT
 from test_character_transparency import rgba_rows
 
 
@@ -15,7 +15,8 @@ class IntroTests(unittest.TestCase):
         self.assertNotEqual(poses[0],poses[20])
 
     def test_leaves_drift_without_fast_visible_jumps(self):
-        for i in range(12):
+        self.assertEqual(LEAF_COUNT,28)
+        for i in range(LEAF_COUNT):
             first=leaf_pose(i,10);second=leaf_pose(i,11)
             self.assertNotEqual(first,second)
             if 0<first[1]<640 and 0<second[1]<640:
