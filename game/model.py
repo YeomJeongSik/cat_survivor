@@ -569,8 +569,6 @@ class World(Combat):
             self.events.append('siren')
         self.food_time += dt
         self.update_cat(dt,keys)
-        if 'shoot' in keys and self.character_id!='ninja':
-            self.shoot()
         if self.time+1e-8 >= self.next_spawn_at:
             weights = rules['weights']
             self.spawn_enemy(self.spawn_rng.choices(list(weights),weights=list(weights.values()))[0])

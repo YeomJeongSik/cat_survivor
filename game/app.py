@@ -214,6 +214,7 @@ class App:
         self.lobby = Lobby()
         self.scene_machine = scene_machine(self)
         self.keys, self.buttons = set(), []
+        self.mouse_buttons=set()
         self.mouse, self.dragging = (0,0), None
         self.scene_viewport = None
         self.running, self.fullscreen = True, False
@@ -715,6 +716,7 @@ class App:
                 self.running = False
             elif event.type == p.SDL_WINDOWEVENT and event.window.event == p.SDL_WINDOWEVENT_FOCUS_LOST:
                 self.keys.clear()
+                self.mouse_buttons.clear()
                 if self.scene == 'PLAY' and self.world.mode == 'PLAYING':
                     self.world.pause()
             elif event.type in (p.SDL_KEYDOWN,p.SDL_KEYUP):
@@ -764,17 +766,19 @@ class App:
                 if event.type == p.SDL_MOUSEMOTION:
                     self.change_volume(self.mouse[0])
                 elif event.type == p.SDL_MOUSEBUTTONDOWN:
+                    button=event.button.button
+                    if button in self.mouse_buttons:
+                        continue
+                    self.mouse_buttons.add(button)
                     playing=self.scene=='PLAY' and self.world.mode=='PLAYING'
-                    if playing and event.button.button==p.SDL_BUTTON_LEFT:
-                        self.keys.add('shoot')
+                    if playing and button==p.SDL_BUTTON_LEFT:
                         self.world.shoot()
-                    elif playing and event.button.button==p.SDL_BUTTON_RIGHT:
+                    elif playing and button==p.SDL_BUTTON_RIGHT:
                         self.world.shoot(piercing=True)
-                    elif event.button.button==p.SDL_BUTTON_LEFT:
+                    elif button==p.SDL_BUTTON_LEFT:
                         self.click(*self.mouse)
                 elif event.type == p.SDL_MOUSEBUTTONUP:
-                    if event.button.button==p.SDL_BUTTON_LEFT:
-                        self.keys.discard('shoot')
+                    self.mouse_buttons.discard(event.button.button)
                     if self.dragging:
                         self.dragging=None
                         self.save()
