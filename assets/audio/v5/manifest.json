@@ -1,0 +1,41 @@
+{
+  "generator": "Original cues rendered locally with FluidSynth and GeneralUser GS",
+  "style": "Wooden latch and lid rustle; low nylon/piano chord on reveal, no jackpot arpeggio",
+  "files": [
+    {
+      "file": "sfx/gacha_open.wav",
+      "seconds": 0.7,
+      "peak": 0.5498825037385174,
+      "rms": 0.07045441403178222,
+      "sha256": "ad85b4d2e0b9a8de367f235eaf60a51dc7e0383a4e0df5f789b0199fccf1ccce"
+    },
+    {
+      "file": "sfx/gacha_common.wav",
+      "seconds": 0.65,
+      "peak": 0.5500045777764214,
+      "rms": 0.1047331040178025,
+      "sha256": "bdd2eecac1e1208c6a86e50c81bae5ba3d88b4c36dfa585b2d8244cc11021fec"
+    },
+    {
+      "file": "sfx/gacha_rare.wav",
+      "seconds": 0.8,
+      "peak": 0.5500045777764214,
+      "rms": 0.1015354610684314,
+      "sha256": "9e78815af460984fba1280fca5396bf0bd16855caf297f8cdacc74a7d2399049"
+    },
+    {
+      "file": "sfx/gacha_unique.wav",
+      "seconds": 0.95,
+      "peak": 0.5194555497909482,
+      "rms": 0.11999579488280734,
+      "sha256": "9726a2d1387f03557bb26be836624a690a1b4eec91a222f23e32b2f23a70e522"
+    },
+    {
+      "file": "sfx/gacha_legendary.wav",
+      "seconds": 1.2,
+      "peak": 0.533371990112003,
+      "rms": 0.1199998879987365,
+      "sha256": "2951f111b7752a76c48a7de4e3d319c57a020f5bdd06694d9ca2bddb111ca1e6"
+    }
+  ]
+}

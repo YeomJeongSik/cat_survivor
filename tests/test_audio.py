@@ -6,10 +6,27 @@ import wave
 from types import SimpleNamespace
 from unittest.mock import patch
 from game.model import ROOT
-from game.audio import Audio, COMBAT_SOUNDS, CHANNELS, VARIANTS, TRACKS, TRACK_FILES
+from game.audio import Audio, COMBAT_SOUNDS, GACHA_SOUNDS, CHANNELS, VARIANTS, TRACKS, TRACK_FILES
 
 
 class AudioAssetsTest(unittest.TestCase):
+    def test_gacha_cues_are_distinct_valid_and_do_not_share_click_channel(self):
+        folder=ROOT/'assets/audio/v5'
+        manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
+        self.assertEqual({entry['file'] for entry in manifest['files']},{f'sfx/{name}.wav' for name in GACHA_SOUNDS})
+        hashes=set()
+        for entry in manifest['files']:
+            path=folder/entry['file'];digest=hashlib.sha256(path.read_bytes()).hexdigest();hashes.add(digest)
+            self.assertEqual(digest,entry['sha256'])
+            self.assertLessEqual(entry['peak'],.551)
+            self.assertGreater(entry['rms'],.01)
+            with wave.open(str(path),'rb') as stream:
+                self.assertEqual((stream.getnchannels(),stream.getsampwidth(),stream.getframerate()),(1,2,22050))
+                samples=array('h',stream.readframes(stream.getnframes()))
+            self.assertEqual((samples[0],samples[-1]),(0,0))
+        self.assertEqual(len(hashes),5)
+        self.assertNotEqual(CHANNELS['gacha_open'],CHANNELS['gacha_common'])
+        self.assertNotIn(CHANNELS['click'],{CHANNELS[name] for name in GACHA_SOUNDS})
 
     def test_lobby_and_gameplay_have_new_distinct_tracks_and_intro_is_untouched(self):
         folder=ROOT/'assets/audio/v4'
@@ -44,7 +61,7 @@ class AudioAssetsTest(unittest.TestCase):
     def test_acoustic_v3_covers_all_events_with_variants_and_clean_loops(self):
         folder=ROOT/'assets/audio/v3'
         manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
-        expected={f'sfx/{name}.wav' for name in CHANNELS}
+        expected={f'sfx/{name}.wav' for name in CHANNELS if name not in GACHA_SOUNDS}
         expected.update(f'sfx/{name}_{index}.wav' for name in VARIANTS for index in (2,3))
         expected.update(f'bgm/{name}.wav' for name in ('campus_stroll','jelly_rush','sunset_record'))
         self.assertEqual({entry['file'] for entry in manifest['files']},expected)

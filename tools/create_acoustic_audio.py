@@ -12,7 +12,7 @@ import wave
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from game.audio import CHANNELS
+from game.audio import CHANNELS, GACHA_SOUNDS
 
 RATE=22050
 OUT=ROOT/'assets/audio/v3'
@@ -170,6 +170,7 @@ def main():
         }
         variants={'shot','enemy_hit','land','pickup','click'}
         for name in CHANNELS:
+            if name in GACHA_SOUNDS:continue
             for variant in range(3 if name in variants else 1):
                 duration,program,note,length,velocity=specs.get(name,(.24,115,58,.015,1))
                 offset=variant-1 if name in variants else 0

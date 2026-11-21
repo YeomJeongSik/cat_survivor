@@ -11,9 +11,34 @@ from game.model import ROOT
 from game.storage import Store
 from game.equipment import apply_equipment,definition,validate_equipment
 from game.gacha import GachaReveal
+from test_rewards import headless_app
 
 
 class GachaTests(unittest.TestCase):
+    def test_open_and_result_sounds_follow_successful_save_exactly_once(self):
+        app=headless_app(self.store,None);app.enter_lobby()
+        app.lobby.ask(app,'gacha',{'count':1},['장비 뽑기'])
+        with patch.object(self.store,'write',side_effect=OSError('disk unavailable')):
+            app.lobby.operate(app)
+        self.assertIsNone(app.lobby.reveal)
+        app.audio.play.assert_not_called()
+        app.lobby.operate(app)
+        app.audio.play.assert_called_once_with('gacha_open')
+        sound='gacha_'+app.lobby.reveal.result['highest_rarity']
+        app.update(.95);app.audio.play.assert_called_once_with('gacha_open')
+        app.update(.10)
+        self.assertEqual([call.args[0] for call in app.audio.play.call_args_list],['gacha_open',sound])
+        app.update(10);app.lobby.operate(app)
+        self.assertEqual(app.audio.play.call_count,2)
+
+    def test_reveal_cue_is_emitted_only_on_crossing_the_end(self):
+        for rarity in ('common','rare','unique','legendary'):
+            reveal=GachaReveal({'highest_rarity':rarity})
+            self.assertEqual(reveal.update(.4),())
+            self.assertEqual(reveal.update(.7),(f'gacha_{rarity}',))
+            self.assertEqual(reveal.update(0),())
+            self.assertEqual(reveal.update(100),())
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=ROOT/'tests')
         self.addCleanup(self.temp.cleanup)

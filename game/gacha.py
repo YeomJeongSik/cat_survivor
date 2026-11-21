@@ -19,7 +19,9 @@ class GachaReveal:
         return self.clock>=self.DURATION
 
     def update(self,dt):
+        was_ready=self.ready
         self.clock=min(self.DURATION,self.clock+dt)
+        return (f'gacha_{self.result["highest_rarity"]}',) if self.ready and not was_ready else ()
 
     def draw(self,app):
         art=app.art
@@ -39,8 +41,8 @@ class GachaReveal:
             spec=definition(item)
             EQUIPMENT_ART.draw(art,item,x,y+49,app.ui_clock,size=32)
             art.text(RULES['types'][spec['type']]['name'],x,y+24,12,INK,True)
-            art.text(RULES['rarities'][spec['rarity']]['name'],x,y+9,11,RARITY_COLORS[spec['rarity']],True)
+            art.text(RULES['rarities'][spec['rarity']]['name'],x,y+4,11,RARITY_COLORS[spec['rarity']],True)
             if item.get('is_new',False):
                 NEW_BADGE.draw(art,x+43,y+62,scale=.83)
         art.text(f'{count}개 획득 · {self.result["cost"]:,} GOLD 사용',480,160,16,INK,True)
-        app.button('확인',(335,105,625,147),('lobby','reveal_close'),primary=True)
+        app.button('확인',(335,102,625,142),('lobby','reveal_close'),primary=True)

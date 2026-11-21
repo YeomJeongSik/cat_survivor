@@ -16,6 +16,7 @@ from .equipment import bonuses as equipment_bonuses
 from .rewards import settle_run
 from .framework import capture, run, scene_machine
 from .audio import Audio
+from .combat import claw_arc, CLAW_CONTACT_MARGIN
 from .intro import Intro
 from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, ROW, SECONDARY, SELECTED, SURFACE, rounded_rect
 
@@ -293,7 +294,7 @@ class App:
     def update(self,dt):
         self.ui_clock += dt
         if self.scene=='LOBBY':
-            self.lobby.update(dt)
+            for event in self.lobby.update(dt):self.audio.play(event)
         if self.scene == 'PLAY':
             if self.world.mode == 'PLAYING':
                 self.world.aim = self.mouse
@@ -381,9 +382,12 @@ class App:
         for x,y in w.orb_positions:
             size=self.art.specs[CHARACTER_ART['witch'].attack.path]['frame_width']
             CHARACTER_ART['witch'].attack.draw(self.art,x,y,w.time,scale=28/size)
-        for x,y,angle,radius,born,special in w.swings:
-            CHARACTER_ART[w.character_id].attack.draw(self.art,x+math.cos(angle)*radius*.4,
-                y+math.sin(angle)*radius*.4,w.time-born,rotation=angle,scale=radius/45)
+        for x,y,angle,radius,born,special,spread in w.swings:
+            if w.character_id=='black':
+                self.claw_sector(x,y,angle,radius,spread,special,fill=True,opacity=1-.6*(w.time-born)/.3)
+            else:
+                CHARACTER_ART[w.character_id].attack.draw(self.art,x+math.cos(angle)*radius*.4,
+                    y+math.sin(angle)*radius*.4,w.time-born,rotation=angle,scale=radius/45)
         for item in w.items:
             if item.state=='PRE_SPAWN_WARNING':
                 continue
@@ -529,6 +533,39 @@ class App:
             self.art.text(key,350,y,15,INK,True)
             self.art.text(description,420,y,16)
 
+    def claw_sector(self,x,y,heading,radius,spread,special=False,*,fill=False,opacity=1.):
+        arc=claw_arc(x,y,heading,radius,spread)
+        polygon=[(x,y),*arc]
+        edges=list(zip(polygon,polygon[1:]+polygon[:1]))
+        color=(255,176,91) if special else (255,237,197)
+        previous=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(previous))
+        p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+        try:
+            if fill:
+                for row in range(max(0,math.ceil(min(v for u,v in polygon))),min(639,math.floor(max(v for u,v in polygon)))+1):
+                    scan=row+.5
+                    hits=sorted(ax+(scan-ay)*(bx-ax)/(by-ay) for (ax,ay),(bx,by) in edges if min(ay,by)<=scan<max(ay,by))
+                    for left,right in zip(hits[::2],hits[1::2]):
+                        p.draw_line(left,row,right,row,*color,round((76 if special else 52)*opacity))
+            for (ax,ay),(bx,by) in edges:
+                length=math.hypot(bx-ax,by-ay)
+                if length<1e-9:continue
+                nx,ny=-(by-ay)/length,(bx-ax)/length
+                for width,ink in ((2,FRAME),(1 if fill else 0,color)):
+                    for offset in range(-width,width+1):
+                        p.draw_line(ax+nx*offset,ay+ny*offset,bx+nx*offset,by+ny*offset,*ink,round(255*opacity))
+            if fill:
+                for offset in (-.24,0,.24):
+                    trail=[]
+                    for i in range(8):
+                        t=i/7;reach=(radius+CLAW_CONTACT_MARGIN)*(.30+.58*t)
+                        angle=heading+math.radians(spread)*(offset+.10*math.sin(math.pi*t))
+                        trail.append((x+math.cos(angle)*reach,y+math.sin(angle)*reach))
+                    for a,b in zip(trail,trail[1:]):
+                        for dy in (-1,0,1):p.draw_line(a[0],a[1]+dy,b[0],b[1]+dy,255,247,225,round(255*opacity))
+        finally:p.SDL_SetRenderDrawBlendMode(native.renderer,previous.value)
+
     def aim_guide(self):
         w,c=self.world,self.world.cat
         if w.character_id in ('witch','baby'):
@@ -551,11 +588,7 @@ class App:
 
         if w.character_id=='black':
             angle=math.atan2(dy,dx)
-            points=[(x+math.cos(angle+math.radians(-55+110*i/20))*90,y+math.sin(angle+math.radians(-55+110*i/20))*90) for i in range(21)]
-            for first,second in zip(points,points[1:]):
-                stroke(*first,*second)
-            stroke(x,y,*points[0])
-            stroke(x,y,*points[-1])
+            self.claw_sector(x,y,angle,w.stats['radius'],w.stats['angle'],opacity=.75)
             length=0
         for distance in range(28,int(length),24):
             end=min(distance+15,length)

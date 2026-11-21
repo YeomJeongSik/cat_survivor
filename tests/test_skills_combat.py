@@ -11,6 +11,7 @@ from game.model import World, Enemy, Item, ROOT
 from game.rewards import initial_character, grow_character, level_cost, validate_progress
 from game.skills import CATALOG, budget, upgrade, offer, validate_skills
 from game.storage import Store
+from game.combat import claw_arc,CLAW_CONTACT_MARGIN
 
 
 def complete(character_id, group=None):
@@ -41,6 +42,25 @@ def target(w,x=None,y=None,hp=20):
 
 
 class SkillsCombatTests(unittest.TestCase):
+    def test_black_display_geometry_matches_actual_range_and_spread(self):
+        for ranks in ({},complete('black')['skills']):
+            for special in (False,True):
+                for heading in (0,math.pi*.8):
+                    w=arena('black',ranks)
+                    radius=w.stats['special_radius' if special else 'radius']
+                    spread=w.stats['special_angle' if special else 'angle']
+                    reach=radius+CLAW_CONTACT_MARGIN;half=math.radians(spread)/2
+                    x,y=w.cat.x,w.cat.y+26
+                    arc=claw_arc(x,y,heading,radius,spread)
+                    self.assertTrue(all(math.isclose(math.hypot(px-x,py-y),reach) for px,py in arc))
+                    self.assertAlmostEqual(arc[0][0],x+math.cos(heading-half)*reach)
+                    self.assertAlmostEqual(arc[-1][1],y+math.sin(heading+half)*reach)
+                    checks=((reach-.5,heading,True),(reach+.5,heading,False),
+                            (reach*.8,heading+half-.02,True),(reach*.8,heading+half+.02,False))
+                    enemies=[(target(w,x=x+math.cos(a)*r,y=y+math.sin(a)*r),inside) for r,a,inside in checks]
+                    w.claw((math.cos(heading),math.sin(heading)),w.attack_damage(special),radius,spread,special)
+                    self.assertEqual(w.swings[-1][-1],spread)
+                    for enemy,inside in enemies:self.assertEqual(enemy.hp<enemy.max_hp,inside)
 
     def test_all_trees_cost_100_and_are_fully_reachable(self):
         shared=[]

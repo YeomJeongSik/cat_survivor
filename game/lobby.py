@@ -95,8 +95,7 @@ class Lobby:
         app.keys.clear()
 
     def update(self,dt):
-        if self.reveal:
-            self.reveal.update(dt)
+        return self.reveal.update(dt) if self.reveal else ()
 
     def ask(self,app,operation,args,lines):
         self.confirm=dict(operation=operation,args=args,lines=lines)
@@ -117,6 +116,7 @@ class Lobby:
             self.message=result['message']
             if command['operation']=='gacha' and result.get('items'):
                 self.reveal=GachaReveal(result)
+                app.audio.play('gacha_open')
                 self.message=''
             app.error=''
             self.error=''

@@ -2,8 +2,14 @@
 import math
 from .skills import combat_stats
 
+CLAW_CONTACT_MARGIN=15
 
 
+def claw_arc(x,y,heading,radius,spread):
+    half=math.radians(spread)/2
+    reach=radius+CLAW_CONTACT_MARGIN
+    return [(x+math.cos(heading-half+2*half*i/24)*reach,
+             y+math.sin(heading-half+2*half*i/24)*reach) for i in range(25)]
 
 
 class Combat:
@@ -176,11 +182,11 @@ class Combat:
         dx,dy=direction
         c.facing=1 if dx>=0 else -1
         c.attack_left=.3
-        self.swings.append((c.x,c.y+26,math.atan2(dy,dx),radius,self.time,special))
+        self.swings.append((c.x,c.y+26,math.atan2(dy,dx),radius,self.time,special,angle))
         for enemy in self.enemies:
             ex,ey=enemy.x-c.x,enemy.y-c.y-26
             length=math.hypot(ex,ey)
-            if enemy.exposed and length<=radius+15 and (length<1e-9 or (ex*dx+ey*dy)/length>=math.cos(math.radians(angle/2))):
+            if enemy.exposed and length<=radius+CLAW_CONTACT_MARGIN and (length<1e-9 or (ex*dx+ey*dy)/length>=math.cos(math.radians(angle/2))):
                 self.hit_enemy(enemy,damage)
         self.events.append('shot')
 
@@ -199,7 +205,7 @@ class Combat:
         if c.state!='DASH':
             c.enter('DASH')
         self.trails.append((old_x,old_y,c.facing,self.time))
-        self.swings.append((c.x,c.y+26,math.atan2(dy,dx),45,self.time,True))
+        self.swings.append((c.x,c.y+26,math.atan2(dy,dx),45,self.time,True,0))
         for enemy in self.enemies:
             if enemy.exposed and id(enemy) not in self.lunge_hits and segment_hit(old_x,old_y+26,c.x,c.y+26,enemy.box(self.stats['dash_width']/2)) is not None:
                 self.lunge_hits.add(id(enemy))
