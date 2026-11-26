@@ -147,7 +147,6 @@ def main():
     try:
         for name,title,tempo,bars,energy,seed in (
             ('campus_stroll','벤치에 남은 햇볕',78,16,False,73),
-            ('jelly_rush','수업 끝난 뒤의 발걸음',108,24,True,91),
             ('sunset_record','주머니 속 낙엽',70,12,False,32)):
             notes,seconds=score(tempo,bars,energy,seed)
             (OUT/(name+'.score.json')).write_text(json.dumps(dict(title=title,tempo=tempo,notes=notes),ensure_ascii=False),encoding='utf-8')
@@ -195,7 +194,7 @@ def main():
                   files=files)
     (OUT/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     (OUT/'GeneralUser-GS-LICENSE.txt').write_bytes((TOOLS/'GeneralUser-GS-LICENSE.txt').read_bytes())
-    print('ACOUSTIC AUDIO PASS:',len(files),'WAV files; original audio preserved',flush=True)
+    print('ACOUSTIC AUDIO PASS:',len(files),'current WAV files rendered',flush=True)
 
 
 if __name__=='__main__':main()

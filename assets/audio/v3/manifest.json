@@ -13,14 +13,6 @@
       "title": "벤치에 남은 햇볕"
     },
     {
-      "file": "bgm/jelly_rush.wav",
-      "seconds": 53.333,
-      "peak": 0.44615009002960293,
-      "rms": 0.0749999932431588,
-      "sha256": "12d5be87f6ae4dba2a26c588da74ed512fc140a82e29f649f39155aa1686ecb2",
-      "title": "수업 끝난 뒤의 발걸음"
-    },
-    {
       "file": "bgm/sunset_record.wav",
       "seconds": 41.143,
       "peak": 0.434919278542436,
