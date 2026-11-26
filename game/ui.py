@@ -76,7 +76,7 @@ def _paint_surface(width,height,fill,outline,radius):
     return image
 
 
-def rounded_rect(left,bottom,right,top,fill,outline=None,radius=10):
+def rounded_rect(left,bottom,right,top,fill,outline=None,radius=10,alpha=1.):
     width,height=round(right-left),round(top-bottom)
     if width<=0 or height<=0:return
     radius=max(0,min(radius,width//2,height//2))
@@ -85,7 +85,12 @@ def rounded_rect(left,bottom,right,top,fill,outline=None,radius=10):
         _SURFACES[key]=_paint_surface(*key)
         if len(_SURFACES)>128:_SURFACES.popitem(last=False)
     _SURFACES.move_to_end(key)
-    _SURFACES[key].draw((left+right)/2,(bottom+top)/2,width,height)
+    image=_SURFACES[key]
+    if alpha!=1.:image.opacify(alpha)
+    try:
+        image.draw((left+right)/2,(bottom+top)/2,width,height)
+    finally:
+        if alpha!=1.:image.opacify(1.)
 
 
 def painted_symbol(kind,x,y,size,filled=True):

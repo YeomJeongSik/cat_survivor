@@ -154,7 +154,7 @@ class Combat:
         self.events.append('shot')
 
     def shoot(self,piercing=False):
-        if self.mode!='PLAYING' or self.lunge is not None:
+        if self.mode!='PLAYING' or self.time_skip_elapsed is not None or self.lunge is not None:
             return
         c,s=self.cat,self.stats
         if piercing:

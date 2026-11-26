@@ -22,6 +22,9 @@ def initial_character():
 
 
 def validate_progress(profile):
+    unlocks=profile.get('time_skip_unlocked',[])
+    if not isinstance(unlocks,list) or any(not isinstance(key,str) or key not in profile['characters'] for key in unlocks):
+        raise ValueError('Invalid time skip unlocks')
     if type(profile['gold']) is not int or profile['gold']<0:
         raise ValueError('Invalid saved GOLD')
     if not isinstance(profile['characters'],dict) or 'nabi' not in profile['characters']:

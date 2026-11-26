@@ -18,6 +18,7 @@ from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
 from .intro import Intro
+from .time_skip import COST, TARGET, unlocked as skip_unlocked
 from .ui import ACCENT, ERROR, FRAME, HUD, INK, LIGHT, LINE, PRIMARY, REWARD, ROW, SECONDARY, SELECTED, SURFACE, clear_surfaces, painted_symbol, rounded_rect
 
 ART = ROOT/'output/nyangi_art_v1'
@@ -201,7 +202,7 @@ class Art:
             size-=1
         self.text(text,x,y,size,color,center)
 
-    def text(self,text,x,y,size=18,color=INK,center=False):
+    def text(self,text,x,y,size=18,color=INK,center=False,*,alpha=1.):
         key = (text,size,color)
         if key not in self.labels:
             font=self.get_font(size)
@@ -220,7 +221,11 @@ class Art:
             label.h = round(label.h/TEXT_RASTER_SCALE)
             self.labels[key] = label
         label = self.labels[key]
-        label.draw(x if center else x+label.w/2,y)
+        if alpha!=1.:label.opacify(alpha)
+        try:
+            label.draw(x if center else x+label.w/2,y)
+        finally:
+            if alpha!=1.:label.opacify(1.)
 
     def outlined_text(self,text,x,y,size=64,color=INK,center=True):
         outline=FRAME if sum(color)>540 else SURFACE
@@ -283,6 +288,7 @@ class App:
         selected=self.store.profile['selected_character_id']
         self.world = World(seed=time.time_ns() & 0xffffffff,character_id=selected,
                            bonuses=equipment_bonuses(self.store.profile),skills=self.store.profile['characters'][selected].get('skills',{}))
+        self.world.time_skip_available=skip_unlocked(self.store.profile,selected)
         self.show_play()
         self.saved_result = False
         self.settlement = None
@@ -316,6 +322,11 @@ class App:
             if self.world.mode == 'PLAYING':
                 self.world.aim = self.world_mouse
             self.world.update(dt,self.keys)
+            if self.world.time>TARGET and not skip_unlocked(self.store.profile,self.world.character_id):
+                try:
+                    self.store.unlock_time_skip(self.world)
+                except (OSError,ValueError) as exc:
+                    self.error=f'시간 이동 해금 저장 실패: {exc}'
             if self.world.mode=='GAME_OVER' and self.world.end_reason=='death':
                 self.settlement = settle_run(self.store.profile,self.world)
                 self.keys.clear()
@@ -523,7 +534,8 @@ class App:
         self.art.outlined_text(f'EXP {w.run_exp:,}   GOLD {w.run_gold:,}',28,605,14,center=False)
         self.charge_hud()
         self.art.outlined_text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d}',480,605,30)
-        if w.warning_message:
+        self.time_skip_ui()
+        if w.warning_message and w.time_skip_elapsed is None:
             self.art.outlined_text(w.warning_message,480,578,15,ACCENT)
         if w.mode == 'PAUSED':
             self.pause_panel()
@@ -882,7 +894,9 @@ class App:
                     elif self.world.mode=='PAUSED' and not self.exit_confirm:
                         self.world.pause()
                 elif self.scene=='PLAY':
-                    if key in (p.SDLK_SPACE,p.SDLK_w):
+                    if key==p.SDLK_t:
+                        self.use_time_skip()
+                    elif key in (p.SDLK_SPACE,p.SDLK_w):
                         self.world.jump(self.keys)
                     elif key in (p.SDLK_LSHIFT,p.SDLK_RSHIFT):
                         self.world.dash(self.keys)
@@ -913,6 +927,49 @@ class App:
                         save_volume=self.dragging[0]!='potion_count'
                         self.dragging=None
                         if save_volume:self.save()
+
+    def use_time_skip(self):
+        if self.scene!='PLAY' or self.exit_confirm or not self.world.time_skip_offered:
+            return
+        try:
+            self.store.transact('time_skip',dict(character_id=self.world.character_id),
+                                request_id='time-skip:'+self.world.run_id)
+        except (OSError,ValueError) as exc:
+            self.error=f'시간 이동 실패: {exc}'
+            return
+        self.world.begin_time_skip()
+        self.keys.clear()
+        self.error=''
+
+    def time_skip_ui(self):
+        w=self.world
+        if w.mode!='PLAYING':return
+        if w.time_skip_offered:
+            y=640*2/3
+            rounded_rect(452,y-26,508,y+26,SURFACE,FRAME,radius=8,alpha=.3)
+            self.art.text('T',480,y,28,INK,True,alpha=.3)
+            self.art.text(f'1분 30초로 이동 · {COST} GOLD',480,y-47,17,LIGHT,True,alpha=.3)
+            if self.store.profile['gold']<COST:
+                self.art.text('GOLD가 부족합니다',480,y-70,14,LIGHT,True,alpha=.3)
+        if w.time_skip_elapsed is None:return
+        x,y=480,640*2/3
+        blend=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
+        p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+        try:
+            p.draw_circle(x,y,43,*FRAME,210,filled=True)
+            p.draw_circle(x,y,43,*LIGHT,230)
+            for i in range(12):
+                a=math.tau*i/12
+                p.draw_line(x+math.sin(a)*34,y+math.cos(a)*34,x+math.sin(a)*39,y+math.cos(a)*39,*LIGHT,210)
+            for speed,length in ((1,23),(12,32)):
+                a=w.time/60*math.tau*speed
+                p.draw_line(x,y,x+math.sin(a)*length,y+math.cos(a)*length,*LIGHT,255)
+            p.draw_circle(x,y,3,*REWARD,255,filled=True)
+        finally:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
+        self.art.text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d} → 01:30',x,y-65,26,LIGHT,True)
+        self.art.text('시간 이동 중',x,y-98,17,LIGHT,True)
 
 
 def main():

@@ -6,11 +6,20 @@ from .achievements import ACHIEVEMENTS, can_claim, details
 from .equipment import apply_equipment
 from .characters import CHARACTERS
 from .skills import upgrade
+from .time_skip import COST, unlocked as skip_unlocked
 
 SHOP=json.loads((Path(__file__).resolve().parents[1]/'config/shop.json').read_text(encoding='utf-8'))
 
 
 def apply_operation(profile,operation,args,rng,request_id,gacha_pool=None):
+    if operation=='time_skip':
+        key=args.get('character_id')
+        if not isinstance(key,str) or key!=profile['selected_character_id'] or not skip_unlocked(profile,key):
+            raise ValueError('이 고양이로 먼저 1분 30초를 넘겨야 합니다.')
+        if profile['gold']<COST:
+            raise ValueError('시간 이동에는 50 GOLD가 필요합니다.')
+        profile['gold']-=COST
+        return dict(character_id=key,cost=COST)
     if operation=='buy_exp_potion':
         key=args.get('character_id')
         if not isinstance(key,str) or key!=profile['selected_character_id'] or key not in profile['characters']:

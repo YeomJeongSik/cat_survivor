@@ -169,7 +169,7 @@ def main():
         }
         variants={'shot','enemy_hit','land','pickup','click'}
         for name in CHANNELS:
-            if name in GACHA_SOUNDS:continue
+            if name in GACHA_SOUNDS or name=='clock_tick':continue
             for variant in range(3 if name in variants else 1):
                 duration,program,note,length,velocity=specs.get(name,(.24,115,58,.015,1))
                 offset=variant-1 if name in variants else 0

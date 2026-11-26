@@ -10,6 +10,7 @@ from .combat import Combat
 from .equipment import RULES as EQUIPMENT
 from .difficulty import SETTINGS, difficulty_at, monster_stats
 from .states import CAT_ACTIVE, ENEMY_GRAPHS, Machine, actor_machine
+from .time_skip import TARGET, OFFER_SECONDS, ANIMATION_SECONDS
 
 ROOT = Path(__file__).resolve().parents[1]
 BALANCE = json.loads((ROOT / 'config/balance.json').read_text(encoding='utf-8'))
@@ -224,6 +225,9 @@ class World(Combat):
         self.aim = (float(WORLD_WIDTH),BALANCE['ground']+26.)
         self.enemies, self.projectiles, self.items, self.trails = [], [], [], []
         self.time, self.food_time = 0., 0.
+        self.time_skip_available = False
+        self.time_skip_elapsed = None
+        self.time_skip_tick = 0.
         self.spawn_rng = random.Random(seed ^ 2654435761)
         self.next_spawn_at = SETTINGS['initial_spawn_delay']
         self.next_bandage_at = SETTINGS['bandage_interval']
@@ -244,6 +248,36 @@ class World(Combat):
         self.bandage_due = None
         self.spawn_food(4)
         self.init_combat(skills)
+
+    @property
+    def time_skip_offered(self):
+        return (self.time_skip_available and self.time_skip_elapsed is None and
+                self.mode=='PLAYING' and self.time<OFFER_SECONDS)
+
+    def begin_time_skip(self):
+        if not self.time_skip_offered:
+            return False
+        self.time_skip_available=False
+        self.time_skip_start=self.time
+        self.time_skip_elapsed=0.
+        self.time_skip_tick=0.
+        return True
+
+    def update_time_skip(self, dt):
+        self.time_skip_elapsed=min(ANIMATION_SECONDS,self.time_skip_elapsed+dt)
+        progress=self.time_skip_elapsed/ANIMATION_SECONDS
+        self.time=self.time_skip_start+(TARGET-self.time_skip_start)*(progress*progress*(3-2*progress))
+        self.time_skip_tick-=dt
+        if self.time_skip_tick<=0:
+            self.events.append('clock_tick')
+            self.time_skip_tick=.16-.11*progress
+        if progress>=1:
+            self.time=TARGET
+            self.time_skip_elapsed=None
+            self.next_spawn_at=TARGET+self.rules['spawn_interval']
+            self.food_time=0.
+            self.next_bandage_at=TARGET+SETTINGS['bandage_interval']
+            self.bandage_due=None
 
     @property
     def protection_left(self):
@@ -302,7 +336,7 @@ class World(Combat):
         self.events.append('cat_death')
 
     def jump(self,keys=frozenset()):
-        if self.mode != 'PLAYING':
+        if self.mode != 'PLAYING' or self.time_skip_elapsed is not None:
             return
         c = self.cat
         if 'down' in keys and c.grounded and c.y > BALANCE['ground']:
@@ -319,7 +353,7 @@ class World(Combat):
 
     def dash(self, keys):
         c = self.cat
-        if self.mode != 'PLAYING' or c.dash_charges == 0 or self.lunge is not None:
+        if self.mode != 'PLAYING' or self.time_skip_elapsed is not None or c.dash_charges == 0 or self.lunge is not None:
             return
         move = int('right' in keys) - int('left' in keys)
         if c.dash_left>0:
@@ -581,6 +615,9 @@ class World(Combat):
                 self.finish_resume()
             return
         if self.mode != 'PLAYING':
+            return
+        if self.time_skip_elapsed is not None:
+            self.update_time_skip(dt)
             return
         # Fixed substeps preserve collision and due events after a slow frame.
         while dt > 1e-9 and self.mode == 'PLAYING':

@@ -13,6 +13,7 @@ from .equipment import validate_equipment, RULES as EQUIPMENT_RULES
 from .characters import CHARACTERS
 from .rewards import initial_character, validate_progress, settle_run
 from .skills import CATALOG
+from .time_skip import TARGET, unlocked as skip_unlocked
 
 
 class Store:
@@ -191,6 +192,15 @@ class Store:
             return
         candidate=copy.deepcopy(self.profile)
         candidate['selected_character_id']=character_id
+        self._write_profile(candidate)
+        self.profile=candidate
+
+    def unlock_time_skip(self, world):
+        if world.time <= TARGET or skip_unlocked(self.profile, world.character_id):
+            return
+        self._require_no_pending()
+        candidate=copy.deepcopy(self.profile)
+        candidate.setdefault('time_skip_unlocked',[]).append(world.character_id)
         self._write_profile(candidate)
         self.profile=candidate
 

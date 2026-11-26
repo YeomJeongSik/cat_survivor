@@ -61,7 +61,7 @@ class AudioAssetsTest(unittest.TestCase):
     def test_acoustic_v3_covers_all_events_with_variants_and_clean_loops(self):
         folder=ROOT/'assets/audio/v3'
         manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
-        expected={f'sfx/{name}.wav' for name in CHANNELS if name not in GACHA_SOUNDS}
+        expected={f'sfx/{name}.wav' for name in CHANNELS if name not in GACHA_SOUNDS and name!='clock_tick'}
         expected.update(f'sfx/{name}_{index}.wav' for name in VARIANTS for index in (2,3))
         expected.update(f'bgm/{name}.wav' for name in ('campus_stroll','sunset_record'))
         self.assertEqual({entry['file'] for entry in manifest['files']},expected)
