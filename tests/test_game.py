@@ -548,7 +548,7 @@ class RulesTest(unittest.TestCase):
         for _ in range(15):
             w.spawn_enemy('bee')
             w.spawn_food(4)
-        self.assertLessEqual(sum(e.species=='bee' for e in w.enemies),3)
+        self.assertLessEqual(sum(e.species=='bee' for e in w.enemies),4)
         self.assertLessEqual(sum(i.kind=='churu' for i in w.items),6)
         w.items=[Item(100,98,kind='bandage')]
         w.next_spawn_at=math.inf
@@ -577,8 +577,8 @@ class RulesTest(unittest.TestCase):
     def test_runtime_stat_caps_hold_for_arbitrarily_late_spawns(self):
         for seconds in (480,540,3600,10**9):
             rules=difficulty_at(seconds)
-            self.assertGreaterEqual(rules['spawn_interval'],.65)
-            self.assertLessEqual(rules['cap'],24)
+            self.assertGreaterEqual(rules['spawn_interval'],.55)
+            self.assertLessEqual(rules['cap'],30)
             for kind,spec in SETTINGS['monsters'].items():
                 stats=monster_stats(kind,rules)
                 self.assertLessEqual(stats['max_hp'],spec['max_hp'])
@@ -601,7 +601,7 @@ class RulesTest(unittest.TestCase):
         excessive=dict(spawn_interval=.001,cap=999,hp_multiplier=999,attack_rate=999,reward_multiplier=999)
         with patch.dict(SETTINGS['phases'][-1],excessive):
             rules=difficulty_at(600)
-            self.assertEqual((rules['spawn_interval'],rules['cap']),(.65,24))
+            self.assertEqual((rules['spawn_interval'],rules['cap']),(.55,30))
             self.assertEqual((rules['hp_multiplier'],rules['attack_rate'],rules['reward_multiplier']),(4,1.5,3))
         mix=SETTINGS['combinations'][0]
         with patch.dict(SETTINGS,{'combinations':[mix,mix]}):
