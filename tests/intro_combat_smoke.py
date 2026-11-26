@@ -44,7 +44,7 @@ def main():
                     w.cat.x=300;w.next_spawn_at=math.inf;w.spawn_food=lambda count:None;w.items=[]
                     w.update_enemy=lambda enemy,dt:None
                     w.aim=(900,w.cat.y+26)
-                    enemy=Enemy(390 if key=='witch' else 350,w.cat.y+26,species='bee',max_hp=2)
+                    enemy=Enemy(w.cat.x+w.stats['radius'] if key=='witch' else 350,w.cat.y+26,species='bee',max_hp=2)
                     w.enemies=[enemy]
                     if key=='witch':w.stats['period']=math.inf;w.update(.01)
                     elif key=='baby':w.update(3)

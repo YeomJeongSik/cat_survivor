@@ -18,7 +18,7 @@ from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
 from .intro import Intro
-from .ui import ACCENT, ERROR, FRAME, HUD, INK, LINE, PRIMARY, REWARD, ROW, SECONDARY, SELECTED, SURFACE, rounded_rect
+from .ui import ACCENT, ERROR, FRAME, HUD, INK, LIGHT, LINE, PRIMARY, REWARD, ROW, SECONDARY, SELECTED, SURFACE, clear_surfaces, painted_symbol, rounded_rect
 
 ART = ROOT/'output/nyangi_art_v1'
 ART_V2 = ROOT/'output/nyangi_art_v2'
@@ -100,6 +100,9 @@ class Art:
         body_sized = json.loads((ART_V11/'assets_manifest.json').read_text(encoding='utf-8-sig'))
         self.v11_specs = {entry['file']:entry for entry in body_sized['entries']}
         self.specs.update(self.v11_specs)
+        baby = json.loads((ROOT/'assets/characters/baby_integrated_v3/manifest.json').read_text(encoding='utf-8-sig'))
+        self.baby_specs = {entry['file']:entry for entry in baby['entries']}
+        self.specs.update(self.baby_specs)
         self.overrides = versioned['overrides']
         for original,replacement in self.overrides.items():
             self.specs[original] = {**self.v2_specs[replacement],'file':original}
@@ -107,7 +110,9 @@ class Art:
 
     def image(self, name):
         if name not in self.images:
-            if name.startswith('menu/'):
+            if name in self.baby_specs:
+                path=ROOT/'assets'/self.baby_specs[name]['image']
+            elif name.startswith(('menu/','ui/equipment_icons32/','ui/cat_portraits64/')):
                 path=ROOT/'assets'/name
             elif name=='backgrounds/title_campus_evening.png':
                 path=ROOT/'assets/menu/title_campus_evening_v1.png'
@@ -136,19 +141,31 @@ class Art:
             else:
                 path = ART/'png'/name
             self.images[name] = p.load_image(str(path))
-            p.SDL_SetTextureScaleMode(self.images[name].texture,p.SDL_ScaleModeNearest)
+            mode=p.SDL_ScaleModeLinear if name.endswith('_brush_v1.png') else p.SDL_ScaleModeNearest
+            p.SDL_SetTextureScaleMode(self.images[name].texture,mode)
         return self.images[name]
 
     def draw(self,name,x,y,w=None,h=None,alpha=1.):
+        if name in ('ui/heart_full.png','ui/heart_empty.png'):
+            painted_symbol('heart',x,y,min(w or 28,h or 28),name=='ui/heart_full.png')
+            return
         image = self.image(name)
-        image.opacify(alpha)
         width,height = fit_size(image.w,image.h,w,h)
+        if name.startswith('sprites/equipment/') and width<=32 and height<=32:
+            image=self.image('ui/equipment_icons32/'+name.rsplit('/',1)[-1])
+        mode=p.SDL_ScaleModeLinear if width<image.w or height<image.h or (name.startswith('sprites/equipment/') and width<=64) else p.SDL_ScaleModeNearest
+        p.SDL_SetTextureScaleMode(image.texture,mode)
+        image.opacify(alpha)
         image.draw(x,y,width,height)
         image.opacify(1.)
 
     def sprite(self,name,x,y,clock=0.,flip=False,alpha=1.,foot=False,scale=1.,rotation=0.,tint=None):
+        if name in ('sprites/rewards/gold.png','sprites/rewards/exp.png'):
+            painted_symbol('gold' if name.endswith('gold.png') else 'exp',x,y,18*scale)
+            return
         spec = self.specs[name]
         image = self.image(name)
+        p.SDL_SetTextureScaleMode(image.texture,p.SDL_ScaleModeLinear if scale<1 else p.SDL_ScaleModeNearest)
         fw,fh = spec['frame_width'],spec['frame_height']
         frame = int(clock*spec['fps'])
         frame = frame % spec['frames'] if spec['loop'] else min(spec['frames']-1,frame)
@@ -166,6 +183,8 @@ class Art:
     def get_font(self,size):
         if size not in self.fonts:
             font=Path('C:/Windows/Fonts/malgunbd.ttf')
+            handwriting=Path('C:/Windows/Fonts/HMFMPYUN.TTF')
+            if size>=20 and handwriting.exists():font=handwriting
             if not font.exists():
                 raise FileNotFoundError('Korean font is required: C:/Windows/Fonts/malgunbd.ttf')
             self.fonts[size]=p.load_font(str(font),size*TEXT_RASTER_SCALE)
@@ -195,7 +214,7 @@ class Art:
                 raise RuntimeError('Could not create text texture')
             p.SDL_SetTextureScaleMode(texture,p.SDL_ScaleModeLinear)
             if len(self.labels) >= 300:
-                self.labels.clear()
+                self.labels.pop(next(iter(self.labels)))
             label = p.Image(texture)
             label.w = round(label.w/TEXT_RASTER_SCALE)
             label.h = round(label.h/TEXT_RASTER_SCALE)
@@ -204,8 +223,9 @@ class Art:
         label.draw(x if center else x+label.w/2,y)
 
     def outlined_text(self,text,x,y,size=64,color=INK,center=True):
+        outline=FRAME if sum(color)>540 else SURFACE
         for dx,dy in ((-2,-2),(0,-2),(2,-2),(-2,0),(2,0),(-2,2),(0,2),(2,2)):
-            self.text(text,x+dx,y+dy,size,FRAME,center)
+            self.text(text,x+dx,y+dy,size,outline,center)
         self.text(text,x,y,size,color,center)
 
 
@@ -235,6 +255,7 @@ class App:
             self.error = '오디오 장치를 열 수 없습니다. 소리 없이 플레이합니다.'
 
     def close(self):
+        clear_surfaces()
         self.audio.close()
         self.art.labels.clear()
         self.art.images.clear()
@@ -315,12 +336,12 @@ class App:
     def button(self,label,rect,action,enabled=True,*,primary=False,wayfinding=False,reward=False):
         left,bottom,right,top = rect
         hover = contains(rect,*self.mouse)
-        fill,detail,ink = HUD,LINE,SECONDARY
+        fill,detail,ink = (227,213,193),(181,155,128),(109,90,74)
         if enabled:
             if reward:
                 fill,detail,ink = ((249,217,119) if hover else REWARD),REWARD,FRAME
             elif primary:
-                fill,detail,ink = ((226,167,128) if hover else PRIMARY),PRIMARY,FRAME
+                fill,detail,ink = ((165,88,61) if hover else PRIMARY),FRAME,LIGHT
             else:
                 fill,detail,ink = (SELECTED if hover else ROW),(ACCENT if hover else LINE),INK
         rounded_rect(left,bottom,right,top,fill,detail,radius=8)
@@ -336,7 +357,7 @@ class App:
         self.buttons.append((rect,action,enabled))
 
     def panel(self,left,bottom,right,top):
-        rounded_rect(left,bottom,right,top,SURFACE,LINE,radius=12)
+        rounded_rect(left,bottom,right,top,SURFACE,FRAME,radius=12)
 
     def shade(self):
         viewport = p.SDL_Rect()
@@ -358,17 +379,38 @@ class App:
         CHARACTER_ART[character_id].draw(self.art,x,y,state,clock,skin=skin,flip=flip,alpha=alpha,scale=scale,tint=tint)
 
     def background(self):
-        name = 'menu/title_campus_clean_v2.png' if self.scene=='TITLE' else 'backgrounds/campus_field_wide.png'
-        self.art.draw(name,p.get_canvas_width()/2,320,WORLD_WIDTH,640)
-        if self.scene=='TITLE':self.intro.draw(self.art,self.ui_clock)
+        # Same autumn campus, different places for resting and combat.
+        combat = self.scene in ('PLAY','RESULT')
+        name = ('menu/play_grounds_brush_v1.png' if combat else
+                'menu/lobby_garden_brush_v1.png' if self.scene=='LOBBY' else
+                'menu/intro_campus_gate_brush_v1.png')
+        p.draw_rectangle(0,0,WORLD_WIDTH,640,109,79,70,filled=True)
+        self.art.draw(name,p.get_canvas_width()/2,320,
+                      WORLD_WIDTH,640,alpha=.50 if combat else 1.)
+        if self.scene=='TITLE':
+            self.intro.draw(self.art,self.ui_clock)
+        else:
+            self.intro.draw_leaves(self.ui_clock,12 if self.scene=='PLAY' else 28)
+
+    def terrain(self,left,right,floor,ground):
+        bottom=0 if ground else floor-28
+        # Brick paving and timber share the sunset palette; the top is the collision edge.
+        p.draw_rectangle(left,bottom,right,floor,64,45,47,filled=True)
+        p.draw_rectangle(left+1,bottom+2,right-1,floor-5,113,73,62,filled=True)
+        p.draw_rectangle(left,bottom+10,right,floor-8,139,91,70,filled=True)
+        for y in range(bottom+10,floor-7,16):
+            p.draw_line(left,y,right,y,87,57,53)
+            for x in range(int(left)+16+((y-bottom)//16%2)*24,int(right),48):
+                p.draw_line(x,y,x,min(y+15,floor-8),87,57,53)
+        p.draw_rectangle(left,floor-5,right,floor-1,199,144,91,filled=True)
+        p.draw_line(left,floor,right,floor,244,199,127)
+        for x in range(int(left)+9,int(right)-5,37):
+            p.draw_line(x,floor-2,x+5,floor-2,231,172,90)
 
     def gameplay(self):
         w,c = self.world,self.world.cat
         for left,right,floor in BALANCE['surfaces']:
-            kind = 'ground' if floor == BALANCE['ground'] else 'platform'
-            for x,width,part in tile_segments(left,right):
-                image = self.art.image(f'v2/tiles/{kind}_{part}.png')
-                image.clip_draw(0,0,width,32,x+width/2,floor-16,width,32)
+            self.terrain(left,right,floor,floor==BALANCE['ground'])
         self.aim_guide()
         for x,y,radius,born in w.pulses:
             color=(245,195,115)
@@ -420,10 +462,17 @@ class App:
         state = states.get(c.state,c.state.lower())
         if c.attack_left > 0 and c.grounded and c.state in ('IDLE','GROOM'):
             state = 'attack'
+        clock=c.clock
+        if c.hp>0 and c.hurt_left>0:
+            elapsed=max(0.,.65-c.hurt_left)
+            spec=self.art.specs[f'sprites/cat/{CHARACTER_ART[w.character_id].skin}/hit.png']
+            if elapsed < spec['frames']/spec['fps']:
+                state,clock='hit',elapsed
         impact=c.hurt_left>.45
-        self.cat(c.x,c.y,state,c.clock,flip=c.facing<0,
-                 alpha=.4 if not impact and w.mode=='PLAYING' and (c.invincible or c.dash_guard) and int(w.time*12)%2 else 1.,
+        self.cat(c.x,c.y,state,clock,flip=c.facing<0,
+                 alpha=1.,
                  tint=(255,105,90) if impact else None)
+        self.protection_shield()
         if w.character_id=='baby' and w.mode in ('PLAYING','PAUSED','COUNTDOWN'):
             progress=max(0.,min(1.,w.howl_progress/w.stats['interval']))
             y=min(600,c.y+54)
@@ -455,14 +504,23 @@ class App:
 
     def gameplay_ui(self):
         w,c = self.world,self.world.cat
+        heart_step=min(34,168/w.max_hp)
+        heart_size=min(28,heart_step-2)
         for i in range(w.max_hp):
-            self.art.draw(f'ui/heart_{"full" if i<c.hp else "empty"}.png',28+i*34,24,28,28)
+            self.art.draw(f'ui/heart_{"full" if i<c.hp else "empty"}.png',28+i*heart_step,24,heart_size,heart_size)
         if c.hurt_left:
-            x=28+c.hp*34
-            p.draw_rectangle(x-16,8,x+16,40,*ERROR)
+            x=28+c.hp*heart_step
+            p.draw_rectangle(x-heart_size/2-2,8,x+heart_size/2+2,40,*ERROR)
         automatic=w.character_id in ('witch','baby')
-        label=f'자동 · 츄르 {w.pickups}' if automatic else f'츄르 {c.ammo}/{w.ammo_max}'
+        label=f'츄르 획득 {w.pickups}' if automatic else '평타 준비' if c.ammo else f'평타 {c.ammo_cd:.1f}s'
         self.art.outlined_text(label,220,24,15,center=False)
+        if automatic:
+            self.art.outlined_text('자동 공격',220,45,11,SECONDARY,center=False)
+        else:
+            fill=1. if c.ammo else 1-c.ammo_cd/w.stats['basic_cooldown']
+            p.draw_rectangle(220,43,316,47,*FRAME,filled=True)
+            p.draw_rectangle(220,43,220+96*max(0.,min(1.,fill)),47,*ACCENT,filled=True)
+        self.art.outlined_text(f'EXP {w.run_exp:,}   GOLD {w.run_gold:,}',28,605,14,center=False)
         self.charge_hud()
         self.art.outlined_text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d}',480,605,30)
         if w.warning_message:
@@ -488,7 +546,7 @@ class App:
         p.draw_rectangle(x+8,y-2,x+248,y+2,*LINE,filled=True)
         if value:
             p.draw_rectangle(x+8,y-2,x+end,y+2,*ACCENT,filled=True)
-        p.draw_rectangle(x+end-5,y-9,x+end+5,y+9,*INK,filled=True)
+        rounded_rect(x+end-6,y-10,x+end+6,y+10,PRIMARY,FRAME,radius=4)
         self.buttons.append(((x,y-15,x+256,y+15),('volume',key,x),True))
 
     def pause_panel(self):
@@ -536,15 +594,28 @@ class App:
         self.art.text('조작 방법',480,459,24,INK,True)
         selected=self.store.profile['selected_character_id']
         automatic=selected in ('witch','baby')
-        basic_controls='자동 공격 · 입력 불필요' if automatic else '클릭당 표창 3개 · 츄르 1개' if selected=='ninja' else '커서 방향 기본 공격'
+        basic_controls='자동 공격 · 입력 불필요' if automatic else '평타 한 번에 표창 3개' if selected=='ninja' else '커서 방향 기본 공격'
         rows=(('A / D','좌우 이동'),('W / SPACE','점프 · 스킬로 횟수 증가'),('S + SPACE','발판 아래로 내려가기'),
-              ('SHIFT','대시 · 스킬로 횟수 증가'),('마우스 좌',basic_controls),('마우스 우','특수 스킬 · 스킬 트리에서 해금'),
+              ('SHIFT','대시 · 스킬로 횟수 증가'),('마우스 좌',basic_controls),('마우스 우','특수 스킬 · 독립 쿨타임'),
               ('ESC','일시정지 / 계속하기'),('F11','전체 화면'))
         for i,(key,description) in enumerate(rows):
             y=419-i*27
             rounded_rect(294,y-10,406,y+10,ROW,radius=4)
             self.art.text(key,350,y,15,INK,True)
             self.art.text(description,420,y,16)
+
+    def protection_shield(self):
+        w,c=self.world,self.world.cat
+        opacity=w.shield_opacity
+        if not opacity:return
+        previous=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(previous))
+        p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+        try:
+            p.draw_circle(c.x,c.y+26,29,153,216,232,round(44*opacity),filled=True)
+            p.draw_circle(c.x,c.y+26,29,194,234,241,round(205*opacity))
+            p.draw_circle(c.x,c.y+26,28,153,216,232,round(105*opacity))
+        finally:p.SDL_SetRenderDrawBlendMode(native.renderer,previous.value)
 
     def claw_sector(self,x,y,heading,radius,spread,special=False,*,fill=False,opacity=1.):
         arc=claw_arc(x,y,heading,radius,spread)
@@ -620,19 +691,28 @@ class App:
         c=w.cat
         self.art.outlined_text(f'대시 {c.dash_charges}/{w.dash_max}',360,24,15,center=False)
         progress=1-c.dash_cd/self.world.dash_cooldown
+        step=min(32,200/w.dash_max)
+        width=step-7
         for i in range(w.dash_max):
-            left=480+i*32
-            p.draw_rectangle(left-2,18,left+27,29,*FRAME,filled=True)
-            p.draw_rectangle(left,20,left+25,27,*LINE,filled=True)
+            left=360+i*step
+            p.draw_rectangle(left-2,41,left+width+2,49,*FRAME,filled=True)
+            p.draw_rectangle(left,43,left+width,47,*LINE,filled=True)
             fill=1. if i<c.dash_charges else progress if i==c.dash_charges else 0.
             if fill>0:
-                p.draw_rectangle(left,20,left+25*fill,27,*PRIMARY,filled=True)
-        label=f'특수 {c.churu_collected}/{w.special_cost}' if w.stats['unlock'] else '특수 미해금'
+                p.draw_rectangle(left,43,left+width*fill,47,*PRIMARY,filled=True)
+        label=('특수 준비' if c.pierce_charges else f'특수 {c.special_cd:.1f}s') if w.stats['unlock'] else '특수 미해금'
+        if w.stats['unlock'] and w.special_max>1:label=f'특수 {c.pierce_charges}/{w.special_max}'
         self.art.outlined_text(label,590,24,15,center=False)
+        if w.stats['unlock']:
+            fill=1. if c.pierce_charges else 1-c.special_cd/w.stats['special_cooldown']
+            p.draw_rectangle(590,43,686,47,*FRAME,filled=True)
+            p.draw_rectangle(590,43,590+96*max(0.,min(1.,fill)),47,*ACCENT,filled=True)
+        special_step=min(32,174/w.special_max)
+        special_size=min(24,special_step-4)
         for i in range(w.special_max if w.stats['unlock'] else 0):
-            x=750+i*32
+            x=750+i*special_step
             ready=i<c.pierce_charges
-            self.art.draw(f'ui/ammo_{"full" if ready else "empty"}.png',x,25,24,24)
+            self.art.draw(f'ui/ammo_{"full" if ready else "empty"}.png',x,25,special_size,special_size)
             if ready:
                 gold=int(195+24*math.sin(self.ui_clock*7+i))
                 p.draw_rectangle(x-10,8,x+10,12,*FRAME,filled=True)
@@ -644,6 +724,8 @@ class App:
         self.background()
         if self.scene == 'PLAY':
             self.gameplay()
+            rounded_rect(0,0,WORLD_WIDTH,56,HUD,FRAME,radius=0)
+            rounded_rect(0,580,WORLD_WIDTH,640,HUD,FRAME,radius=0)
         viewport = p.SDL_Rect()
         p.SDL_RenderGetViewport(native.renderer,ctypes.byref(viewport))
         padding = (p.get_canvas_width()-UI_WIDTH)//2
@@ -663,10 +745,10 @@ class App:
         elif self.scene == 'LOBBY':
             self.lobby.draw(self)
         else:
-            self.art.text('냥이',72,494,58,INK)
-            self.art.text('서바이버',72,405,58,INK)
+            self.art.text('냥이',72,494,58,LIGHT)
+            self.art.text('서바이버',72,405,58,LIGHT)
             self.button('시작하기',(72,192,332,240),'start',primary=True)
-            color=ACCENT if contains(CONTROLS_BUTTON,*self.mouse) else SECONDARY
+            color=REWARD if contains(CONTROLS_BUTTON,*self.mouse) else LIGHT
             self.art.text('키 설명',72,152,16,color)
             self.buttons.append((CONTROLS_BUTTON,'controls',True))
             if self.controls_popup:

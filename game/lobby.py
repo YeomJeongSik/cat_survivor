@@ -5,7 +5,7 @@ from .characters import CHARACTERS
 from .visuals import REWARD_ART, NEW_BADGE, EQUIPMENT_ART
 from .gacha import GachaReveal
 from .achievements import ACHIEVEMENTS, can_claim, progress, details, claimed, ordered_achievements
-from .equipment import RULES as GEAR, item_name, definition, stat_value, enhancement_offer, material_allowed, bonuses
+from .equipment import RULES as GEAR, item_name, definition, stat_value, stat_text, format_stat, enhancement_offer, material_allowed, bonuses
 from .rewards import level_cost
 from .transactions import SHOP as SHOP_RULES
 from .skill_tree import draw as draw_skill_tree
@@ -231,7 +231,7 @@ class Lobby:
                          ['왼쪽 장비 유지 / 오른쪽 재료 소모',
                           f'유지: {item_name(target)} +{target["enhancement"]} / 중첩 {target["stacks"]}',
                           f'소모: {item_name(material)} +0 / 중첩 0',
-                          f'중첩 {target["stacks"]} → {grown["stacks"]} · 효과 {stat_value(target)*100:.2f}% → {stat_value(grown)*100:.2f}%'])
+                          f'중첩 {target["stacks"]} → {grown["stacks"]}',stat_text(target)+' → '+stat_text(grown)])
                 self.material_target=None
             else:
                 self.item_id=args[1]
@@ -310,7 +310,7 @@ class Lobby:
             else:
                 art.text(label,x,287,13,INK,True)
             app.buttons.append((rect,('lobby','open','equipment'),True))
-        app.cat(483,132,'groom' if app.ui_clock%8>4 else 'idle',app.ui_clock,skin=info['skin'],scale=3.5)
+        app.intro.draw_lobby_cat(art,app.ui_clock,selected)
         app.panel(630,214,920,536)
         for name,(label,rect) in MENU.items():
             hovered=contains(rect,*app.mouse)
@@ -323,7 +323,6 @@ class Lobby:
             p.draw_circle(895,255,14,*ACCENT,filled=True)
             art.text(str(claimable),895,255,16,FRAME,True)
         app.button('출전하기',(630,80,920,128),'start',primary=True)
-        art.outlined_text('Enter',775,54,14)
     def draw(self,app):
         art=app.art
         if app.store.pending:
@@ -568,7 +567,7 @@ class Lobby:
             cost,chance=enhancement_offer(item)
             grown={**item,'enhancement':item['enhancement']+1}
             lines=[item_name(item),f'강화 +{item["enhancement"]} → +{grown["enhancement"]} / 성공률 {chance}%',
-                   f'비용: {cost} GOLD · 실패 시 단계 유지',f'효과 {stat_value(item)*100:.2f}% → {stat_value(grown)*100:.2f}%']
+                   f'비용: {cost} GOLD · 실패 시 단계 유지',stat_text(item)+' → '+stat_text(grown)]
         elif operation=='sell':
             gold=GEAR['rarities'][definition(item)['rarity']]['sale']
             lines=[item_name(item),f'{gold} GOLD에 판매할까요?','강화·중첩 비용은 판매가에 추가되지 않습니다.']
@@ -626,7 +625,7 @@ class Lobby:
             spec=definition(selected)
             EQUIPMENT_ART.draw(art,selected,820,419,app.ui_clock,size=58,effects=False)
             art.fit_text(item_name(selected),535,435,245,20,INK)
-            art.text(f'{GEAR["types"][spec["type"]]["label"]} +{stat_value(selected)*100:.2f}%',535,403,17,INK)
+            art.fit_text(stat_text(selected),535,403,305,17,INK)
             art.text(f'강화 +{selected["enhancement"]} / 중첩 {selected["stacks"]}',535,375,16,SECONDARY)
             app.button('장착',(540,315,675,357),('lobby','gear','equip'),primary=True)
             app.button('해제',(705,315,840,357),('lobby','gear','unequip'),profile['equipment_slots'][self.slot] is not None)
@@ -636,7 +635,9 @@ class Lobby:
             app.button('잠금 해제' if selected['locked'] else '잠금',(540,205,675,247),('lobby','gear','lock'))
             app.button('판매',(705,205,840,247),('lobby','gear','sell'),not selected['locked'] and selected['id'] not in profile['equipment_slots'])
         total=bonuses(profile)
-        art.text(f'적용 공격+{total["damage"]*100:.1f}% 이동+{total["move_speed"]*100:.1f}% 대시-{total["dash_reduction"]*100:.1f}%',535,174,12,INK)
+        active=[kind['label']+' '+format_stat(kind,total[kind['stat']]) for kind in GEAR['types'].values() if total[kind['stat']]]
+        for i,line in enumerate(active or ['장착한 장비가 없습니다.']):
+            art.fit_text(line,535,177-i*18,305,12,INK)
         app.button('이전',(100,90,235,132),('lobby','page',-1),self.page>0)
         app.button('다음',(355,90,490,132),('lobby','page',1),(self.page+1)*5<len(shown))
         art.text(f'{self.page+1}/{max(1,(len(shown)+4)//5)}',295,111,16,INK,True)

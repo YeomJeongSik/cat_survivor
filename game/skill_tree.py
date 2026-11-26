@@ -1,6 +1,8 @@
 """Full-screen skill graph; prerequisites and spending stay in skills/Store."""
 import math
+import ctypes
 import pico2d as p
+import pico2d.pico2d as native
 from .skills import CATALOG, offer
 from .characters import CHARACTERS
 from .ui import FRAME, SURFACE, ROW, INK, SECONDARY, ACCENT, PRIMARY, ERROR, LINE, rounded_rect
@@ -18,10 +20,10 @@ ICONS={
     'hp':'bell','regen':'leaf_cape','leech':'fish_charm','blood':'moon_bracelet',
     'dash':'boots','dash_cd':'hourglass','dash_range':'wind_scarf','jump':'wing_pin',
     'move':'sneakers','attack':'paw_glove','crit':'lightning_brooch','crit_damage':'star_pendant',
-    'ammo':'ribbon','basic_damage':'paw_glove','free':'lucky_coin','spread':'wing_pin',
+    'ammo':'hourglass','basic_damage':'paw_glove','free':'roller_skates','spread':'wing_pin',
     'size':'moon_badge','range':'moon_badge','interval':'hourglass','speed':'feather_pen',
     'orbs':'star_pendant','orbit_speed':'roller_skates','growth':'fish_charm',
-    'stock':'ribbon','cost':'lucky_coin','minis':'star_pendant','mini_damage':'lightning_brooch',
+    'stock':'hourglass','cost':'lucky_coin','minis':'star_pendant','mini_damage':'lightning_brooch',
     'special_size':'moon_badge','special_damage':'paw_glove','special_range':'wind_scarf',
     'double':'paw_glove','rush':'lightning_brooch','duration':'hourglass',
     'boost_speed':'roller_skates','boost_range':'moon_badge','recall':'magic_book',
@@ -64,15 +66,20 @@ def detail_layout(art,node,rank,definitions):
         lines=wrap_pixels(text,size,225,art.text_width)
         rows.extend((line,24,y-i*gap,size,color) for i,line in enumerate(lines))
         return y-len(lines)*gap
-    y=add(node['name'],508,20,27,INK)-20
-    effect=node['levels'][min(rank,len(node['levels'])-1)]
-    y=add(('다음 단계  ' if rank<len(node['levels']) else '최대 효과  ')+effect,y,16,23,ACCENT)-24
-    for size in (14,13,12):
-        lines=wrap_pixels(node['description'],size,225,art.text_width)
-        if y-(len(lines)-1)*(size+6)>=198:break
-    add(node['description'],y,size,size+6,INK)
-    parents='전용 스킬 모두 최대 강화' if len(node['parents'])>3 else ', '.join(f'{definitions[k]["name"]} Lv.{v}' for k,v in node['parents'].items()) or '없음'
-    add('선행 조건  '+parents,164,13,18,SECONDARY)
+    for size in (15,14,13,12):
+        rows.clear()
+        y=add(node['name'],508,20,27,INK)-12
+        y=add(node['description'],y,size,size+6,INK)-16
+        current=node['levels'][rank-1] if rank else '아직 배우지 않음'
+        y=add('현재  '+current,y,14,21,SECONDARY)-10
+        next_effect=('강화 후  '+node['levels'][rank] if rank<len(node['levels']) else '최대 단계입니다.')
+        add(next_effect,y,16,23,ACCENT)
+        if min(row[2] for row in rows)>=215:break
+    if len(node['parents'])>3:
+        parents='연결된 전용 스킬을 모두 최대 단계까지 강화'
+    else:
+        parents=', '.join(f'{definitions[k]["name"]} Lv.{v}' for k,v in node['parents'].items()) or '없음'
+    add('선행 조건  '+parents,186,13,18,SECONDARY)
     return rows
 
 
@@ -85,7 +92,7 @@ def draw(app,lobby,selected,character):
     node=definitions.get(lobby.skill_id,nodes[0]);lobby.skill_id=node['id']
     rank=ranks.get(node['id'],0)
     app.panel(4,4,956,636)
-    rounded_rect(281,40,947,566,FRAME,radius=10)
+    rounded_rect(281,40,947,566,ROW,LINE,radius=10)
     app.button('뒤로',(20,575,257,619),('lobby','close'))
     art.text('스킬 트리',302,606,22,INK)
     art.text(f'{CHARACTERS[selected]["name"]} · Lv.{character["level"]}',480,606,16,SECONDARY)
@@ -95,23 +102,27 @@ def draw(app,lobby,selected,character):
         p.draw_circle(x,580,4,*color,filled=True)
         art.text(label,x+12,580,12,color)
     # All real prerequisite edges are visible; selection emphasizes the relevant branch.
+    sx,sy=ctypes.c_float(),ctypes.c_float()
+    p.SDL_RenderGetScale(native.renderer,ctypes.byref(sx),ctypes.byref(sy))
+    edge_width=2 if min(sx.value,sy.value)<1 else 1
     for parent,child,required in links(selected):
         a=ROOT if parent=='root' else points[parent];b=points[child]
         dx,dy=b[0]-a[0],b[1]-a[1];length=math.hypot(dx,dy)
         ux,uy=dx/length,dy/length
         related=child==node['id'] or parent==node['id']
         fulfilled=parent=='root' or ranks.get(parent,0)>=required
-        color=ACCENT if related else LINE if fulfilled else (68,65,67)
+        color=ACCENT if related else LINE if fulfilled else (179,152,122)
         start=34 if parent=='root' else 25
         ax,ay=a[0]+ux*start,a[1]+uy*start
         bx,by=b[0]-ux*25,b[1]-uy*25
-        p.draw_line(ax,ay,bx,by,*color)
+        for offset in range(edge_width):
+            ox,oy=(0,offset) if abs(dx)>=abs(dy) else (offset,0)
+            p.draw_line(ax+ox,ay+oy,bx+ox,by+oy,*color)
         if related:
             p.draw_line(bx,by,bx-ux*8-uy*4,by-uy*8+ux*4,*color)
             p.draw_line(bx,by,bx-ux*8+uy*4,by-uy*8-ux*4,*color)
-    p.draw_circle(*ROOT,33,*SECONDARY,filled=True)
-    p.draw_circle(*ROOT,31,*SURFACE,filled=True)
-    app.cat(ROOT[0],ROOT[1]-20,'idle',0,skin=CHARACTERS[selected]['skin'])
+    rounded_rect(ROOT[0]-33,ROOT[1]-33,ROOT[0]+33,ROOT[1]+33,SURFACE,SECONDARY,radius=33)
+    app.intro.draw_portrait(art,selected,*ROOT,56,56)
     art.text(CHARACTERS[selected]['name'],ROOT[0],ROOT[1]-48,13,INK,True)
     for n in nodes:
         x,y=points[n['id']];level=ranks.get(n['id'],0)
@@ -119,20 +130,19 @@ def draw(app,lobby,selected,character):
         focused=n['id']==node['id']
         locked=any(ranks.get(k,0)<v for k,v in n['parents'].items())
         color=PRIMARY if level else SECONDARY
-        if locked:color=(111,103,99)
+        if locked:color=LINE
         if focused:color=ACCENT
-        p.draw_circle(x,y,24,*color,filled=True)
-        p.draw_circle(x,y,21,*(SURFACE if level else FRAME),filled=True)
+        rounded_rect(x-24,y-24,x+24,y+24,SURFACE if level else ROW,color,radius=24)
         icon=f'sprites/equipment/{ICONS[n["id"]]}.png'
         if n['id']=='hp':art.draw('ui/heart_full.png',x,y,25,25)
-        elif n['id']=='regen':art.sprite('sprites/items/bandage.png',x,y,0,scale=1.4)
-        else:art.draw(icon,x,y,32,32,alpha=.6 if locked else 1.)
+        elif n['id']=='regen':art.sprite('sprites/items/bandage.png',x,y,0,scale=1.)
+        else:art.draw(icon,x,y,32,32,alpha=.85 if locked else 1.)
         if focused:
             for dx in (-1,1):
                 for dy in (-1,1):
                     p.draw_line(x+dx*29,y+dy*29,x+dx*22,y+dy*29,*ACCENT)
                     p.draw_line(x+dx*29,y+dy*29,x+dx*29,y+dy*22,*ACCENT)
-        p.draw_rectangle(x-23,y-41,x+23,y-23,*FRAME,filled=True)
+        rounded_rect(x-23,y-41,x+23,y-23,SURFACE,LINE,radius=4)
         art.text(f'{level}/{len(n["costs"])}',x,y-32,14,INK,True)
         app.buttons.append(((x-26,y-26,x+26,y+26),('lobby','skill',n['id']),True))
     # Persistent details replace hover-only tooltips so the information remains readable.

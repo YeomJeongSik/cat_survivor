@@ -49,7 +49,7 @@ def main():
                             assert math.dist(w.aim,expected)<=1.5,(width,height,w.aim,expected)
                         self_mouse=(app.mouse[0]+(WORLD_WIDTH-UI_WIDTH)//2,app.mouse[1])
                         assert self_mouse==w.aim
-                        w.cat.shot_cd=0;w.cat.ammo=3;w.projectiles=[]
+                        w.cat.shot_cd=0;w.cat.ammo=1;w.cat.ammo_cd=0;w.projectiles=[]
                         send(p.SDL_MOUSEBUTTONDOWN,x,y)
                         shot=w.projectiles[-1]
                         dx,dy=expected[0]-w.cat.x,expected[1]-w.cat.y-26;length=math.hypot(dx,dy)

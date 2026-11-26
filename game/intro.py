@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 import pico2d as p
+import pico2d.pico2d as native
 
 ROOT=Path(__file__).resolve().parents[1]
 LEAF_COUNT=28
@@ -13,7 +14,20 @@ LEAF=((-1,0),(-.4,.2),(-.55,.7),(-.15,.45),(0,1),(.15,.45),(.55,.7),
 def cat_pose(clock,box):
     width=235*(1+.003*math.sin(math.tau*clock/5.5))
     height=235*(box[3]-box[1])/(box[2]-box[0])*(1+.016*math.sin(math.tau*clock/5.5))
-    return 968,111+height/2,width,height
+    return 968,86+height/2,width,height
+
+
+def lobby_cat_pose(clock,portrait):
+    breath=math.sin(math.tau*clock/5.5)
+    left,top,right,bottom=portrait['body_box']
+    scale=260/(bottom-top)
+    sy=scale*(1+.016*breath)
+    width,height=portrait['size']
+    split=round(bottom-.18*(bottom-top))
+    drawn_height=(height-split)*scale+split*sy
+    floor=112+(bottom-height)*scale
+    return (483+(width/2-(left+right)/2)*scale,
+            floor+drawn_height/2,width*scale,drawn_height)
 
 
 def leaf_pose(index,clock):
@@ -36,12 +50,44 @@ def draw_leaf(x,y,size,angle,color):
 
 class Intro:
     def __init__(self):
-        self.box=json.loads((ROOT/'assets/menu/intro_v2.json').read_text(encoding='utf-8'))['content_box']
+        self.box=json.loads((ROOT/'assets/menu/intro_brush_v1.json').read_text(encoding='utf-8'))['content_box']
+        self.lobby_portraits=json.loads((ROOT/'assets/menu/lobby_cats_brush_v1.json').read_text(encoding='utf-8'))['portraits']
 
-    def draw(self,art,clock):
-        for index in range(LEAF_COUNT):
+    def draw_portrait(self,art,character_id,x,y,width,height):
+        image=art.image('ui/cat_portraits64/'+character_id+'.png')
+        p.SDL_SetTextureScaleMode(image.texture,p.SDL_ScaleModeLinear)
+        scale=min(width/image.w,height/image.h)
+        image.draw(x,y,image.w*scale,image.h*scale)
+
+    def draw_lobby_cat(self,art,clock,character_id):
+        portrait=self.lobby_portraits[character_id]
+        image=art.image('menu/'+portrait['image'])
+        p.SDL_SetTextureScaleMode(image.texture,p.SDL_ScaleModeLinear)
+        x,_,width,height=lobby_cat_pose(clock,portrait)
+        left,top,right,bottom=portrait['body_box']
+        scale=width/image.w
+        split=round(bottom-.18*(bottom-top))
+        lower_height=(image.h-split)*scale
+        seam=112+(bottom-split)*scale
+        # Keep paws and the lower tail rigid; breathe only above their shared seam.
+        upper_height=height-lower_height
+        # pico2d.clip_draw truncates the tiny breathing motion to integer pixels.
+        upper_src=p.SDL_Rect(0,0,image.w,split)
+        upper_dst=p.SDL_FRect(x-width/2,p.get_canvas_height()-seam-upper_height,width,upper_height)
+        p.SDL_RenderCopyF(native.renderer,image.texture,upper_src,upper_dst)
+        overlap=math.ceil(1/scale)
+        lower_draw_height=lower_height+overlap*scale
+        lower_src=p.SDL_Rect(0,split-overlap,image.w,image.h-split+overlap)
+        lower_dst=p.SDL_FRect(x-width/2,p.get_canvas_height()-seam-overlap*scale,width,lower_draw_height)
+        p.SDL_RenderCopyF(native.renderer,image.texture,lower_src,lower_dst)
+
+    def draw_leaves(self,clock,count=LEAF_COUNT):
+        for index in range(count):
             x,y,angle=leaf_pose(index,clock)
             draw_leaf(x,y,5+index%4,angle,((209,139,65),(219,166,82),(180,99,55))[index%3])
-        image=art.image('menu/sleeping_cat_v1.png')
+
+    def draw(self,art,clock):
+        self.draw_leaves(clock)
+        image=art.image('menu/sleeping_cat_brush_v1.png')
         left,top,right,bottom=self.box
         image.clip_composite_draw(left,image.h-bottom,right-left,bottom-top,0,'',*cat_pose(clock,self.box))

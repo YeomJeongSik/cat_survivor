@@ -1,10 +1,29 @@
 import math
 import unittest
-from game.skill_tree import ROOT, ICONS, positions, links, wrap_pixels
+from types import SimpleNamespace
+from game.skill_tree import ROOT, ICONS, positions, links, wrap_pixels, detail_layout
 from game.skills import CATALOG
 
 
 class SkillTreeLayoutTests(unittest.TestCase):
+    def test_details_explain_effect_before_current_and_next_rank(self):
+        art=SimpleNamespace(text_width=lambda text,size:len(text)*size*.8)
+        compact=lambda text:''.join(text.split())
+        for nodes in CATALOG.values():
+            definitions={n['id']:n for n in nodes}
+            for node in nodes:
+                for rank in (0,1,len(node['levels'])):
+                    with self.subTest(skill=node['id'],rank=rank):
+                        text=compact(''.join(row[0] for row in detail_layout(art,node,rank,definitions)))
+                        current=node['levels'][rank-1] if rank else '아직 배우지 않음'
+                        self.assertIn(compact('현재'+current),text)
+                        self.assertLess(text.index(compact(node['description'])),text.index('현재'))
+                        if rank<len(node['levels']):
+                            self.assertIn(compact('강화 후'+node['levels'][rank]),text)
+                        else:
+                            self.assertNotIn('강화후',text)
+                            self.assertIn('최대단계입니다.',text)
+
     def test_wrapping_respects_variable_glyph_width_and_keeps_all_content(self):
         measure=lambda text,size:sum(15 if c=='W' else 12 if ord(c)>127 else 4 for c in text)
         text='WWW 좁은 글자와 긴한글단어도잘리지않도록확인'

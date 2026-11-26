@@ -89,14 +89,14 @@ def main():
                 p.SDL_PushEvent(ctypes.byref(event))
                 app.events()
             mouse(p.SDL_MOUSEBUTTONDOWN,850,350)
-            assert app.world.cat.ammo==2 and p.SDL_BUTTON_LEFT in app.mouse_buttons
+            assert app.world.cat.ammo==0 and p.SDL_BUTTON_LEFT in app.mouse_buttons
             bullet=app.world.projectiles[0]
             direction=(bullet.dx,bullet.dy)
             mouse(p.SDL_MOUSEMOTION,50,250)
             app.update(.31)
             assert app.world.aim==(50,250)
             assert (bullet.dx,bullet.dy)==direction
-            assert app.world.cat.ammo==2
+            assert app.world.cat.ammo==0
             mouse(p.SDL_MOUSEBUTTONUP,50,250)
             assert p.SDL_BUTTON_LEFT not in app.mouse_buttons
             app.world.cat.pierce_charges=1
@@ -105,9 +105,10 @@ def main():
             assert app.world.cat.pierce_charges==0 and app.world.cat.ammo==0
             assert app.world.projectiles[-1].piercing
             mouse(p.SDL_MOUSEBUTTONUP,800,400,p.SDL_BUTTON_RIGHT)
-            app.world.cat.pierce_charges=3
-            app.world.cat.ammo=4
-            app.world.cat.churu_collected=9
+            app.world.cat.pierce_charges=0
+            app.world.cat.special_cd=2.5
+            app.world.cat.ammo=0
+            app.world.cat.ammo_cd=.3
             app.world.cat.dash_charges=1
             app.world.cat.dash_cd=.7
             app.draw()

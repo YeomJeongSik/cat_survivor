@@ -43,7 +43,7 @@ class EquipmentArt:
         spec=definition(item)
         if effects:
             self.effects[spec['rarity']].draw(art,x,y,clock,scale=size/64)
-        self.icons[spec['type']].draw(art,x,y,0.,scale=size/64)
+        art.draw(self.icons[spec['type']].path,x,y,size,size)
 
 
 EQUIPMENT_ART = EquipmentArt()
