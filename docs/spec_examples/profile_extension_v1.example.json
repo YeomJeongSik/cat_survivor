@@ -1,0 +1,27 @@
+{
+  "example_only": true,
+  "new_profile_fields_only": {
+    "cat_history": {
+      "schema_version": 1,
+      "characters": {
+        "nabi": {
+          "settled_runs": 1,
+          "endless_best_time": 70.4,
+          "expedition_runs": 0,
+          "expedition_clears": 0,
+          "expedition_best_time": 0,
+          "best_clear_time": null,
+          "reached_finale": false,
+          "last_run_id": "example-run-001"
+        }
+      }
+    },
+    "cat_story_unlocks": {
+      "nabi.first_walk": {
+        "source": "run",
+        "run_id": "example-run-001"
+      }
+    },
+    "cat_story_reads": []
+  }
+}

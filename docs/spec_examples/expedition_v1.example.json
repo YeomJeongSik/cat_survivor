@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "id": "campus_walk_v1",
+  "name": "운동장 산책",
+  "map_id": "current_grounds",
+  "field_end_seconds": 480,
+  "warning_seconds": 10,
+  "time_limit_seconds": 600,
+  "clear_extra_exp": 0,
+  "clear_extra_gold": 0,
+  "default_run_mode": "endless",
+  "boss": {
+    "id": "grounds_squirrel_v1",
+    "species": "squirrel",
+    "hp": 8,
+    "contact_damage": 1,
+    "grade": 2,
+    "appear_seconds": 1,
+    "render_size": "same_as_current_squirrel",
+    "reward_source": "normal_squirrel_at_480_seconds",
+    "rush": {
+      "warning_seconds": 0.8,
+      "speed": 440,
+      "max_distance": 320,
+      "recovery_seconds": 1.0
+    },
+    "leap": {
+      "warning_seconds": 0.9,
+      "flight_seconds": 1.05,
+      "arc_height": 90,
+      "recovery_seconds": 1.4,
+      "landing_seconds": 0.2
+    },
+    "pattern_order": [
+      "rush",
+      "leap"
+    ],
+    "damageable_states": [
+      "RECOVER",
+      "WINDUP_RUSH",
+      "RUSH",
+      "WINDUP_LEAP",
+      "LEAP",
+      "LAND"
+    ]
+  },
+  "outcome_priority": [
+    "death",
+    "cleared",
+    "timeout"
+  ]
+}

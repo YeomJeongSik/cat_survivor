@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "max_cards": 2,
+  "slots": [
+    "play_goal",
+    "ready_action"
+  ],
+  "play_goal_priority": [
+    "first_expedition_clear",
+    "next_story",
+    "near_battle_achievement",
+    "next_level",
+    "mode_personal_best"
+  ],
+  "ready_action_priority": [
+    "ready_skill",
+    "ready_achievement"
+  ],
+  "achievement_progress_min": 0.8,
+  "achievement_metric_allowlist": [
+    "kills",
+    "magpie",
+    "squirrel",
+    "bee",
+    "snake",
+    "best_time",
+    "runs",
+    "level"
+  ],
+  "story_runs_remaining_max": 1,
+  "action_policy": "navigate_only",
+  "recompute_on": [
+    "settlement_committed",
+    "result_reentered_after_committed_change"
+  ]
+}

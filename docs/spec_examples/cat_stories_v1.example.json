@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "stories": [
+    {
+      "id": "nabi.first_walk",
+      "character_id": "nabi",
+      "order": 1,
+      "title": "볕이 드는 자리",
+      "body": [
+        "정문 벤치에 햇볕이 길게 들었다.",
+        "나비는 산책을 마치고 그 아래에 자리를 잡았다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 1
+      }
+    },
+    {
+      "id": "nabi.familiar_path",
+      "character_id": "nabi",
+      "order": 2,
+      "title": "남겨 둔 틈",
+      "body": [
+        "세 번째로 돌아온 날, 나비는 늘 쉬던 자리에 먼저 앉았다.",
+        "옆에는 한 마리가 더 쉴 만큼의 틈이 남아 있었다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 3
+      }
+    },
+    {
+      "id": "nabi.safe_return",
+      "character_id": "nabi",
+      "order": 3,
+      "title": "따뜻한 귀가",
+      "body": [
+        "운동장을 건너 돌아오니 벤치에 아직 온기가 남아 있었다.",
+        "나비는 한동안 편안한 얼굴로 그 자리를 지켰다."
+      ],
+      "condition": {
+        "metric": "expedition_clears",
+        "target": 1
+      }
+    },
+    {
+      "id": "black.first_walk",
+      "character_id": "black",
+      "order": 1,
+      "title": "담장 그늘",
+      "body": [
+        "흑냥이는 사람들의 발길이 잦은 길에서 조금 떨어져 쉰다.",
+        "산책을 마친 뒤에도 담장 너머의 소리에 귀를 기울였다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 1
+      }
+    },
+    {
+      "id": "black.familiar_path",
+      "character_id": "black",
+      "order": 2,
+      "title": "익숙한 길목",
+      "body": [
+        "흑냥이는 이제 돌아오는 길의 모퉁이마다 멈추지 않는다.",
+        "급식소 앞에 도착해서야 천천히 긴장을 풀었다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 3
+      }
+    },
+    {
+      "id": "black.safe_return",
+      "character_id": "black",
+      "order": 3,
+      "title": "오늘의 순찰 끝",
+      "body": [
+        "운동장 쪽이 조용해진 뒤 흑냥이도 제자리로 돌아왔다.",
+        "오늘은 담장 끝까지 살피지 않고 그늘에 몸을 눕혔다."
+      ],
+      "condition": {
+        "metric": "expedition_clears",
+        "target": 1
+      }
+    },
+    {
+      "id": "ninja.first_walk",
+      "character_id": "ninja",
+      "order": 1,
+      "title": "조용한 합류",
+      "body": [
+        "닌자냥이는 벽 아래의 좁은 그늘에서 모습을 드러냈다.",
+        "짧은 산책 뒤에도 발소리는 좀처럼 들리지 않았다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 1
+      }
+    },
+    {
+      "id": "ninja.familiar_path",
+      "character_id": "ninja",
+      "order": 2,
+      "title": "숨지 않는 자리",
+      "body": [
+        "처음에는 나무 뒤에서만 쉬던 닌자냥이가 벤치 가까이에 앉았다.",
+        "꼬리 끝이 햇볕 밖으로 나와 있었지만 숨기지는 않았다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 3
+      }
+    },
+    {
+      "id": "ninja.safe_return",
+      "character_id": "ninja",
+      "order": 3,
+      "title": "돌아온 발자국",
+      "body": [
+        "운동장을 나선 뒤 닌자냥이가 먼저 사라졌다.",
+        "로비에 돌아오니 익숙한 자리에 작은 발자국이 이어져 있었다."
+      ],
+      "condition": {
+        "metric": "expedition_clears",
+        "target": 1
+      }
+    },
+    {
+      "id": "witch.first_walk",
+      "character_id": "witch",
+      "order": 1,
+      "title": "작은 빛",
+      "body": [
+        "위치냥이의 구슬이 돌아오는 길을 따라 천천히 돌았다.",
+        "산책이 끝나자 빛도 조금 잔잔해졌다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 1
+      }
+    },
+    {
+      "id": "witch.familiar_path",
+      "character_id": "witch",
+      "order": 2,
+      "title": "익숙한 궤도",
+      "body": [
+        "위치냥이는 급식소 옆에서 쉬는 동안에도 구슬을 바라본다.",
+        "이제 그 빛이 지나가는 자리까지 익숙해졌다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 3
+      }
+    },
+    {
+      "id": "witch.safe_return",
+      "character_id": "witch",
+      "order": 3,
+      "title": "마지막 등불",
+      "body": [
+        "운동장을 빠져나올 때 구슬 하나가 뒤쪽을 잠깐 밝혔다.",
+        "돌아온 위치냥이는 남은 빛을 곁에 두고 쉬었다."
+      ],
+      "condition": {
+        "metric": "expedition_clears",
+        "target": 1
+      }
+    },
+    {
+      "id": "baby.first_walk",
+      "character_id": "baby",
+      "order": 1,
+      "title": "작은 첫걸음",
+      "body": [
+        "아기냥이는 공갈젖꼭지를 문 채 계단 아래에서 쉬었다.",
+        "귀의 리본이 산책길 쪽으로 조금 기울어 있었다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 1
+      }
+    },
+    {
+      "id": "baby.familiar_path",
+      "character_id": "baby",
+      "order": 2,
+      "title": "제자리 찾기",
+      "body": [
+        "세 번째 산책 뒤 아기냥이는 급식소 옆 그늘을 골랐다.",
+        "전보다 덜 망설이며 작은 앞발을 가지런히 모았다."
+      ],
+      "condition": {
+        "metric": "settled_runs",
+        "target": 3
+      }
+    },
+    {
+      "id": "baby.safe_return",
+      "character_id": "baby",
+      "order": 3,
+      "title": "푹 쉬어도 되는 날",
+      "body": [
+        "아기냥이가 운동장을 지나 제자리로 돌아왔다.",
+        "오늘은 한참 동안 편안하게 쉬어도 괜찮을 것 같았다."
+      ],
+      "condition": {
+        "metric": "expedition_clears",
+        "target": 1
+      }
+    }
+  ],
+  "reaction_priority": [
+    "cleared",
+    "first_return",
+    "new_story",
+    "personal_best",
+    "timeout",
+    "death",
+    "idle"
+  ],
+  "reactions": {
+    "nabi": {
+      "cleared": "나비가 벤치 옆자리를 비워 두었다.",
+      "first_return": "나비와 첫 산책을 마쳤다.",
+      "new_story": "나비와의 산책이 작은 기억으로 남았다.",
+      "personal_best": "나비가 전보다 한결 편안히 쉬고 있다.",
+      "timeout": "돌아갈 시간이다. 나비도 쉬어 간다.",
+      "death": "나비는 서두르지 않고 곁을 지킨다.",
+      "idle": "나비가 따뜻한 자리에 머물고 있다."
+    },
+    "black": {
+      "cleared": "흑냥이가 익숙한 길목을 지켜준다.",
+      "first_return": "흑냥이가 산책 뒤에도 곁에 머문다.",
+      "new_story": "흑냥이의 작은 습관을 하나 알게 됐다.",
+      "personal_best": "흑냥이의 경계가 조금 누그러졌다.",
+      "timeout": "흑냥이도 오늘의 순찰을 마친다.",
+      "death": "흑냥이는 말없이 곁을 지켜준다.",
+      "idle": "흑냥이가 담장 쪽 소리에 귀를 기울인다."
+    },
+    "ninja": {
+      "cleared": "닌자냥이는 어느새 제자리로 돌아왔다.",
+      "first_return": "닌자냥이와 조용한 첫 산책을 마쳤다.",
+      "new_story": "닌자냥이의 숨겨 둔 습관을 알게 됐다.",
+      "personal_best": "닌자냥이의 발걸음에 망설임이 줄었다.",
+      "timeout": "닌자냥이도 오늘은 발걸음을 멈췄다.",
+      "death": "닌자냥이는 다음 산책길을 조용히 살핀다.",
+      "idle": "닌자냥이의 꼬리 끝이 햇볕에 나와 있다."
+    },
+    "witch": {
+      "cleared": "위치냥이의 구슬이 잔잔하게 빛난다.",
+      "first_return": "위치냥이와 작은 빛을 따라 돌아왔다.",
+      "new_story": "위치냥이와의 기억이 하나 더 남았다.",
+      "personal_best": "구슬의 움직임이 한결 익숙해 보인다.",
+      "timeout": "위치냥이가 남은 빛을 곁에 모았다.",
+      "death": "위치냥이는 서두르지 않고 쉬어 간다.",
+      "idle": "작은 구슬이 위치냥이 곁을 맴돈다."
+    },
+    "baby": {
+      "cleared": "아기냥이가 제자리에서 푹 쉬고 있다.",
+      "first_return": "아기냥이와 짧은 첫 산책을 마쳤다.",
+      "new_story": "아기냥이와의 작은 기억이 늘었다.",
+      "personal_best": "아기냥이의 발걸음이 조금 익숙해졌다.",
+      "timeout": "아기냥이도 이제 쉴 시간이다.",
+      "death": "오늘은 조금 쉬었다 가도 괜찮다.",
+      "idle": "아기냥이가 공갈젖꼭지를 문 채 쉬고 있다."
+    }
+  },
+  "automatic_seconds": 4,
+  "manual_cooldown_seconds": 3
+}

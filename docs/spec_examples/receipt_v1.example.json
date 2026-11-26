@@ -1,0 +1,45 @@
+{
+  "example_only": true,
+  "run_id": "example-run-001",
+  "character_id": "nabi",
+  "run_mode": "endless",
+  "end_reason": "death",
+  "survival_time": 70.4,
+  "raw_exp": 60,
+  "raw_gold": 10,
+  "exp_percent": 100,
+  "gold_percent": 100,
+  "applied_exp": 60,
+  "overflow_exp": 0,
+  "converted_gold": 0,
+  "combat_gold": 10,
+  "gold_gained": 10,
+  "level_before": 1,
+  "level_after": 1,
+  "exp_after": 60,
+  "skill_points_gained": 0,
+  "character_after": {
+    "level": 1,
+    "exp": 60,
+    "skill_points": 0,
+    "skills": {},
+    "jump_base": 2
+  },
+  "kills": {
+    "magpie": 10,
+    "squirrel": 0,
+    "bee": 0,
+    "snake": 0
+  },
+  "pickups": 0,
+  "reached_finale": false,
+  "new_story_ids": [
+    "nabi.first_walk"
+  ],
+  "record_flags": {
+    "first_settlement": true,
+    "endless_best": false,
+    "first_finale": false,
+    "clear_best": false
+  }
+}
