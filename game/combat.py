@@ -1,6 +1,6 @@
 """Skill-driven attacks and timers; World owns movement, enemies and settlement."""
 import math
-from .skills import combat_stats
+from .skills import combat_stats, COMBAT
 
 CLAW_CONTACT_MARGIN=15
 
@@ -19,15 +19,28 @@ class Combat:
         self.skill_ranks = dict(ranks or {})
         self.stats = combat_stats(self.character_id,self.skill_ranks)
         s = self.stats
+        b=self.bonuses
+        s['hp']+=int(b['max_hp'])
+        s['jumps']+=int(b['extra_jumps'])
+        s['dashes']+=int(b['extra_dashes'])
+        s['stock']+=int(b['extra_specials'])
+        s['crit']=min(1.,s['crit']+b['crit'])
+        s['crit_damage']+=b['crit_damage']
+        s['basic_cooldown']*=1-b['basic_reduction']
+        s['special_cooldown']*=1-b['special_reduction']
+        if self.character_id=='baby':s['interval']*=1-b['basic_reduction']
         self.max_hp,self.ammo_max,self.dash_max = s['hp'],s['ammo'],s['dashes']
-        self.special_max,self.special_cost = s['stock'],s['cost']
-        self.cat.hp,self.cat.ammo,self.cat.dash_charges = self.max_hp,3,self.dash_max
-        if self.character_id in ('witch','baby'):
-            self.cat.ammo=0
+        self.special_max = s['stock']
+        self.cat.hp,self.cat.ammo,self.cat.dash_charges = self.max_hp,self.ammo_max,self.dash_max
+        self.cat.ammo_cd=0.
+        self.cat.pierce_charges=self.special_max if s['unlock'] else 0
+        self.cat.special_cd=0.
         self.attack_multiplier *= s['attack']
         self.move_multiplier *= s['move']
         self.dash_cooldown *= s['dash_cd']
         self.pickups = 0
+        self.reward_remainders=dict(exp=0.,gold=0.)
+        self.kill_heal_count=0
         self.delayed = []
         self.volley_left = 0
         self.next_throw = 0.
@@ -38,6 +51,7 @@ class Combat:
         self.howl_progress = 0.
         self.orbit_angle = 0.
         self.orbit_hits = {}
+        self.bonus_orbs = 0
         self.recall_hits = set()
         self.orb_positions = []
         self.leech_at = 0.
@@ -70,11 +84,16 @@ class Combat:
                 self.heal()
         if killed:
             self.run_kills[enemy.species]+=1
-            self.run_exp+=enemy.exp_reward
-            self.run_gold+=enemy.gold_reward
+            self.gain_rewards(enemy.exp_reward,enemy.gold_reward)
+            if self.bonuses['kill_heal']:
+                self.kill_heal_count+=1
+                if self.kill_heal_count>=math.ceil(1/self.bonuses['kill_heal']-1e-9):
+                    self.kill_heal_count=0
+                    self.heal()
             self.events.append('enemy_death')
             if refund and self.stats['reset']:
                 self.cat.pierce_charges=min(self.special_max,self.cat.pierce_charges+1)
+                if self.cat.pierce_charges==self.special_max:self.cat.special_cd=0.
         return killed
 
     def heal(self):
@@ -82,23 +101,46 @@ class Combat:
         self.cat.heal_left=.6
         self.events.append('heal')
 
+    def gain_rewards(self,exp,gold):
+        # Carry fractional bonuses so many small pickups receive the full bonus.
+        for kind,amount in (('exp',exp),('gold',gold)):
+            total=amount*(1+self.bonuses[kind+'_bonus'])+self.reward_remainders[kind]
+            whole=math.floor(total+1e-9)
+            self.reward_remainders[kind]=total-whole
+            setattr(self,'run_'+kind,getattr(self,'run_'+kind)+whole)
+
     def collect_churu(self):
-        c=self.cat
         self.pickups+=1
-        if self.character_id not in ('witch','baby'):
-            c.ammo=min(self.ammo_max,c.ammo+1)
-        if self.stats['unlock'] and c.pierce_charges<self.special_max:
-            c.churu_collected+=1
-            if c.churu_collected>=self.special_cost:
-                c.churu_collected=0
+        self.gain_rewards(COMBAT['churu_reward']['exp'],COMBAT['churu_reward']['gold'])
+        # At radius 112.5, doubling 12 orbs keeps the 28px orbs from overlapping.
+        if (self.character_id=='witch' and self.pickups%COMBAT['witch_churu_per_orb']==0
+                and self.stats['orbs']+self.bonus_orbs<COMBAT['witch_max_orbs']):
+            self.bonus_orbs+=1
+            # Redistribution must not create swept hits along the old orb paths.
+            self.orb_positions=[]
+
+    def recover_attack_cooldowns(self,dt):
+        c,s=self.cat,self.stats
+        c.ammo_cd=max(0.,c.ammo_cd-dt)
+        if c.ammo_cd<1e-9:c.ammo_cd=0.
+        c.ammo=int(c.ammo_cd==0)
+        if s['unlock'] and c.pierce_charges<self.special_max:
+            c.special_cd-=dt
+            while c.special_cd<=1e-9 and c.pierce_charges<self.special_max:
                 c.pierce_charges+=1
+                c.special_cd+=s['special_cooldown']
+            if c.pierce_charges==self.special_max:c.special_cd=0.
+        elif not s['unlock']:
+            c.pierce_charges=0
+            c.special_cd=0.
 
     def use_ammo(self):
-        if not self.cat.ammo:
+        if not self.cat.ammo or self.cat.ammo_cd>0:
             self.events.append('empty')
             return False
-        if not self.chance(self.stats['free']):
-            self.cat.ammo-=1
+        if not self.chance(self.bonuses['free_attack']):
+            self.cat.ammo=0
+            self.cat.ammo_cd=self.stats['basic_cooldown']
         return True
 
     def projectile(self, damage, *, piercing=False, angle=None, homing=False, mini=False):
@@ -123,6 +165,8 @@ class Combat:
                 return
             if self.character_id=='black' and self.time<self.busy_until:
                 return
+            if c.pierce_charges==self.special_max:
+                c.special_cd=s['special_cooldown']
             c.pierce_charges-=1
             self.volley_left=0
             if self.character_id=='black':
@@ -152,7 +196,7 @@ class Combat:
                 for _ in range(s['minis']):
                     self.projectile(self.attack_multiplier*s['mini'],homing=True,mini=True)
             return
-        if self.character_id in ('witch','baby') or c.shot_cd>0 or self.time<self.busy_until:
+        if self.character_id in ('witch','baby') or self.time<self.busy_until:
             return
         if self.character_id=='ninja':
             if self.volley_left:
@@ -237,6 +281,7 @@ class Combat:
         return max(0.,min(1.,elapsed,remaining/.25))
 
     def update_combat(self,dt):
+        self.recover_attack_cooldowns(dt)
         s,c=self.stats,self.cat
         if s['regen'] and self.time+1e-9>=self.regen_at:
             self.heal()
@@ -258,6 +303,8 @@ class Combat:
             self.howl_progress+=dt*(s['boost_speed'] if self.buff_start is not None else 1)
             if self.howl_progress+1e-9>=s['interval']:
                 self.howl_progress-=s['interval']
+                if self.chance(self.bonuses['free_attack']):
+                    self.howl_progress=s['interval']
                 damage=self.attack_damage()
                 radius=s['radius']*(s['boost_range'] if self.buff_start is not None else 1)
                 # The follow-up snapshots the ordinary hit, excluding the one-use finale.
@@ -270,10 +317,11 @@ class Combat:
             old_positions=self.orb_positions
             self.orbit_angle+=dt*math.tau/s['period']*(1+(s['boost_speed']-1)*boost)
             radius=s['radius']*(1+(s['boost_range']-1)*boost)
-            angles=[i*math.tau/s['orbs'] for i in range(s['orbs'])]
+            count=s['orbs']+self.bonus_orbs
+            angles=[i*math.tau/count for i in range(count)]
             # Preserve ordinary orb IDs and paths when temporary orbs appear or disappear.
             if self.buff_start is not None:
-                angles += [(i+.5)*math.tau/s['orbs'] for i in range(s['orbs'])]
+                angles += [(i+.5)*math.tau/count for i in range(count)]
             self.orb_positions=[(c.x+math.cos(self.orbit_angle+angle)*radius,
                                  c.y+26+math.sin(self.orbit_angle+angle)*radius) for angle in angles]
             from .model import segment_hit
@@ -286,7 +334,7 @@ class Combat:
                     if e.exposed and segment_hit(*old,x,y,e.box(14)) is not None:
                         key=(i,id(e))
                         if key not in self.orbit_hits:
-                            self.orbit_hits[key]=self.time+.8
+                            self.orbit_hits[key]=self.time+(0. if self.chance(self.bonuses['free_attack']) else s['basic_cooldown'])
                             self.hit_enemy(e,self.attack_damage())
                         if recalling and s['recall'] and id(e) not in self.recall_hits and e.exposed:
                             self.recall_hits.add(id(e))

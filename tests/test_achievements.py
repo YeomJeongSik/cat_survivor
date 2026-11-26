@@ -119,7 +119,8 @@ class AchievementTests(unittest.TestCase):
         self.store.transact('gacha',{'count':10},'draw-ten')
         item_id=result['items'][0]['id']
         self.assertEqual(metric_value(self.store.profile,'draws'),10)
-        self.store.transact('enhance',{'item_id':item_id},'enhance')
+        with patch('random.Random.random',return_value=0):
+            self.store.transact('enhance',{'item_id':item_id},'enhance')
         self.assertEqual(metric_value(self.store.profile,'enhancements'),1)
         with patch('random.Random.random',return_value=.999999):
             failed=self.store.transact('enhance',{'item_id':item_id},'failed-enhance')

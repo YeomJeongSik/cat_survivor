@@ -44,15 +44,15 @@ class ProgressionTest(unittest.TestCase):
     def test_melee_has_own_range_damage_and_does_not_create_projectiles(self):
         world=World(character_id='black')
         world.aim=(960,world.cat.y+26)
-        world.enemies=[Enemy(world.cat.x+60,world.cat.y+26,species='squirrel'),
-                       Enemy(world.cat.x-60,world.cat.y+26,species='bee'),
-                       Enemy(world.cat.x+180,world.cat.y+26,species='bee')]
+        world.enemies=[Enemy(world.cat.x+60,world.cat.y+26,species='squirrel',max_hp=2.5),
+                       Enemy(world.cat.x-60,world.cat.y+26,species='bee',max_hp=1.),
+                       Enemy(world.cat.x+180,world.cat.y+26,species='bee',max_hp=1.)]
         world.shoot()
         self.assertEqual(world.enemies[0].hp,1.9)
         self.assertEqual(world.enemies[1].hp,1)
         self.assertEqual(world.enemies[2].hp,1)
         self.assertFalse(world.projectiles)
-        self.assertEqual(world.cat.ammo,2)
+        self.assertEqual(world.cat.ammo,0)
         world.shoot()
         self.assertEqual(world.enemies[0].hp,1.9)
 
@@ -60,8 +60,8 @@ class ProgressionTest(unittest.TestCase):
         world=World(character_id='black',skills={'unlock':1})
         world.cat.pierce_charges=1
         world.aim=(960,world.cat.y+26)
-        world.enemies=[Enemy(world.cat.x+50,world.cat.y+26,species='squirrel'),
-                       Enemy(world.cat.x+50,world.cat.y+26,species='snake')]
+        world.enemies=[Enemy(world.cat.x+50,world.cat.y+26,species='squirrel',max_hp=2.5),
+                       Enemy(world.cat.x+50,world.cat.y+26,species='snake',max_hp=2.)]
         world.shoot(True)
         self.assertAlmostEqual(world.enemies[0].hp,1.7)
         self.assertEqual(world.enemies[1].hp,2)

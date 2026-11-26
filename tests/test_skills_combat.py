@@ -78,15 +78,20 @@ class SkillsCombatTests(unittest.TestCase):
         with self.assertRaises(ValueError):upgrade('nabi',c,'hp')
         self.assertEqual(c['skill_points'],0)
 
-    def test_reset_can_unlock_at_21_without_any_common_skills(self):
+    def test_reset_requires_all_dedicated_ranks_and_unlocks_at_22(self):
         c=initial_character();c.update(level=21,skill_points=budget(21))
         nodes=[n for n in CATALOG['ninja'] if n['group']!='common' and n['id']!='reset']
         for _ in range(8):
             for n in nodes:
-                if offer('ninja',c,n['id'])[0] is not None:upgrade('ninja',c,n['id'])
+                if c['skills'].get(n['id'],0)<(3 if n['id']=='cost' else len(n['costs'])) and offer('ninja',c,n['id'])[0] is not None:upgrade('ninja',c,n['id'])
         self.assertEqual(c['skill_points'],3)
+        self.assertIsNone(offer('ninja',c,'reset')[0])
+        c['level']=22
+        c['skill_points']+=2
+        upgrade('ninja',c,'cost')
         upgrade('ninja',c,'reset')
         self.assertEqual(c['skill_points'],0)
+        self.assertEqual(validate_skills('ninja',c['skills']),budget(22))
 
     def test_growth_preserves_skills_and_awards_100(self):
         c=initial_character();c.update(level=2,skill_points=2)
@@ -94,14 +99,14 @@ class SkillsCombatTests(unittest.TestCase):
         grown=grow_character(c,sum(level_cost(i) for i in range(2,50)))['character']
         self.assertEqual((grown['level'],grown['skill_points'],grown['skills']),(50,99,{'hp':1}))
 
-    def test_full_ammo_pickup_is_consumed_and_still_counts_special(self):
+    def test_pickups_are_consumed_while_attacks_are_ready(self):
         w=arena(skills={'unlock':1})
         for _ in range(5):
             w.items=[Item(w.cat.x,w.cat.y+18)]
             w.update(.01)
-        self.assertEqual((w.cat.ammo,w.pickups,w.cat.pierce_charges),(3,5,1))
+        self.assertEqual((w.cat.ammo,w.pickups,w.cat.pierce_charges),(1,5,1))
         self.assertFalse(w.items)
-        w.shoot();self.assertEqual(w.cat.ammo,2)
+        w.shoot();self.assertEqual(w.cat.ammo,0)
 
     def test_both_automatic_characters_grow_without_left_click(self):
         for key in ('witch','baby'):
@@ -110,10 +115,10 @@ class SkillsCombatTests(unittest.TestCase):
             w.shoot()
             self.assertFalse(w.projectiles)
             for _ in range(100):w.collect_churu()
-            self.assertEqual(w.cat.ammo,0)
+            self.assertEqual(w.cat.ammo,1)
             self.assertGreater(w.attack_damage(),before)
 
-    def test_special_is_locked_and_requires_real_pickups_after_unlock(self):
+    def test_special_is_locked_regardless_of_pickups_or_ready_counter(self):
         w=arena()
         for _ in range(20):w.collect_churu()
         self.assertEqual(w.cat.pierce_charges,0)
@@ -159,42 +164,42 @@ class SkillsCombatTests(unittest.TestCase):
         self.assertGreater(w.projectiles[0].dx,0)
         self.assertLess(w.projectiles[1].dx,0)
         w.collect_churu();w.update(.21)
-        self.assertEqual((len(w.projectiles),w.volley_left,w.cat.ammo),(3,0,3))
+        self.assertEqual((len(w.projectiles),w.volley_left,w.cat.ammo),(3,0,0))
 
-    def test_one_churu_buys_exactly_three_shuriken_at_a_third_of_nabi_damage(self):
+    def test_one_basic_cast_throws_three_shuriken_at_a_third_of_nabi_damage(self):
         for ranks in ({},{'basic_damage':3},{'attack':3,'basic_damage':2}):
             w=arena('ninja',ranks);nabi=arena('nabi',ranks)
-            w.cat.ammo=0;w.shoot();self.assertFalse(w.projectiles)
-            w.collect_churu();self.assertEqual(w.cat.ammo,1)
             w.shoot();self.assertEqual(w.cat.ammo,0)
+            w.collect_churu();self.assertEqual(w.cat.ammo,0)
             w.shoot();self.assertEqual(w.volley_left,2)
             w.update(.41)
             self.assertEqual((len(w.projectiles),w.volley_left,w.cat.ammo),(3,0,0))
             self.assertTrue(all(math.isclose(p.damage,nabi.attack_damage()/3) for p in w.projectiles))
-            w.update(.5);self.assertEqual(len(w.projectiles),3)
+            w.update(.5);self.assertEqual((len(w.projectiles),w.cat.ammo),(3,1))
 
     def test_larger_basics_and_visible_early_automatic_damage(self):
         for key in ('nabi','ninja'):
             w=arena(key);w.shoot()
             self.assertEqual(w.projectiles[0].scale,1.5)
         w=arena('black');self.assertEqual((w.stats['radius'],w.stats['angle']),(110,100))
-        w=arena('witch');self.assertEqual(w.stats['radius'],90)
-        target(w,x=w.cat.x+90,hp=2);w.stats['period']=math.inf;w.update(.01)
+        w=arena('witch');self.assertEqual(w.stats['radius'],112.5)
+        target(w,x=w.cat.x+w.stats['radius'],hp=2);w.stats['period']=math.inf;w.update(.01)
         self.assertGreaterEqual(1-w.enemies[0].hp/w.enemies[0].max_hp,.09)
         w=arena('baby');e=target(w,x=w.cat.x,hp=2);w.update(3)
         self.assertGreaterEqual(1-e.hp/e.max_hp,.19)
 
     def test_ninja_holding_the_button_does_not_start_another_burst(self):
         w=arena('ninja');w.shoot();w.update(.9,{'shoot'})
-        self.assertEqual((w.cat.ammo,w.volley_left,len(w.projectiles)),(2,0,3))
-        w.shoot();self.assertEqual((w.cat.ammo,w.volley_left),(1,2))
+        self.assertEqual((w.cat.ammo,w.volley_left,len(w.projectiles)),(1,0,3))
+        w.shoot();self.assertEqual((w.cat.ammo,w.volley_left),(0,2))
 
     def test_only_successful_special_cancels_volley_and_preserves_ammo(self):
         w=arena('ninja',{'unlock':1})
+        w.cat.pierce_charges=0;w.cat.special_cd=w.stats['special_cooldown']
         w.shoot();w.shoot(True)
         self.assertEqual(w.volley_left,2)
-        w.cat.pierce_charges=1;w.shoot(True)
-        self.assertEqual((w.volley_left,w.cat.ammo),(0,2))
+        w.cat.pierce_charges=1;w.cat.special_cd=0;w.shoot(True)
+        self.assertEqual((w.volley_left,w.cat.ammo),(0,0))
         self.assertIsNotNone(w.lunge)
 
     def test_lunge_refunds_direct_kills_and_vulnerability_returns_at_destination(self):
@@ -229,7 +234,7 @@ class SkillsCombatTests(unittest.TestCase):
         w.update(2.875);self.assertAlmostEqual(w.orbit_boost(),.5)
         w.update(.125)
         self.assertIsNone(w.buff_start)
-        self.assertAlmostEqual(math.hypot(w.orb_positions[0][0]-w.cat.x,w.orb_positions[0][1]-w.cat.y-26),90)
+        self.assertAlmostEqual(math.hypot(w.orb_positions[0][0]-w.cat.x,w.orb_positions[0][1]-w.cat.y-26),112.5)
 
     def test_orb_has_per_orb_per_enemy_point_eight_cooldown(self):
         w=arena('witch')
@@ -239,10 +244,10 @@ class SkillsCombatTests(unittest.TestCase):
         w.update(.78);self.assertEqual(e.hp,hp)
         w.update(.03);self.assertLess(e.hp,hp)
 
-    def test_witch_starts_with_two_gains_two_per_rank_and_special_doubles_temporarily(self):
+    def test_witch_starts_with_four_gains_one_per_rank_and_special_doubles_temporarily(self):
         for rank in range(4):
             w=arena('witch',{'orbs':rank,'unlock':1})
-            ordinary=2+rank*2
+            ordinary=4+rank
             self.assertEqual(w.stats['orbs'],ordinary)
             w.stats['period']=math.inf;w.stats['boost_range']=1
             w.update(.01);positions=list(w.orb_positions)
@@ -261,18 +266,96 @@ class SkillsCombatTests(unittest.TestCase):
         w=arena('witch',{'unlock':1})
         w.stats['period']=math.inf;w.stats['boost_range']=1
         w.update(.01)
-        e=target(w,x=w.cat.x-45,y=w.cat.y+26+45)
+        count=w.stats['orbs'];radius=w.stats['radius']
+        old,new=math.tau/count,math.pi/count
+        e=target(w,x=w.cat.x+radius*(math.cos(old)+math.cos(new))/2,
+                 y=w.cat.y+26+radius*(math.sin(old)+math.sin(new))/2)
         w.cat.pierce_charges=1;w.shoot(True);w.update(.01)
         self.assertEqual(e.hp,e.max_hp)
-        self.assertEqual(len(w.orb_positions),4)
+        self.assertEqual(len(w.orb_positions),count*2)
         w.update(w.stats['duration'])
         self.assertEqual(e.hp,e.max_hp)
-        self.assertEqual(len(w.orb_positions),2)
+        self.assertEqual(len(w.orb_positions),count)
+
+    def test_witch_pickup_growth_stacks_with_skills_and_special_then_resets(self):
+        w=arena('witch',{'orbs':1,'unlock':1})
+        w.stats['period']=math.inf;w.stats['boost_range']=1
+        for count in range(1,21):
+            w.items=[Item(w.cat.x,w.cat.y+18)]
+            w.update(.01)
+            w.update(.01)
+            self.assertEqual(len(w.orb_positions),5+count//10)
+        self.assertEqual(w.stats['orbs'],5)
+        self.assertEqual(w.pickups,20)
+        w.cat.pierce_charges=1;w.shoot(True);w.update(.01)
+        self.assertEqual(len(w.orb_positions),14)
+        for _ in range(10):w.collect_churu()
+        w.update(.01)
+        self.assertEqual(len(w.orb_positions),16)
+        w.pause();w.update(5)
+        self.assertEqual(w.bonus_orbs,3)
+        w.pause();w.update(3);w.update(w.stats['duration'])
+        self.assertEqual(len(w.orb_positions),8)
+        w.cat.hp=0;w.begin_death()
+        self.assertEqual(w.bonus_orbs,0)
+        self.assertFalse(w.orb_positions)
+        fresh=arena('witch',{'orbs':1,'unlock':1})
+        fresh.update(.01)
+        self.assertEqual((fresh.pickups,len(fresh.orb_positions)),(0,5))
+
+    def test_witch_growth_does_not_sweep_old_paths_or_reset_hit_cooldown(self):
+        w=arena('witch')
+        w.stats['period']=math.inf
+        contact=target(w,x=w.cat.x+w.stats['radius'])
+        count=w.stats['orbs'];radius=w.stats['radius']
+        old,new=math.tau*(count-1)/count,math.tau*(count-1)/(count+1)
+        between=target(w,x=w.cat.x+radius*(math.cos(old)+math.cos(new))/2,
+                       y=w.cat.y+26+radius*(math.sin(old)+math.sin(new))/2)
+        w.update(.01);hp=contact.hp
+        for _ in range(10):w.collect_churu()
+        w.update(.01)
+        self.assertEqual(contact.hp,hp)
+        self.assertEqual(between.hp,between.max_hp)
+        self.assertEqual(len(w.orb_positions),5)
+
+    def test_witch_orb_cap_prevents_overlap_even_during_max_level_special(self):
+        for ranks in ({'unlock':1},complete('witch')['skills']):
+            w=arena('witch',ranks)
+            for _ in range(1000):w.collect_churu()
+            w.update(.01)
+            self.assertEqual(len(w.orb_positions),8)
+            self.assertEqual(w.bonus_orbs,8-w.stats['orbs'])
+            positions=list(w.orb_positions)
+            rewards=(w.run_exp,w.run_gold)
+            damage=w.attack_damage()
+            for _ in range(10):w.collect_churu()
+            self.assertEqual(w.orb_positions,positions)
+            self.assertEqual(w.pickups,1010)
+            self.assertGreater(w.run_exp,rewards[0])
+            self.assertGreater(w.run_gold,rewards[1])
+            self.assertGreater(w.attack_damage(),damage)
+            w.cat.pierce_charges=1;w.shoot(True)
+            # Include the minimum-radius start, expansion, return and expiry.
+            for dt in (.000001,.5,.5,w.stats['duration']-1.25,.125,.125):
+                w.update(dt)
+                self.assertEqual(len(w.orb_positions),16 if w.buff_start is not None else 8)
+                minimum=min(math.dist(a,b) for i,a in enumerate(w.orb_positions)
+                            for b in w.orb_positions[i+1:])
+                self.assertGreaterEqual(minimum,28)
+            self.assertIsNone(w.buff_start)
+
+    def test_churu_does_not_give_other_characters_orbs(self):
+        for key in ('nabi','black','ninja','baby'):
+            w=arena(key)
+            for _ in range(20):w.collect_churu()
+            w.update(.01)
+            self.assertEqual(w.bonus_orbs,0)
+            self.assertFalse(w.orb_positions)
 
     def test_baby_double_howl_tracks_position_but_snapshots_damage(self):
         w=arena('baby',{'double':1})
         first=target(w,x=w.cat.x)
-        w.update(3)
+        w.update(w.stats['interval'])
         self.assertAlmostEqual(first.hp,first.max_hp-.4)
         w.cat.x+=250
         second=target(w,x=w.cat.x)
@@ -283,7 +366,7 @@ class SkillsCombatTests(unittest.TestCase):
     def test_pause_and_death_stop_delayed_and_automatic_attacks(self):
         w=arena('baby',{'double':1})
         e=target(w,x=w.cat.x)
-        w.update(3);hp=e.hp
+        w.update(w.stats['interval']);hp=e.hp
         w.pause();w.update(20)
         self.assertEqual(e.hp,hp)
         w.pause();w.update(3)

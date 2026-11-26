@@ -19,8 +19,25 @@ def item_name(item):
 def stat_value(item):
     spec=definition(item)
     rarity=RULES['rarities'][spec['rarity']]
-    return round(RULES['types'][spec['type']]['base']*rarity['multiplier']*
-                 (1+item['enhancement']*rarity['enhance_step']+item['stacks']*RULES['stack_step']),6)
+    kind=RULES['types'][spec['type']]
+    base=(kind['rarity_values'][list(RULES['rarities']).index(spec['rarity'])]
+          if 'rarity_values' in kind else kind['base']*rarity['multiplier'])
+    value=round(base*(1+item['enhancement']*rarity['enhance_step']+item['stacks']*RULES['stack_step']),6)
+    return math.ceil(value-1e-9) if kind.get('unit')=='count' else value
+
+
+def format_stat(kind,value):
+    unit=kind.get('unit','percent')
+    if unit=='count':return f'+{int(value)}회' if kind['stat']!='max_hp' else f'+{int(value)} HP'
+    if unit=='seconds':return f'+{value:.3f}'.rstrip('0').rstrip('.')+'초'
+    if unit=='kills':return f'{math.ceil(1/value-1e-9)}처치마다 HP +1' if value else '효과 없음'
+    if unit=='percent_points':return f'+{value*100:.2f}%p'
+    return f'+{value*100:.2f}%'
+
+
+def stat_text(item):
+    kind=RULES['types'][definition(item)['type']]
+    return kind['label']+' '+format_stat(kind,stat_value(item))
 
 
 def enhancement_offer(item):

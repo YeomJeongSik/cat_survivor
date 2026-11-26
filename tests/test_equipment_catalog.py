@@ -55,13 +55,14 @@ class EquipmentCatalogTests(unittest.TestCase):
         art=Mock()
         item={'definition':'ninja_scroll_unique'}
         EQUIPMENT_ART.draw(art,item,200,300,.25,size=32)
-        self.assertEqual([call.args[0] for call in art.sprite.call_args_list],
-                         ['sprites/equipment_fx/unique.png','sprites/equipment/ninja_scroll.png'])
+        self.assertEqual([call[0] for call in art.method_calls],['sprite','draw'])
+        art.draw.assert_called_once_with('sprites/equipment/ninja_scroll.png',200,300,32,32)
         self.assertEqual(art.sprite.call_args_list[0].args,( 'sprites/equipment_fx/unique.png',200,300,.25))
         self.assertEqual(art.sprite.call_args_list[0].kwargs,{'scale':.5})
         art.reset_mock()
         EQUIPMENT_ART.draw(art,item,200,300,.25,size=32,effects=False)
-        self.assertEqual([c.args[0] for c in art.sprite.call_args_list],['sprites/equipment/ninja_scroll.png'])
+        art.sprite.assert_not_called()
+        art.draw.assert_called_once_with('sprites/equipment/ninja_scroll.png',200,300,32,32)
 
     def test_20_icon_files_and_4_looping_effects_match_manifest(self):
         root=ROOT/'output/nyangi_art_v7'

@@ -61,22 +61,22 @@ class MouseAttackTests(unittest.TestCase):
             with self.subTest(character=key):
                 app=self.app(key)
                 self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
-                self.assertEqual(app.world.cat.ammo,2)
+                self.assertEqual(app.world.cat.ammo,0)
                 app.world.update(1.2,{'shoot'})
                 self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
-                self.assertEqual(app.world.cat.ammo,2)
+                self.assertEqual(app.world.cat.ammo,1)
                 if key=='ninja':self.assertEqual(app.world.volley_left,0)
                 self.send(app,p.SDL_MOUSEBUTTONUP,p.SDL_BUTTON_LEFT)
                 self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
-                self.assertEqual(app.world.cat.ammo,1)
+                self.assertEqual(app.world.cat.ammo,0)
 
     def test_right_press_is_not_retried_when_a_special_finishes(self):
         for key in ('nabi','black','ninja','witch','baby'):
             with self.subTest(character=key):
-                app=self.app(key);app.world.cat.pierce_charges=2
+                app=self.app(key)
                 self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_RIGHT)
-                self.assertEqual(app.world.cat.pierce_charges,1)
-                app.world.update(5)
+                self.assertEqual(app.world.cat.pierce_charges,0)
+                app.world.update(app.world.stats['special_cooldown']+.01)
                 self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_RIGHT)
                 self.assertEqual(app.world.cat.pierce_charges,1)
                 self.send(app,p.SDL_MOUSEBUTTONUP,p.SDL_BUTTON_RIGHT)
@@ -84,13 +84,14 @@ class MouseAttackTests(unittest.TestCase):
                 self.assertEqual(app.world.cat.pierce_charges,0)
 
     def test_buttons_are_independent_and_an_empty_press_is_not_queued(self):
-        app=self.app('nabi');app.world.cat.ammo=0;app.world.cat.pierce_charges=2
+        app=self.app('nabi');app.world.cat.ammo=0
+        app.world.cat.ammo_cd=app.world.stats['basic_cooldown']
         self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
-        app.world.collect_churu();app.world.update(.5)
+        app.world.collect_churu();app.world.update(app.world.stats['basic_cooldown']+.01)
         self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
         self.assertEqual(app.world.cat.ammo,1)
         self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_RIGHT)
-        self.assertEqual(app.world.cat.pierce_charges,1)
+        self.assertEqual(app.world.cat.pierce_charges,0)
         self.send(app,p.SDL_MOUSEBUTTONUP,p.SDL_BUTTON_RIGHT)
         self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
         self.assertEqual(app.world.cat.ammo,1)
@@ -103,7 +104,7 @@ class MouseAttackTests(unittest.TestCase):
         self.send(app,p.SDL_MOUSEBUTTONDOWN,p.SDL_BUTTON_LEFT)
         self.send(app,p.SDL_MOUSEBUTTONUP,p.SDL_BUTTON_LEFT)
         app.world.update(.41)
-        self.assertEqual((app.world.cat.ammo,app.world.volley_left,len(app.world.projectiles)),(2,0,3))
+        self.assertEqual((app.world.cat.ammo,app.world.volley_left,len(app.world.projectiles)),(0,0,3))
 
 
 if __name__=='__main__':unittest.main()

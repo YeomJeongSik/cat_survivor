@@ -1,0 +1,26 @@
+{
+  "churu_reward": {
+    "exp": 2,
+    "gold": 1
+  },
+  "witch_churu_per_orb": 10,
+  "witch_base_orbs": 4,
+  "witch_orbs_per_rank": 1,
+  "witch_max_orbs": 8,
+  "witch_growth_per_rank": 0.00005,
+  "special_reduction_per_rank": 0.03,
+  "basic_cooldown_seconds": 0.8,
+  "baby_base_hp": 4,
+  "baby_howl_seconds": 2.0,
+  "baby_howl_radius": 120,
+  "special_cooldown_seconds": {
+    "nabi": 6,
+    "black": 6,
+    "ninja": 8,
+    "witch": 12,
+    "baby": 8
+  },
+  "basic_reduction_per_rank": 0.03,
+  "extra_basic_reduction_per_rank": 0.02,
+  "extra_special_reduction_per_rank": 0.02
+}

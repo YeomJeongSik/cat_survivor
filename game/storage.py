@@ -12,6 +12,7 @@ from .transactions import apply_operation
 from .equipment import validate_equipment, RULES as EQUIPMENT_RULES
 from .characters import CHARACTERS
 from .rewards import initial_character, validate_progress, settle_run
+from .skills import CATALOG
 
 
 class Store:
@@ -39,6 +40,22 @@ class Store:
                              not isinstance(self.pending['id'],str) or not isinstance(self.pending['operation'],str) or
                              not isinstance(self.pending['args'],dict) or type(self.pending['seed']) is not int or not isinstance(self.pending['base'],str)):
             raise ValueError('Invalid pending transaction; original file preserved')
+        before_jump_migration=self.fingerprint(self.profile)
+        self.jump_backup_needed=self.migrate_jump_skills(self.profile)
+        self.ninja_backup_needed=self.migrate_ninja_reset(self.profile)
+        if self.ninja_backup_needed:
+            self.warnings.append('닌자 최종 스킬의 선행 조건 변경으로 해당 스킬의 3포인트를 돌려드렸습니다. 전용 스킬을 모두 최대 강화한 뒤 다시 배울 수 있습니다.')
+        if self.pending and self.pending['base']==before_jump_migration:
+            self.pending['base']=self.fingerprint(self.profile)
+            if (self.pending['operation']=='upgrade_skill' and
+                    self.pending['args']==dict(character_id='ninja',skill_id='reset') and
+                    self.pending['id'] not in self.profile['transactions'] and
+                    self.legacy_ninja_reset(self.profile['characters'].get('ninja',{}))):
+                if not (self.folder/'pending_transaction.before-ninja-reset.json').exists():
+                    self.write('pending_transaction.before-ninja-reset.json',self.pending)
+                self.write('pending_transaction.json',{})
+                self.pending={}
+                self.warnings.append('닌자 최종 스킬의 이전 조건으로 요청한 미완료 강화를 취소했습니다. 포인트는 차감되지 않았습니다.')
         validate_progress(self.profile)
         self.skill_backup_needed=self.original_version==1 or any('skills' not in c for c in self.profile['characters'].values())
         if not self.pending:
@@ -91,6 +108,14 @@ class Store:
         if not isinstance(candidate.get('selected_character_id'),str) or candidate['selected_character_id'] not in CHARACTERS or candidate['selected_character_id'] not in candidate['characters']:
             raise ValueError('Cannot save an unowned or unavailable character')
         path=self.folder/'profile.json'
+        if path.exists() and self.ninja_backup_needed:
+            backup=self.folder/'profile.before-ninja-reset.json'
+            if not backup.exists():
+                backup.write_bytes(path.read_bytes())
+        if path.exists() and self.jump_backup_needed:
+            backup=self.folder/'profile.before-double-jump.json'
+            if not backup.exists():
+                backup.write_bytes(path.read_bytes())
         if path.exists() and self.skill_backup_needed:
             backup=self.folder/'profile.before-skills.json'
             if not backup.exists():
@@ -102,6 +127,45 @@ class Store:
         self.write('profile.json',candidate)
         self.original_version=2
         self.skill_backup_needed=False
+        self.jump_backup_needed=False
+        self.ninja_backup_needed=False
+
+    @staticmethod
+    def legacy_ninja_reset(character):
+        ranks=character.get('skills',{})
+        parents=next(n['parents'] for n in CATALOG['ninja'] if n['id']=='reset')
+        return (type(ranks) is dict and type(ranks.get('cost')) is int and ranks['cost']==3 and
+                all(type(ranks.get(key)) is int and ranks[key]>=required
+                    for key,required in parents.items() if key!='cost'))
+
+    @staticmethod
+    def migrate_ninja_reset(profile):
+        character=profile['characters'].get('ninja',{})
+        ranks=character.get('skills',{})
+        if (type(ranks) is dict and type(ranks.get('reset')) is int and
+                ranks['reset']==1 and Store.legacy_ninja_reset(character)):
+            del ranks['reset']
+            character['skill_points']+=next(n['costs'][0] for n in CATALOG['ninja'] if n['id']=='reset')
+            return True
+        return False
+
+    @staticmethod
+    def migrate_jump_skills(profile):
+        changed=False
+        for character in profile['characters'].values():
+            if 'skills' not in character or character.get('jump_base')==2:
+                continue
+            ranks=character['skills']
+            rank=ranks.get('jump',0)
+            if type(rank) is not int or not 0<=rank<=2 or (rank and ranks.get('dash',0)<1):
+                raise ValueError('Invalid saved jump rank')
+            if rank:
+                if rank==2:ranks['jump']=1
+                else:ranks.pop('jump')
+                character['skill_points']+=2
+            character['jump_base']=2
+            changed=True
+        return changed
 
     @staticmethod
     def migrate_skills(profile):
@@ -109,6 +173,7 @@ class Store:
             if 'skills' not in character:
                 character['skills']={}
                 character['skill_points']+=character['level']-1+(character['level']==50)
+                character['jump_base']=2
 
     @staticmethod
     def fingerprint(profile):

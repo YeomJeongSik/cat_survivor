@@ -3,7 +3,7 @@ from .equipment import RULES, definition
 from .visuals import CHEST_OPENING, NEW_BADGE, EQUIPMENT_ART
 from .ui import ACCENT, INK, SECONDARY
 
-RARITY_COLORS={'common':SECONDARY,'rare':(152,202,132),'unique':(211,164,222),'legendary':ACCENT}
+RARITY_COLORS={'common':SECONDARY,'rare':(58,108,69),'unique':(126,68,137),'legendary':ACCENT}
 
 
 class GachaReveal:

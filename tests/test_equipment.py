@@ -125,12 +125,12 @@ class EquipmentTest(unittest.TestCase):
             with self.assertRaises(ValueError):self.store.transact('sell',{'item_id':'protected'})
 
     def test_equipment_caps_snapshot_and_real_projectile_damage(self):
-        world=World(bonuses={'damage':99,'move_speed':99,'dash_reduction':99})
+        world=World(bonuses={key:99 for key in RULES['caps']})
         self.assertEqual(world.bonuses,RULES['caps'])
         self.assertAlmostEqual(world.dash_cooldown,.875)
         w=World(bonuses={'damage':.2})
         w.next_spawn_at=float('inf');w.update_enemy=lambda e,dt:None
-        enemy=Enemy(580,w.cat.y+26,species='squirrel')
+        enemy=Enemy(580,w.cat.y+26,species='squirrel',max_hp=2.5)
         w.enemies=[enemy];w.aim=(enemy.x,enemy.y)
         w.shoot();w.update(.2)
         self.assertAlmostEqual(enemy.hp,1.9)
@@ -143,7 +143,7 @@ class EquipmentTest(unittest.TestCase):
         with self.assertRaises(ValueError):self.store.save_profile()
 
     def test_fractional_damage_does_not_leave_an_invisible_hp_residue(self):
-        enemy=Enemy(100,100,species='bee')
+        enemy=Enemy(100,100,species='bee',max_hp=1.)
         for _ in range(9):self.assertFalse(enemy.damage(.1))
         self.assertTrue(enemy.damage(.1))
         self.assertEqual(enemy.hp,0)

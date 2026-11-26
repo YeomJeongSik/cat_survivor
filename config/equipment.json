@@ -9,7 +9,24 @@
   "caps": {
     "damage": 0.65,
     "move_speed": 0.3,
-    "dash_reduction": 0.3
+    "dash_reduction": 0.3,
+    "crit": 0.5,
+    "crit_damage": 1.5,
+    "exp_bonus": 1.0,
+    "kill_heal": 0.5,
+    "gold_bonus": 1.0,
+    "basic_reduction": 0.5,
+    "dash_speed": 0.8,
+    "jump_height": 0.6,
+    "extra_jumps": 6,
+    "max_hp": 6,
+    "extra_dashes": 6,
+    "hurt_guard": 1.0,
+    "special_reduction": 0.5,
+    "free_attack": 0.5,
+    "dash_guard": 0.5,
+    "pickup_range": 2.0,
+    "extra_specials": 6
   },
   "rarities": {
     "common": {
@@ -70,105 +87,146 @@
     },
     "fish_charm": {
       "name": "물고기 참",
-      "stat": "damage",
-      "label": "공격력",
-      "base": 0.075
+      "stat": "crit",
+      "label": "치명타 확률",
+      "base": 0.04,
+      "unit": "percent"
     },
     "paw_glove": {
       "name": "발톱 장갑",
-      "stat": "damage",
-      "label": "공격력",
-      "base": 0.07
+      "stat": "crit_damage",
+      "label": "치명타 피해",
+      "base": 0.15,
+      "unit": "percent_points"
     },
     "star_pendant": {
       "name": "별 목걸이",
-      "stat": "damage",
-      "label": "공격력",
-      "base": 0.065
+      "stat": "exp_bonus",
+      "label": "경험치 획득",
+      "base": 0.08,
+      "unit": "percent"
     },
     "moon_badge": {
       "name": "달 배지",
-      "stat": "damage",
-      "label": "공격력",
-      "base": 0.085
+      "stat": "kill_heal",
+      "label": "처치 회복",
+      "base": 0.05,
+      "unit": "kills"
     },
     "lucky_coin": {
       "name": "행운 동전",
-      "stat": "damage",
-      "label": "공격력",
-      "base": 0.06
+      "stat": "gold_bonus",
+      "label": "골드 획득",
+      "base": 0.08,
+      "unit": "percent"
     },
     "feather_pen": {
       "name": "깃털 펜",
-      "stat": "damage",
-      "label": "공격력",
-      "base": 0.072
+      "stat": "basic_reduction",
+      "label": "평타 대기 단축",
+      "base": 0.05,
+      "unit": "percent"
     },
     "sneakers": {
       "name": "질주 운동화",
-      "stat": "move_speed",
-      "label": "이동속도",
-      "base": 0.045
+      "stat": "dash_speed",
+      "label": "대시 속도",
+      "base": 0.08,
+      "unit": "percent"
     },
     "wind_scarf": {
       "name": "바람 목도리",
-      "stat": "move_speed",
-      "label": "이동속도",
-      "base": 0.038
+      "stat": "jump_height",
+      "label": "점프 높이",
+      "base": 0.08,
+      "unit": "percent"
     },
     "wing_pin": {
       "name": "날개 핀",
-      "stat": "move_speed",
-      "label": "이동속도",
-      "base": 0.035
+      "stat": "extra_jumps",
+      "label": "추가 점프",
+      "base": 1,
+      "unit": "count",
+      "rarity_values": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     "leaf_cape": {
       "name": "나뭇잎 망토",
-      "stat": "move_speed",
-      "label": "이동속도",
-      "base": 0.042
+      "stat": "max_hp",
+      "label": "최대 체력",
+      "base": 1,
+      "unit": "count",
+      "rarity_values": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     "roller_skates": {
       "name": "롤러스케이트",
-      "stat": "move_speed",
-      "label": "이동속도",
-      "base": 0.048
+      "stat": "extra_dashes",
+      "label": "대시 충전 횟수",
+      "base": 1,
+      "unit": "count",
+      "rarity_values": [
+        1,
+        2,
+        3,
+        4
+      ]
     },
     "cloud_socks": {
       "name": "구름 양말",
-      "stat": "move_speed",
-      "label": "이동속도",
-      "base": 0.032
+      "stat": "hurt_guard",
+      "label": "피격 무적 연장",
+      "base": 0.1,
+      "unit": "seconds"
     },
     "hourglass": {
       "name": "모래시계",
-      "stat": "dash_reduction",
-      "label": "대시 충전 단축",
-      "base": 0.024
+      "stat": "special_reduction",
+      "label": "특수 대기 단축",
+      "base": 0.05,
+      "unit": "percent"
     },
     "lightning_brooch": {
       "name": "번개 브로치",
-      "stat": "dash_reduction",
-      "label": "대시 충전 단축",
-      "base": 0.022
+      "stat": "free_attack",
+      "label": "평타 미소모 확률",
+      "base": 0.04,
+      "unit": "percent"
     },
     "ninja_scroll": {
       "name": "닌자 두루마리",
-      "stat": "dash_reduction",
-      "label": "대시 충전 단축",
-      "base": 0.018
+      "stat": "dash_guard",
+      "label": "대시 후 보호 연장",
+      "base": 0.05,
+      "unit": "seconds"
     },
     "moon_bracelet": {
       "name": "초승 팔찌",
-      "stat": "dash_reduction",
-      "label": "대시 충전 단축",
-      "base": 0.021
+      "stat": "pickup_range",
+      "label": "아이템 획득 범위",
+      "base": 0.2,
+      "unit": "percent"
     },
     "magic_book": {
       "name": "마법책",
-      "stat": "dash_reduction",
-      "label": "대시 충전 단축",
-      "base": 0.026
+      "stat": "extra_specials",
+      "label": "특수 충전 횟수",
+      "base": 1,
+      "unit": "count",
+      "rarity_values": [
+        1,
+        2,
+        3,
+        4
+      ]
     }
   }
 }

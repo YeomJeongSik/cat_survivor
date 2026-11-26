@@ -18,7 +18,7 @@ def bonus_percent(seconds, kind):
 
 
 def initial_character():
-    return dict(level=1,exp=0,skill_points=0,skills={})
+    return dict(level=1,exp=0,skill_points=0,skills={},jump_base=2)
 
 
 def validate_progress(profile):

@@ -105,7 +105,7 @@ class RulesTest(unittest.TestCase):
         bullet=w.projectiles[0]
         self.assertAlmostEqual(bullet.dx,.6)
         self.assertAlmostEqual(bullet.dy,.8)
-        self.assertEqual(w.cat.ammo,2)
+        self.assertEqual(w.cat.ammo,0)
         start=(bullet.x,bullet.y)
         w.aim=(0,0)
         w.tick(.05,set())
@@ -125,7 +125,7 @@ class RulesTest(unittest.TestCase):
         w=World()
         w.next_spawn_at=math.inf
         w.shoot()
-        self.assertEqual((w.cat.ammo,len(w.projectiles)),(2,1))
+        self.assertEqual((w.cat.ammo,len(w.projectiles)),(0,1))
         for x,y,dx,dy in ((WORLD_WIDTH-1,300,1,0),(1,300,-1,0),(400,559,0,1),(400,81,0,-1)):
             for piercing in (False,True):
                 w.projectiles=[Projectile(x,y,dx=dx,dy=dy,piercing=piercing)]
@@ -167,23 +167,20 @@ class RulesTest(unittest.TestCase):
         w.tick(.01,set())
         self.assertEqual(replacement.hp,1)
 
-    def test_pickup_charge_gate_caps_and_ammo_are_independent(self):
+    def test_pickups_give_rewards_without_refilling_either_attack(self):
         w=World(skills={'unlock':1})
         w.next_spawn_at=math.inf
+        w.shoot();w.shoot(piercing=True)
         for count in range(1,41):
             w.items=[Item(w.cat.x,w.cat.y+18)]
             w.tick(.001,set())
-            self.assertEqual(w.cat.churu_collected,count%5 if count<10 else 0)
-            self.assertEqual(w.cat.pierce_charges,min(2,count//5))
-        self.assertEqual(w.cat.ammo,3)
-        w.shoot()
-        self.assertEqual((w.cat.ammo,w.cat.pierce_charges,w.cat.churu_collected),(2,2,0))
-        w.cat.ammo=0
-        for _ in range(2):w.shoot(piercing=True)
-        self.assertEqual((w.cat.ammo,w.cat.pierce_charges),(0,0))
+            self.assertEqual((w.cat.ammo,w.cat.pierce_charges),(0,0))
+            self.assertEqual((w.run_exp,w.run_gold,w.pickups),(count*2,count,count))
         count=len(w.projectiles)
         w.shoot(piercing=True)
         self.assertEqual(len(w.projectiles),count)
+        self.assertAlmostEqual(w.cat.ammo_cd,w.stats['basic_cooldown']-.04)
+        self.assertAlmostEqual(w.cat.special_cd,w.stats['special_cooldown']-.04)
 
     def test_dash_two_charges_share_sequential_nonresetting_recharge(self):
         w=World(skills={'dash':1})
@@ -217,12 +214,12 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(snapshot,(w.cat.dash_charges,w.cat.dash_cd,w.cat.ammo,w.cat.pierce_charges))
         self.assertFalse(w.projectiles)
 
-    def test_ammo_cap_is_three_including_pickups(self):
+    def test_attack_ready_capacity_is_one_including_pickups(self):
         w=World()
-        self.assertEqual(w.cat.ammo,3)
+        self.assertEqual(w.cat.ammo,1)
         w.items=[Item(w.cat.x,w.cat.y+18)]
         w.tick(.01,set())
-        self.assertEqual(w.cat.ammo,3)
+        self.assertEqual(w.cat.ammo,1)
 
     def test_enemy_species_hp_and_nonlethal_hits_preserve_ai(self):
         for species,spec in SETTINGS['monsters'].items():
@@ -238,7 +235,7 @@ class RulesTest(unittest.TestCase):
             self.assertFalse(e.damage())
         e=Enemy(200,200)
         e.damage(.25)
-        self.assertEqual(e.hp,1.25)
+        self.assertAlmostEqual(e.hp,SETTINGS['monsters']['magpie']['hp']-.25)
         for invalid in (0,-1,math.nan,math.inf):
             with self.assertRaises(ValueError):e.damage(invalid)
 
@@ -281,7 +278,7 @@ class RulesTest(unittest.TestCase):
         self.assertGreater(c.vy,0)
 
     def test_drop_keeps_one_air_jump_and_is_blocked_while_paused(self):
-        w=World(skills={'dash':1,'jump':1})
+        w=World(skills={'dash':1})
         w.cat.x=288
         w.cat.y=195
         w.pause()
@@ -308,7 +305,7 @@ class RulesTest(unittest.TestCase):
             self.assertEqual(w.events,[species+'_attack'])
 
     def test_cat_jump_shot_and_hurt_sounds_follow_actual_actions(self):
-        w=World(skills={'dash':1,'jump':1})
+        w=World(skills={'dash':1})
         w.next_spawn_at=math.inf
         w.events.clear()
         w.jump()
@@ -360,7 +357,7 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(w.time,before[0])
 
     def test_double_jump_dash_and_boundaries(self):
-        w=World(skills={'dash':1,'jump':1})
+        w=World(skills={'dash':1})
         w.jump()
         w.update(.1)
         velocity=w.cat.vy
@@ -539,7 +536,7 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(enemy_frame_state(e),'idle')
         self.assertFalse(e.exposed)
         self.assertFalse(e.damage())
-        self.assertEqual(e.hp,2)
+        self.assertEqual(e.hp,SETTINGS['monsters']['snake']['hp'])
         w.update_enemy(e,.51)
         self.assertEqual(e.state,'POP_UP')
         self.assertEqual(enemy_frame_state(e),'pop_up')

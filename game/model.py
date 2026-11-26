@@ -68,13 +68,14 @@ class Cat(Actor):
     grounded: bool = True
     jumps_used: int = 0
     hp: int = 3
-    ammo: int = BALANCE['ammo_max']
+    ammo: int = 1
     dash_left: float = 0.
     dash_guard: float = 0.
     dash_queue: list[int] = field(default_factory=list)
     dash_cd: float = 0.
     dash_charges: int = BALANCE['dash_max_charges']
-    churu_collected: int = 0
+    ammo_cd: float = 0.
+    special_cd: float = 0.
     pierce_charges: int = 0
     shot_cd: float = 0.
     invincible: float = 0.
@@ -245,6 +246,18 @@ class World(Combat):
         self.init_combat(skills)
 
     @property
+    def protection_left(self):
+        if self.mode not in ('PLAYING','PAUSED','COUNTDOWN'):return 0.
+        lunge_left=(self.lunge['left']/(self.stats['dash_length']/.12) if self.lunge else 0.)
+        return max(self.cat.invincible,self.cat.dash_guard,self.cat.dash_left,lunge_left)
+
+    @property
+    def shield_opacity(self):
+        remaining=self.protection_left
+        if remaining<=0:return 0.
+        return .2 if remaining<=.1+1e-9 and int((.1-remaining+1e-9)/.025)%2==0 else 1.
+
+    @property
     def rules(self):
         return difficulty_at(self.time)
 
@@ -281,6 +294,7 @@ class World(Combat):
         self.cat.dash_queue.clear()
         self.cat.dash_guard=self.cat.dash_left=0.
         self.orb_positions=[]
+        self.bonus_orbs=0
         self.pulses=[]
         self.cat.enter('DEAD')
         self.cat.vx = self.cat.vy = 0.
@@ -298,7 +312,7 @@ class World(Combat):
             c.enter('FALL')
             return
         if self.cat.jumps_used < self.stats['jumps']:
-            self.cat.vy, self.cat.grounded = BALANCE['jump_speed'], False
+            self.cat.vy, self.cat.grounded = BALANCE['jump_speed']*math.sqrt(1+self.bonuses['jump_height']), False
             self.cat.jumps_used += 1
             self.cat.enter('JUMP')
             self.events.append('jump')
@@ -314,7 +328,7 @@ class World(Combat):
             return
         c.facing = move or c.facing
         c.dash_left = BALANCE['dash_duration']
-        c.dash_guard=max(c.dash_guard,BALANCE['dash_duration']+BALANCE['dash_invincible_tail'])
+        c.dash_guard=max(c.dash_guard,BALANCE['dash_duration']+BALANCE['dash_invincible_tail']+self.bonuses['dash_guard'])
         if c.dash_charges == self.dash_max:
             c.dash_cd = self.dash_cooldown
         c.dash_charges -= 1
@@ -392,7 +406,7 @@ class World(Combat):
             c.facing = move
         c.vx = move * BALANCE['move_speed']*self.move_multiplier
         if c.dash_left > 0:
-            c.vx = c.facing * BALANCE['dash_speed']*self.move_multiplier*self.stats['dash_range']
+            c.vx = c.facing * BALANCE['dash_speed']*self.move_multiplier*self.stats['dash_range']*(1+self.bonuses['dash_speed'])
             c.dash_left = max(0., c.dash_left-dt)
             if not self.trails or self.time-self.trails[-1][3] > .025:
                 self.trails.append((c.x, c.y, c.facing, self.time))
@@ -610,7 +624,7 @@ class World(Combat):
             i.clock += dt
             if i.state == 'SPAWN' and i.clock > .15:
                 i.enter('IDLE')
-            if i.state != 'PRE_SPAWN_WARNING' and math.hypot(i.x-c.x,i.y-c.y-18) < 35:
+            if i.state != 'PRE_SPAWN_WARNING' and math.hypot(i.x-c.x,i.y-c.y-18) < 35*(1+self.bonuses['pickup_range']):
                 if i.kind == 'churu':
                     self.collect_churu()
                     self.events.append('pickup')
@@ -626,7 +640,7 @@ class World(Combat):
             for e in self.enemies:
                 if e.exposed and not e.spawn_grace and segment_hit(c.x,c.y+24,c.x,c.y+24,e.box(13*BALANCE['player_hitbox_scale'])) is not None:
                     c.hp -= 1
-                    c.invincible = BALANCE['invincible_seconds']
+                    c.invincible = BALANCE['invincible_seconds']+self.bonuses['hurt_guard']
                     c.hurt_left = .65
                     self.events.append('hurt')
                     if c.hp <= 0:

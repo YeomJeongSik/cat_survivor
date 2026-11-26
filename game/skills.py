@@ -1,8 +1,10 @@
 """Character-local skill definitions, spending and launch-time combat stats."""
 import json
+import math
 from pathlib import Path
 
 CATALOG = json.loads((Path(__file__).resolve().parents[1]/'config/skills.json').read_text(encoding='utf-8'))
+COMBAT = json.loads((Path(__file__).resolve().parents[1]/'config/combat.json').read_text(encoding='utf-8'))
 
 
 def budget(level):
@@ -49,14 +51,16 @@ def upgrade(character_id, character, skill_id):
 def combat_stats(character_id, ranks):
     validate_skills(character_id,ranks)
     r = lambda key: ranks.get(key,0)
-    stats = dict(hp=2+r('hp'), jumps=1+r('jump'), dashes=1+r('dash'),
+    stats = dict(hp=2+r('hp'), jumps=2+r('jump'), dashes=1+r('dash'),
                  move=1+.01*r('move'), dash_cd=1-.01*r('dash_cd'), dash_range=1+.01*r('dash_range'),
                  attack=1+.01*r('attack'), crit=.01*r('crit'), crit_damage=1.5*(1+.02*r('crit_damage')),
                  leech=[0,.002,.004,.006,.008,.01][r('leech')],
                  regen=[0,180,150,120][r('regen')], blood=[0,120,100,80][r('blood')],
-                 ammo=3+r('ammo'), stock=2+r('stock'), unlock=bool(r('unlock')),
+                 ammo=1, stock=1, unlock=bool(r('unlock')),
                  basic=.5+.01*r('basic_damage'), special=.7+.02*r('special_damage'),
-                 cost=5-r('cost'), free=.005*r('free'), size=1.5*(1+.05*r('size')),
+                 basic_cooldown=COMBAT['basic_cooldown_seconds']*(1-COMBAT['basic_reduction_per_rank']*r('ammo')-COMBAT['extra_basic_reduction_per_rank']*r('free')),
+                 special_cooldown=COMBAT['special_cooldown_seconds'][character_id]*(1-COMBAT['special_reduction_per_rank']*r('cost')-COMBAT['extra_special_reduction_per_rank']*r('stock')),
+                 size=1.5*(1+.05*r('size')),
                  radius=80+4*r('range'), angle=80+5*r('range'), interval=.3,
                  speed=360., special_size=1+.05*r('special_size'),
                  special_radius=120+6*r('special_range'), special_angle=110+5*r('special_range'),
@@ -72,15 +76,17 @@ def combat_stats(character_id, ranks):
                      special_radius=155+6*r('special_range'),special_angle=130+5*r('special_range'))
     elif character_id=='ninja':
         stats.update(basic=(.5+.01*r('basic_damage'))/3, special=.45+.01*r('special_damage'),
-                     cost=10-r('cost'), speed=180+20*r('speed'), interval=.2-.01*r('interval'),
+                     speed=180+20*r('speed'), interval=.2-.01*r('interval'),
                      dash_length=180+15*r('special_range'),dash_width=28+4*r('special_range'))
     elif character_id=='witch':
-        stats.update(basic=.20+.01*r('basic_damage'),growth=.0002+.0001*r('growth'),
-                     cost=15-r('cost'), orbs=2+2*r('orbs'), period=2.4-.05*r('orbit_speed'),
-                     radius=90.,boost_range=1.20+.02*r('boost_range'))
+        stats.update(basic=.20+.01*r('basic_damage'),growth=.0002+COMBAT['witch_growth_per_rank']*r('growth'),
+                     orbs=COMBAT['witch_base_orbs']+COMBAT['witch_orbs_per_rank']*r('orbs'),period=2.4-.05*r('orbit_speed'),
+                     radius=112.5,boost_range=1.20+.02*r('boost_range'))
     elif character_id=='baby':
-        stats.update(basic=.40+.01*r('basic_damage'),growth=.0003,cost=8-r('cost'),
-                     radius=85+5*r('range'), interval=3-.05*r('interval'))
+        interval=COMBAT['baby_howl_seconds']-.05*r('interval')
+        stats.update(hp=COMBAT['baby_base_hp']+r('hp'),basic=.40+.01*r('basic_damage'),growth=.0003,
+                     radius=COMBAT['baby_howl_radius']+5*r('range'),interval=interval,basic_cooldown=interval)
+    assert all(math.isfinite(stats[key]) and stats[key]>0 for key in ('basic_cooldown','special_cooldown'))
     return stats
 
 
