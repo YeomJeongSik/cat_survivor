@@ -11,6 +11,7 @@ from game.storage import Store
 from game.app import App
 from game.framework import scene_machine
 from game.lobby import Lobby
+from game.intro import Intro
 
 
 def dead_world(exp=12, gold=8, seconds=60):
@@ -29,6 +30,7 @@ def headless_app(store, world):
     app.show_play()
     app.store,app.world=store,world
     app.lobby=Lobby()
+    app.intro=Intro()
     app.dragging=None
     app.audio=Mock()
     app.ui_clock=0.

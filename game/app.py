@@ -18,6 +18,7 @@ from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
 from .intro import Intro
+from .menu_cursor import PawCursor
 from .time_skip import COST, TARGET, unlocked as skip_unlocked
 from .ui import ACCENT, ERROR, FRAME, HUD, INK, LIGHT, LINE, PRIMARY, REWARD, ROW, SECONDARY, SELECTED, SURFACE, clear_surfaces, painted_symbol, rounded_rect
 
@@ -238,6 +239,8 @@ class App:
     def __init__(self,save_folder=None):
         self.art = Art()
         self.intro = Intro()
+        self.cursor = PawCursor()
+        self.cursor.set_menu(True)
         self.store = Store(save_folder or ROOT/'save')
         self.world = None
         self.lobby = Lobby()
@@ -260,6 +263,7 @@ class App:
             self.error = '오디오 장치를 열 수 없습니다. 소리 없이 플레이합니다.'
 
     def close(self):
+        self.cursor.close()
         clear_surfaces()
         self.audio.close()
         self.art.labels.clear()
@@ -316,6 +320,9 @@ class App:
 
     def update(self,dt):
         self.ui_clock += dt
+        self.intro.update_petting(dt,self.store.profile['selected_character_id'],self.can_pet())
+        if self.intro.pet_last is None or not self.intro.pet_inside or self.intro.pet_joy<.12:
+            self.audio.stop_petting()
         if self.scene=='LOBBY':
             for event in self.lobby.update(dt):self.audio.play(event)
         if self.scene == 'PLAY':
@@ -731,6 +738,7 @@ class App:
                 p.draw_rectangle(x-8,9,x+8,11,237,gold,111,filled=True)
 
     def draw(self):
+        self.cursor.set_menu(self.scene in ('TITLE','LOBBY'))
         p.clear_canvas()
         self.buttons = []
         self.background()
@@ -853,9 +861,12 @@ class App:
         while p.SDL_PollEvent(ctypes.byref(event)):
             if event.type == p.SDL_QUIT:
                 self.running = False
+            elif event.type == p.SDL_RENDER_TARGETS_RESET:
+                clear_surfaces()
             elif event.type == p.SDL_WINDOWEVENT and event.window.event == p.SDL_WINDOWEVENT_FOCUS_LOST:
                 self.keys.clear()
                 self.mouse_buttons.clear()
+                self.intro.pet_last=None
                 self.dragging=None
                 if self.scene == 'PLAY' and self.world.mode == 'PLAYING':
                     self.world.pause()
@@ -908,6 +919,9 @@ class App:
                     self.world.aim=self.world_mouse
                 if event.type == p.SDL_MOUSEMOTION:
                     self.change_volume(self.mouse[0])
+                    if self.can_pet() and p.SDL_BUTTON_LEFT in self.mouse_buttons:
+                        if self.intro.pet_motion(self.mouse,self.ui_clock,self.store.profile['selected_character_id']):
+                            self.audio.play('pet')
                 elif event.type == p.SDL_MOUSEBUTTONDOWN:
                     button=event.button.button
                     if button in self.mouse_buttons:
@@ -919,9 +933,12 @@ class App:
                     elif playing and button==p.SDL_BUTTON_RIGHT:
                         self.world.shoot(piercing=True)
                     elif button==p.SDL_BUTTON_LEFT:
-                        self.click(*self.mouse)
+                        petting=(self.can_pet() and not any(contains(rect,*self.mouse) for rect,_,_ in self.buttons)
+                                 and self.intro.pet_press(self.mouse,self.ui_clock,self.store.profile['selected_character_id']))
+                        if not petting:self.click(*self.mouse)
                 elif event.type == p.SDL_MOUSEBUTTONUP:
                     self.mouse_buttons.discard(event.button.button)
+                    if event.button.button==p.SDL_BUTTON_LEFT:self.intro.pet_last=None
                     if self.dragging:
                         save_volume=self.dragging[0]!='potion_count'
                         self.dragging=None
@@ -969,6 +986,9 @@ class App:
             p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
         self.art.text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d} → 01:30',x,y-65,26,LIGHT,True)
         self.art.text('시간 이동 중',x,y-98,17,LIGHT,True)
+
+    def can_pet(self):
+        return self.scene=='LOBBY' and not (self.lobby.panel or self.controls_popup or self.exit_confirm or self.store.pending)
 
 
 def main():

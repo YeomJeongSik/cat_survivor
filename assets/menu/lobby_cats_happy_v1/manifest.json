@@ -1,0 +1,65 @@
+{
+  "tool": "OpenAI built-in image_gen",
+  "date": "2026-11-26",
+  "transparent_background": true,
+  "alignment": "Whole-image scale and translation to match original alpha bounds and canvas. No eye mesh or runtime face deformation.",
+  "prompts": {
+    "nabi": "Edit the attached image to make a HAPPY PETTING EXPRESSION variant for a game crossfade. This attached orange and cream cat is the exact edit target and sole visual authority. Preserve the exact full-body sitting pose, outline, scale, pixel placement, paws, tail, body, fur patterns, rough warm-brown brush contours, and matte broad digital brushwork. Change ONLY the facial expression: both eyes gently closed in relaxed upward-curved smiling arcs, a tiny sweet contented cat smile, feeling blissful while being petted. No added hearts, blush symbols, objects, text, background or floor shadow. Keep same 1199x1312 transparent canvas, same framing and same silhouette, so normal and happy pictures can fade smoothly without the cat shifting. Full ears, feet and tail visible. This must be a separate complete happy cat PNG with genuine transparent background. Do NOT squish the existing eyes mechanically; paint a natural happy expression matching the original illustration.",
+    "black": "Edit the attached full-body painted cat into a separate HAPPY PETTING expression PNG for a game crossfade. Exact edit target: charcoal black fur and golden eyes, no accessories. Preserve its identical sitting pose, full-body silhouette, framing, body proportions, feet, tail, accessories, pattern placement, soft broad matte brush strokes and warm rough brown outlines. Change the face ONLY into blissfully happy: softly closed upward-curved smiling eyelids and a tiny gentle cat smile (for baby keep pacifier). No mechanical eye squeezing; naturally paint a happy face matching the original brush illustration. Full cat on genuine transparent background, no floor shadow, no hearts, no blush marks, no words, no additional objects. Match the original canvas and exact cat position as closely as possible; camera, pose and scale must stay fixed for fading between normal and happy art. Do not enlarge the head or simplify the existing fur textures.",
+    "witch": "Edit the attached full-body painted cat into a separate HAPPY PETTING expression PNG for a game crossfade. Exact edit target: gray cream cat, original purple witch hat and bow. Preserve its identical sitting pose, full-body silhouette, framing, body proportions, feet, tail, accessories, pattern placement, soft broad matte brush strokes and warm rough brown outlines. Change the face ONLY into blissfully happy: softly closed upward-curved smiling eyelids and a tiny gentle cat smile (for baby keep pacifier). No mechanical eye squeezing; naturally paint a happy face matching the original brush illustration. Full cat on genuine transparent background, no floor shadow, no hearts, no blush marks, no words, no additional objects. Match the original canvas and exact cat position as closely as possible; camera, pose and scale must stay fixed for fading between normal and happy art. Do not enlarge the head or simplify the existing fur textures.",
+    "ninja": "Edit the attached full-body painted cat into a separate HAPPY PETTING expression PNG for a game crossfade. Exact edit target: original charcoal ninja hood and outfit, red scarf. Preserve its identical sitting pose, full-body silhouette, framing, body proportions, feet, tail, accessories, pattern placement, soft broad matte brush strokes and warm rough brown outlines. Change the face ONLY into blissfully happy: softly closed upward-curved smiling eyelids and a tiny gentle cat smile (for baby keep pacifier). No mechanical eye squeezing; naturally paint a happy face matching the original brush illustration. Full cat on genuine transparent background, no floor shadow, no hearts, no blush marks, no words, no additional objects. Match the original canvas and exact cat position as closely as possible; camera, pose and scale must stay fixed for fading between normal and happy art. Do not enlarge the head or simplify the existing fur textures.",
+    "baby": "Edit the attached full-body painted cat into a separate HAPPY PETTING expression PNG for a game crossfade. Exact edit target: pale apricot cream baby cat, pink ribbon and ORIGINAL PACIFIER covering mouth; keep pacifier intact. Preserve its identical sitting pose, full-body silhouette, framing, body proportions, feet, tail, accessories, pattern placement, soft broad matte brush strokes and warm rough brown outlines. Change the face ONLY into blissfully happy: softly closed upward-curved smiling eyelids and a tiny gentle cat smile (for baby keep pacifier). No mechanical eye squeezing; naturally paint a happy face matching the original brush illustration. Full cat on genuine transparent background, no floor shadow, no hearts, no blush marks, no words, no additional objects. Match the original canvas and exact cat position as closely as possible; camera, pose and scale must stay fixed for fading between normal and happy art. Do not enlarge the head or simplify the existing fur textures."
+  },
+  "assets": {
+    "nabi": {
+      "original": "nabi_options/brush_reference_sitting_v1.png",
+      "original_sha256": "c507face9a11b9ceb980e3ae536a006f1d686f4e550f90a2cfbdeacedf2f0bd5",
+      "generated": "generated/nabi.png",
+      "image": "nabi.png",
+      "size": [
+        1199,
+        1312
+      ]
+    },
+    "black": {
+      "original": "lobby_cats_brush_v1/black.png",
+      "original_sha256": "d9ed101931b5a10f485fb4cee0e21941cb16d836c428b709450231743ef6f812",
+      "generated": "generated/black.png",
+      "image": "black.png",
+      "size": [
+        1199,
+        1312
+      ]
+    },
+    "witch": {
+      "original": "lobby_cats_brush_v1/witch.png",
+      "original_sha256": "acf4286119851e96588b2106d1c491f286d57d0e2a792b20fe0365056c52651c",
+      "generated": "generated/witch.png",
+      "image": "witch.png",
+      "size": [
+        1199,
+        1312
+      ]
+    },
+    "ninja": {
+      "original": "lobby_cats_brush_v1/ninja_outfit_v2.png",
+      "original_sha256": "1a1963da254b9c1f40c98e9b5a452f9854af63242eac478919daf556cc26afce",
+      "generated": "generated/ninja.png",
+      "image": "ninja.png",
+      "size": [
+        1199,
+        1312
+      ]
+    },
+    "baby": {
+      "original": "lobby_cats_brush_v1/baby_ribbon_v5.png",
+      "original_sha256": "72ed56912c63df8cbc5889058238e0d204f2742619938a0cbfafd2be32281aa1",
+      "generated": "generated/baby.png",
+      "image": "baby.png",
+      "size": [
+        1108,
+        1420
+      ]
+    }
+  }
+}

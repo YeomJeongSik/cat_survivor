@@ -1,0 +1,27 @@
+{
+  "generator": "Original local Python synthesis: irregular low vocal pulses and filtered breath noise",
+  "source": "No third-party samples, AI service, API, or paid tools",
+  "files": [
+    {
+      "file": "sfx/pet.wav",
+      "seconds": 1.2499773242630385,
+      "peak": 0.379974365234375,
+      "rms": 0.06306316751131265,
+      "sha256": "4d008efa611fdeb51b23186137ad6285ad9fa3724759801188b9b926f4f8c152"
+    },
+    {
+      "file": "sfx/pet_2.wav",
+      "seconds": 1.3299773242630386,
+      "peak": 0.379974365234375,
+      "rms": 0.0688849574423095,
+      "sha256": "261f1cdf3bb4e6f0b9f97d8b92154e61d4d5bb9cc0d392e252c37e64ecbba2c3"
+    },
+    {
+      "file": "sfx/pet_3.wav",
+      "seconds": 1.4099773242630385,
+      "peak": 0.379974365234375,
+      "rms": 0.05314344987613534,
+      "sha256": "24164d05a3beb835d6d013eb52b91190acf3ca956ad0f4b0f3820349443c7b69"
+    }
+  ]
+}
