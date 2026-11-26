@@ -757,8 +757,7 @@ class App:
         elif self.scene == 'LOBBY':
             self.lobby.draw(self)
         else:
-            self.art.text('냥이',72,494,58,LIGHT)
-            self.art.text('서바이버',72,405,58,LIGHT)
+            self.intro.draw_title(self.art,self.ui_clock)
             self.button('시작하기',(72,192,332,240),'start',primary=True)
             color=REWARD if contains(CONTROLS_BUTTON,*self.mouse) else LIGHT
             self.art.text('키 설명',72,152,16,color)

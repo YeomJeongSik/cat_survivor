@@ -7,6 +7,7 @@ import pico2d.pico2d as native
 
 ROOT=Path(__file__).resolve().parents[1]
 LEAF_COUNT=28
+TITLE_SCALE=.375
 LEAF=((-1,0),(-.4,.2),(-.55,.7),(-.15,.45),(0,1),(.15,.45),(.55,.7),
       (.4,.2),(1,0),(.5,-.3),(.6,-.65),(.15,-.5),(0,-.9),(-.15,-.5),(-.6,-.65),(-.5,-.3))
 
@@ -15,6 +16,27 @@ def cat_pose(clock,box):
     width=235*(1+.003*math.sin(math.tau*clock/5.5))
     height=235*(box[3]-box[1])/(box[2]-box[0])*(1+.016*math.sin(math.tau*clock/5.5))
     return 968,86+height/2,width,height
+
+
+def title_part_angle(name,clock):
+    if name=='tail':
+        return 5*math.sin(math.tau*clock/4.8)
+    if name not in ('ear_left','ear_right'):
+        return 0.
+    phase=(clock-(1.2 if name=='ear_left' else 3.4))%6.8
+    if phase>=1.1:
+        return 0.
+    return (9 if name=='ear_left' else -8)*math.sin(math.pi*phase/1.1)**2*math.sin(math.tau*phase/1.1)
+
+
+
+def title_layer_geometry(layer):
+    left,top,right,bottom=layer['box']
+    px,py=layer['pivot']
+    return (40+left*TITLE_SCALE,565-top*TITLE_SCALE,
+            (right-left)*TITLE_SCALE,(bottom-top)*TITLE_SCALE,
+            (px-left)*TITLE_SCALE,(py-top)*TITLE_SCALE)
+
 
 
 def lobby_cat_pose(clock,portrait):
@@ -50,6 +72,7 @@ def draw_leaf(x,y,size,angle,color):
 
 class Intro:
     def __init__(self):
+        self.title_layers=json.loads((ROOT/'assets/menu/title_wordmark_v4/layers.json').read_text())['layers']
         self.box=json.loads((ROOT/'assets/menu/intro_brush_v1.json').read_text(encoding='utf-8'))['content_box']
         self.lobby_portraits=json.loads((ROOT/'assets/menu/lobby_cats_brush_v1.json').read_text(encoding='utf-8'))['portraits']
 
@@ -91,3 +114,13 @@ class Intro:
         image=art.image('menu/sleeping_cat_brush_v1.png')
         left,top,right,bottom=self.box
         image.clip_composite_draw(left,image.h-bottom,right-left,bottom-top,0,'',*cat_pose(clock,self.box))
+
+    def draw_title(self,art,clock):
+        for layer in self.title_layers:
+            image=art.image('menu/title_wordmark_v4/'+layer['name']+'.png')
+            p.SDL_SetTextureScaleMode(image.texture,p.SDL_ScaleModeLinear)
+            x,top,width,height,px,py=title_layer_geometry(layer)
+            destination=p.SDL_FRect(x,p.get_canvas_height()-top,width,height)
+            pivot=p.SDL_FPoint(px,py)
+            p.SDL_RenderCopyExF(native.renderer,image.texture,None,destination,
+                                title_part_angle(layer['name'],clock),pivot,p.SDL_FLIP_NONE)
