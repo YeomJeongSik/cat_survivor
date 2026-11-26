@@ -1,0 +1,21 @@
+{
+  "width": 1706,
+  "height": 922,
+  "content_box": [
+    27,
+    23,
+    1688,
+    908
+  ],
+  "breathing_seconds": 5.5,
+  "source": "Built-in image_gen; approved Nabi style, previous intro pose only",
+  "style_reference": "nabi_options/brush_reference_sitting_v1.png",
+  "pose_reference": "sleeping_cat_v1.png",
+  "sha256": "b3dbf4041b13356af9cd3f107622552cbfc53e84ea76967d357d7a11438cad4c",
+  "cat_prompt": "Approved Nabi matte cream/apricot rough brush illustration, warm irregular brown outlines; eyes closed, head at left on two cream forepaws, body at right, striped tail across front; original intro pose only; isolated true transparent PNG; no pixel art, 3D, individual fur, scenery, props or shadow.",
+  "foot_position": [
+    968,
+    86
+  ],
+  "display_width": 235
+}

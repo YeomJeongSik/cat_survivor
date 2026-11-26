@@ -1,0 +1,19 @@
+{
+  "width": 1122,
+  "height": 1402,
+  "content_box": [
+    0,
+    15,
+    1108,
+    1394
+  ],
+  "breathing_seconds": 5.5,
+  "foot_position": [
+    483,
+    112
+  ],
+  "display_height": 174,
+  "character_id": "nabi",
+  "source": "Built-in imagegen; reference assets/menu/sleeping_cat_v1.png",
+  "sha256": "50091b9c1c5330cb68aa2639f5217a936e3dfc1d140d11a1fdeb78d474989f5d"
+}

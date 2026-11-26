@@ -1,0 +1,79 @@
+{
+  "body_height": 260,
+  "foot_position": [
+    483,
+    112
+  ],
+  "breathing_seconds": 5.5,
+  "body_box_note": "Visible cat ear tip to lowest paw/tail, excluding hat and scarf. Body height is normalized at draw time; original PNGs preserved.",
+  "source": "Built-in image_gen; approved Nabi reference only. Same sitting pose, broad matte brushwork, rough brown contour; only fur colors and character accessories vary.",
+  "portraits": {
+    "nabi": {
+      "image": "nabi_options/brush_reference_sitting_v1.png",
+      "size": [
+        1199,
+        1312
+      ],
+      "body_box": [
+        162,
+        36,
+        1088,
+        1282
+      ]
+    },
+    "black": {
+      "image": "lobby_cats_brush_v1/black.png",
+      "size": [
+        1199,
+        1312
+      ],
+      "body_box": [
+        160,
+        34,
+        1095,
+        1295
+      ]
+    },
+    "witch": {
+      "image": "lobby_cats_brush_v1/witch.png",
+      "size": [
+        1199,
+        1312
+      ],
+      "body_box": [
+        213,
+        163,
+        1018,
+        1281
+      ]
+    },
+    "ninja": {
+      "image": "lobby_cats_brush_v1/ninja_outfit_v2.png",
+      "size": [
+        1199,
+        1312
+      ],
+      "body_box": [
+        161,
+        36,
+        1106,
+        1294
+      ],
+      "edit": "Charcoal wrap ninja outfit with sash, original hood and red scarf retained"
+    },
+    "baby": {
+      "image": "lobby_cats_brush_v1/baby_ribbon_v5.png",
+      "size": [
+        1108,
+        1420
+      ],
+      "body_box": [
+        71,
+        38,
+        1090,
+        1402
+      ],
+      "edit": "Enlarged existing pacifier roughly 1.5x, dusty pink ribbon band with bow around upper-right ear; same rough brown brush outlines and matte painted patches; original body geometry retained."
+    }
+  }
+}

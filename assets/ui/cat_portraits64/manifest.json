@@ -1,0 +1,22 @@
+{
+  "nabi": {
+    "source": "nabi_options/brush_reference_sitting_v1.png",
+    "sha256": "c507face9a11b9ceb980e3ae536a006f1d686f4e550f90a2cfbdeacedf2f0bd5"
+  },
+  "black": {
+    "source": "lobby_cats_brush_v1/black.png",
+    "sha256": "d9ed101931b5a10f485fb4cee0e21941cb16d836c428b709450231743ef6f812"
+  },
+  "witch": {
+    "source": "lobby_cats_brush_v1/witch.png",
+    "sha256": "acf4286119851e96588b2106d1c491f286d57d0e2a792b20fe0365056c52651c"
+  },
+  "ninja": {
+    "source": "lobby_cats_brush_v1/ninja_outfit_v2.png",
+    "sha256": "1a1963da254b9c1f40c98e9b5a452f9854af63242eac478919daf556cc26afce"
+  },
+  "baby": {
+    "source": "lobby_cats_brush_v1/baby_ribbon_v5.png",
+    "sha256": "72ed56912c63df8cbc5889058238e0d204f2742619938a0cbfafd2be32281aa1"
+  }
+}

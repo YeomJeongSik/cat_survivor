@@ -1,0 +1,19 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "content_box": [
+    74,
+    79,
+    1437,
+    948
+  ],
+  "source": "Built-in imagegen, user-supplied curled-cat pose reference",
+  "style": "soft_handdrawn_v1",
+  "display_width": 190,
+  "foot_position": [
+    483,
+    112
+  ],
+  "status": "comparison candidate, not selected",
+  "sha256": "02841094e3ad7726c9ce662e85944dc379f367a89053d1ae4bbfc566fa99c0eb"
+}

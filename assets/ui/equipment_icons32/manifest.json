@@ -1,0 +1,126 @@
+{
+  "size": 32,
+  "filter": "premultiplied-alpha area average",
+  "entries": [
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/bell.png",
+      "image": "ui/equipment_icons32/bell.png",
+      "source_sha256": "42d94d378c5693d79c9660f8588f147f0c743ccae51e4c9373ed6d0e102310e4",
+      "sha256": "4aa1a80700b696e17b7efe5e060c4a2e682a64ed6ea8e86ea155e4a6212dfc63"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/boots.png",
+      "image": "ui/equipment_icons32/boots.png",
+      "source_sha256": "6b139f45553cc2cc40f3d83d855c740d475577d98e6457892ac85c3a7e3df4ea",
+      "sha256": "5df13c369b8e720fba11712266a9f52e3788d4083b41f7c763465ae0b39dbaed"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/cloud_socks.png",
+      "image": "ui/equipment_icons32/cloud_socks.png",
+      "source_sha256": "773c498953ae6593151a7679d907fa141109650d7f4c2c081a18113332f28c75",
+      "sha256": "ee113c29693df5a9cfad9b49cf74cadbb369de75a368f1e64b34f55b20430051"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/feather_pen.png",
+      "image": "ui/equipment_icons32/feather_pen.png",
+      "source_sha256": "9b08767376b2467c4a2562bc09e0a5092a909e1cc28eb12af9fa76561f8550fe",
+      "sha256": "ebc90377f9b8a44ede02473a8467b492259a48633d25444efb17fc8136225179"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/fish_charm.png",
+      "image": "ui/equipment_icons32/fish_charm.png",
+      "source_sha256": "02b6db9df844fd047b79e244b00f8c6ebe37653e3340f5abe5639f5b93824a2f",
+      "sha256": "bbafc0c8330119a8223084c16c4d8baea1612e329eeb0ba6108b44596f4fd47f"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/hourglass.png",
+      "image": "ui/equipment_icons32/hourglass.png",
+      "source_sha256": "64794ae06d5c18dfa7b40e749fa0e23281ec69481831f644c8727d003d19557f",
+      "sha256": "59dd2618599913a5a045ae4cb60df5cc8962019a389813529b37f4beff7f633b"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/leaf_cape.png",
+      "image": "ui/equipment_icons32/leaf_cape.png",
+      "source_sha256": "4c0269b5ac0634c5b13629e24488a05c6956468a6115cb037878a5a8c258cbbf",
+      "sha256": "347f915acbde60c67039ff8ce85b3795cc59661e5415ec1e15cf0e9ca7922e87"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/lightning_brooch.png",
+      "image": "ui/equipment_icons32/lightning_brooch.png",
+      "source_sha256": "749fd476028c65596e355f16e557f2069259cf9a2140250918fa6b69604ea5c0",
+      "sha256": "bbaf8742060f31d8fdf75e8f80ddcdab2659f0a2bfb3006b6077d81d7868d364"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/lucky_coin.png",
+      "image": "ui/equipment_icons32/lucky_coin.png",
+      "source_sha256": "894e898086f632d268c698ba8e07417697bdc3af24c67b933edf2e707ef6f789",
+      "sha256": "3084bbaa81d85125aae95f2c06b73193e49f22df19ae63f3d6bb2ab26e197b3d"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/magic_book.png",
+      "image": "ui/equipment_icons32/magic_book.png",
+      "source_sha256": "d02e3d81cca9edaf5035a3ebc15125ebd2c65767928a976bca45d5f252642a77",
+      "sha256": "1e58cb7518400aea9b185d388d0fa3722e9585580c6f404456e7f8c3d780d3de"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/moon_badge.png",
+      "image": "ui/equipment_icons32/moon_badge.png",
+      "source_sha256": "cf0d918ef2fc3ecacff7fe9542494f51c54c2d37425dde13ca7131bc2365487d",
+      "sha256": "8f3476577e3f84f9dc9cf1b42d8ca67ee750b54e16a9675ed2edf530677acd8c"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/moon_bracelet.png",
+      "image": "ui/equipment_icons32/moon_bracelet.png",
+      "source_sha256": "e21db1515f7558d0d692928a0e70d86e0dc0f6573c2151bf7a8b992b4a4c5c24",
+      "sha256": "4dfe634bb98589f0a41cef287132a9c37293676258ff4ada199b1a15ce2da3fa"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/ninja_scroll.png",
+      "image": "ui/equipment_icons32/ninja_scroll.png",
+      "source_sha256": "55fd492ae2851d0b9ed76f75da6ffea3a94222d457bf45ecb9c7581bcb8bb254",
+      "sha256": "d0ea9cc5eb50318b0cdd4126dffcb02c5ca671d3c25fd6710babcbc066b8c26f"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/paw_glove.png",
+      "image": "ui/equipment_icons32/paw_glove.png",
+      "source_sha256": "0a7c68c8abf0f8116a8367f641f34cdc7dea791af40dd07c83adc378f5682b6b",
+      "sha256": "d4d8e98797660dcccde47f6b0d5065f2bc33ee9d99cca6725862a57ad75ec29c"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/ribbon.png",
+      "image": "ui/equipment_icons32/ribbon.png",
+      "source_sha256": "6b9e48128cb52c4ef33bd10fb84d3a334b9d237e6be5af587310f19e9c286d70",
+      "sha256": "d9decac9347ed9ed6a901377c0f6c08fb5f8284fcacdb4faf065946cb7784e18"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/roller_skates.png",
+      "image": "ui/equipment_icons32/roller_skates.png",
+      "source_sha256": "287b1aafcc9baa09ccc9734ae584b3fb28f01f07b69b1235399017fcef32b282",
+      "sha256": "f2226bde663289e35823b771ebc893bce74fa35ba789393858c7dbbfb390fb45"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/sneakers.png",
+      "image": "ui/equipment_icons32/sneakers.png",
+      "source_sha256": "570fb90701b9b22e75652191b167c05de2c19111df29350e47b2e27f54da4850",
+      "sha256": "4f1fef9edba934b09f32b3e523fd9b7776398da69f727f6f4b87dfbcfd163bea"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/star_pendant.png",
+      "image": "ui/equipment_icons32/star_pendant.png",
+      "source_sha256": "81b14897f384c29b8ff9377f4297f5349d1fc0c009b147e734fac6dd2e719541",
+      "sha256": "1a2606e8101b3213d9c4cf44968238b311b50e66cc351d294383b6c4ba999cc1"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/wind_scarf.png",
+      "image": "ui/equipment_icons32/wind_scarf.png",
+      "source_sha256": "830db902b450daa23cb1cbe1a050c9ed1c2d5c764fb3a4494fb4136d5f6cc011",
+      "sha256": "30cc3b3103150152d47d1147bd928407ec964933b36706eaf68f8d5df5328b14"
+    },
+    {
+      "source": "output/nyangi_art_v7/png/sprites/equipment/wing_pin.png",
+      "image": "ui/equipment_icons32/wing_pin.png",
+      "source_sha256": "65ca6c7dcdedc69e07fcfc0a60ecf6bf003c4f1b3a67dc30e20d4baf8048f8b2",
+      "sha256": "a4ea6a4ede64fde31156ce71dc1f4106e9e89d3d0c242c5d7e87c64475de1f83"
+    }
+  ]
+}

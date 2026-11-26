@@ -1,0 +1,20 @@
+{
+  "width": 1536,
+  "height": 1024,
+  "content_box": [
+    124,
+    67,
+    1386,
+    948
+  ],
+  "breathing_seconds": 5.5,
+  "foot_position": [
+    483,
+    112
+  ],
+  "display_width": 190,
+  "character_id": "nabi",
+  "source": "Built-in imagegen; intro sleeping_cat_v1.png identity and user-supplied curled-cat pose reference",
+  "pose": "Curled oval, head tilted down left, paws tucked, tail around front",
+  "sha256": "3a0c469f61db08d290d7452447b8eb3699171f7fe6793742ea0d958796eb1143"
+}
