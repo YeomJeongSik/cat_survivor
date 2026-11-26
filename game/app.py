@@ -17,7 +17,7 @@ from .rewards import settle_run
 from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
-from .cooldown_ui import cooldown_bars, BAR_WIDTH, BAR_HEIGHT, BAR_ALPHA
+from .cooldown_ui import cooldown_bars, dash_dots, BAR_WIDTH, BAR_HEIGHT, BAR_ALPHA
 from .intro import Intro
 from .menu_cursor import PawCursor
 from .time_skip import COST, TARGET, unlocked as skip_unlocked
@@ -522,6 +522,7 @@ class App:
                                 scale=projectile.scale,rotation=math.atan2(projectile.dy,projectile.dx))
 
         self.player_cooldown_bars()
+        self.player_dash_dots()
 
     def gameplay_ui(self):
         w,c = self.world,self.world.cat
@@ -535,7 +536,6 @@ class App:
         if w.character_id in ('witch','baby'):
             self.art.outlined_text(f'츄르 획득 {w.pickups}',220,24,15,center=False)
         self.art.outlined_text(f'EXP {w.run_exp:,}   GOLD {w.run_gold:,}',28,605,14,center=False)
-        self.charge_hud()
         self.art.outlined_text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d}',480,605,30)
         self.time_skip_ui()
         if w.warning_message and w.time_skip_elapsed is None:
@@ -701,20 +701,6 @@ class App:
                                (mx,my-21,mx,my-7),(mx,my+7,mx,my+21)):
                 stroke(ax,ay,bx,by)
 
-    def charge_hud(self):
-        w=self.world
-        c=w.cat
-        self.art.outlined_text(f'대시 {c.dash_charges}/{w.dash_max}',360,24,15,center=False)
-        progress=1-c.dash_cd/self.world.dash_cooldown
-        step=min(32,200/w.dash_max)
-        width=step-7
-        for i in range(w.dash_max):
-            left=360+i*step
-            p.draw_rectangle(left-2,41,left+width+2,49,*FRAME,filled=True)
-            p.draw_rectangle(left,43,left+width,47,*LINE,filled=True)
-            fill=1. if i<c.dash_charges else progress if i==c.dash_charges else 0.
-            if fill>0:
-                p.draw_rectangle(left,43,left+width*fill,47,*PRIMARY,filled=True)
 
     def draw(self):
         self.cursor.set_menu(self.scene in ('TITLE','LOBBY'))
@@ -988,6 +974,39 @@ class App:
                 if filled:
                     p.SDL_SetRenderDrawColor(native.renderer,*color,BAR_ALPHA)
                     p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1+empty,BAR_WIDTH-2,filled))
+        finally:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
+
+    def player_dash_dots(self):
+        dots=dash_dots(self.world)
+        if not dots:return
+        blend=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
+        def arc(x,y,radius,progress,color,alpha):
+            p.SDL_SetRenderDrawColor(native.renderer,*color,alpha)
+            steps=max(1,math.ceil(32*progress))
+            for i in range(steps):
+                a=-math.pi/2+math.tau*progress*i/steps
+                b=-math.pi/2+math.tau*progress*(i+1)/steps
+                p.SDL_RenderDrawLine(native.renderer,round(x+math.cos(a)*radius),round(y+math.sin(a)*radius),
+                                    round(x+math.cos(b)*radius),round(y+math.sin(b)*radius))
+        try:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+            flashing=self.world.cat.dash_charges==self.world.dash_max
+            for x,y,ready,progress,alpha in dots:
+                x=round(x);y=round(p.get_canvas_height()-y);alpha=round(alpha*255)
+                arc(x,y,4,1.,FRAME,alpha)
+                if ready:
+                    color=REWARD if flashing else (236,245,223)
+                    p.SDL_SetRenderDrawColor(native.renderer,*color,alpha)
+                    for row in range(-2,3):
+                        extent=round(math.sqrt(4-row*row))
+                        p.SDL_RenderDrawLine(native.renderer,x-extent,y+row,x+extent,y+row)
+                    if flashing:
+                        radius=5+math.sin(self.world.cat.dash_ready_left/.55*math.pi)
+                        arc(x,y,radius,1.,REWARD,alpha)
+                elif progress>0:
+                    arc(x,y,5,progress,(114,211,168),alpha)
         finally:
             p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
 

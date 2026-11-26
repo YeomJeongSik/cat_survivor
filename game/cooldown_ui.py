@@ -22,3 +22,19 @@ def cooldown_bars(world):
         progress=max(0.,min(1.,1-cat.ammo_cd/world.stats['basic_cooldown']))
         bars.append(('basic',left+BAR_WIDTH+4,bottom,progress,(174,178,184)))
     return bars
+
+
+def dash_dots(world):
+    cat=world.cat
+    if cat.hp<=0 or world.mode not in ('PLAYING','PAUSED','COUNTDOWN'):
+        return []
+    full=cat.dash_charges==world.dash_max
+    if full and cat.dash_ready_left<=0:return []
+    alpha=.85 if not full else .9*min(1.,cat.dash_ready_left/.25)
+    spacing=min(12,72/max(1,world.dash_max-1))
+    half=(world.dash_max-1)*spacing/2
+    center=max(half+7,min(WORLD_WIDTH-half-7,cat.x))
+    y=max(63,min(573,cat.y-11))
+    progress=max(0.,min(1.,1-cat.dash_cd/world.dash_cooldown))
+    return [(center-half+i*spacing,y,i<cat.dash_charges,
+             progress if i==cat.dash_charges else 0.,alpha) for i in range(world.dash_max)]

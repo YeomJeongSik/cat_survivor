@@ -75,6 +75,7 @@ class Cat(Actor):
     dash_queue: list[int] = field(default_factory=list)
     dash_cd: float = 0.
     dash_charges: int = BALANCE['dash_max_charges']
+    dash_ready_left: float = 0.
     ammo_cd: float = 0.
     special_cd: float = 0.
     pierce_charges: int = 0
@@ -366,6 +367,7 @@ class World(Combat):
         if c.dash_charges == self.dash_max:
             c.dash_cd = self.dash_cooldown
         c.dash_charges -= 1
+        c.dash_ready_left=0.
         c.enter('DASH')
         self.events.append('dash')
 
@@ -423,7 +425,7 @@ class World(Combat):
     def update_cat(self, dt, keys):
         c = self.cat
         was_grounded = c.grounded
-        for name in ('shot_cd', 'invincible', 'dash_guard', 'hurt_left', 'attack_left', 'heal_left'):
+        for name in ('shot_cd', 'invincible', 'dash_guard', 'hurt_left', 'attack_left', 'heal_left', 'dash_ready_left'):
             setattr(c, name, max(0., getattr(c, name)-dt))
         if c.dash_charges < self.dash_max:
             c.dash_cd -= dt
@@ -432,6 +434,7 @@ class World(Combat):
                 c.dash_cd += self.dash_cooldown
             if c.dash_charges == self.dash_max:
                 c.dash_cd = 0.
+                c.dash_ready_left=.55
         if self.lunge is not None:
             self.update_lunge(dt)
             return
