@@ -1,0 +1,48 @@
+{
+  "generator": "Local original synthesis: low body thud for player, short dry impact for enemy",
+  "license": "Original project audio; no third-party recordings or paid services",
+  "files": [
+    {
+      "file": "hurt.wav",
+      "seconds": 0.28,
+      "peak": 0.5,
+      "rms": 0.08707614475399603,
+      "sha256": "a4930339d5adbcc728f31da0e1602b1fe557952c17b8cf9614a6ac2c9889addd"
+    },
+    {
+      "file": "hurt_2.wav",
+      "seconds": 0.28798185941043086,
+      "peak": 0.5,
+      "rms": 0.08753595666521577,
+      "sha256": "faa274911e11256420ba026bbe1f1041f504d2e0e809e8745d7496675408b1d6"
+    },
+    {
+      "file": "hurt_3.wav",
+      "seconds": 0.29600907029478457,
+      "peak": 0.5,
+      "rms": 0.08065976915433067,
+      "sha256": "ac041fac63c63cd5cabb330434d4cf6f8d83e873cd6ac369d32f8dfd812da38d"
+    },
+    {
+      "file": "enemy_hit.wav",
+      "seconds": 0.17002267573696145,
+      "peak": 0.41998291015625,
+      "rms": 0.06246849227127067,
+      "sha256": "b71adf607a1e219285570b60c7a4131d0859ee2f8bc6fa474996c9eebc350883"
+    },
+    {
+      "file": "enemy_hit_2.wav",
+      "seconds": 0.17800453514739228,
+      "peak": 0.41998291015625,
+      "rms": 0.06082875129326309,
+      "sha256": "c872cc6b524a8eae9010941062a1929304346801ff58f56c83710d5078de01d1"
+    },
+    {
+      "file": "enemy_hit_3.wav",
+      "seconds": 0.18598639455782312,
+      "peak": 0.41998291015625,
+      "rms": 0.06209540789882994,
+      "sha256": "7754c9b19f5a8fa67f45b99d527623fe22cde9f669fe35d57cb022bfa7271856"
+    }
+  ]
+}

@@ -16,8 +16,9 @@ TRACK_FILES={
 COMBAT_SOUNDS=('shot','hurt','jump','enemy_hit','magpie_attack','squirrel_attack','bee_attack','snake_attack')
 GACHA_SOUNDS=('gacha_open','gacha_common','gacha_rare','gacha_unique','gacha_legendary')
 VARIANTS=('shot','enemy_hit','land','pickup','click')
+HIT_SOUNDS=('hurt','enemy_hit')
 REPEAT_GAP={'shot':.10,'enemy_hit':.055,'pickup':.07,'land':.09}
-GAINS={'shot':.72,'enemy_hit':.8,'click':.65,'pickup':.7,'land':.6,
+GAINS={'shot':.72,'enemy_hit':.9,'hurt':1.,'click':.65,'pickup':.7,'land':.6,
        'magpie_attack':.7,'squirrel_attack':.7,'bee_attack':.65,'snake_attack':.7,'pet':.7,'clock_tick':.65}
 CHANNELS={'shot':0,'dash':1,'jump':2,'land':2,'enemy_death':3,'magpie_attack':4,'bee_attack':11,
           'squirrel_attack':12,'snake_attack':13,'enemy_hit':14,'siren':5,'click':6,'countdown':6,
@@ -41,9 +42,10 @@ class Audio:
         for name in CHANNELS:
             folder=ROOT/(f'{PET_AUDIO_VERSION}/sfx' if name=='pet' else 'v5/sfx' if name in GACHA_SOUNDS else 'v3/sfx')
             if name=='clock_tick':folder=ROOT/'time_skip_v1'
+            if name in HIT_SOUNDS:folder=ROOT/'combat_hits_v1'
             self.sounds[name]=p.load_wav(str(folder/f'{name}.wav'))
             self.variants[name]=[self.sounds[name]]
-            if name in VARIANTS or name=='pet':
+            if name in VARIANTS or name=='pet' or name in HIT_SOUNDS:
                 self.variants[name].extend(p.load_wav(str(folder/f'{name}_{index}.wav')) for index in (2,3))
         self.volumes(profile)
 

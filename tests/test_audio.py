@@ -11,6 +11,23 @@ from game.audio import Audio, GACHA_SOUNDS, CHANNELS, VARIANTS, TRACKS, TRACK_FI
 
 
 class AudioAssetsTest(unittest.TestCase):
+    def test_new_player_and_monster_impacts_are_distinct_valid_wavs(self):
+        folder=ROOT/'assets/audio/combat_hits_v1'
+        entries=json.loads((folder/'manifest.json').read_text())['files']
+        self.assertEqual({e['file'] for e in entries},{name+suffix+'.wav' for name in ('hurt','enemy_hit') for suffix in ('','_2','_3')})
+        hashes=set()
+        for entry in entries:
+            path=folder/entry['file']
+            digest=hashlib.sha256(path.read_bytes()).hexdigest();hashes.add(digest)
+            self.assertEqual(digest,entry['sha256'])
+            with wave.open(str(path),'rb') as stream:
+                self.assertEqual((stream.getnchannels(),stream.getsampwidth(),stream.getframerate()),(1,2,22050))
+                samples=array('h',stream.readframes(stream.getnframes()))
+            self.assertEqual((samples[0],samples[-1]),(0,0))
+            self.assertLessEqual(entry['peak'],.501)
+            self.assertGreater(entry['rms'],.01)
+        self.assertEqual(len(hashes),6)
+        self.assertNotEqual(CHANNELS['hurt'],CHANNELS['enemy_hit'])
 
     def test_purr_variants_are_distinct_soft_wavs_with_silent_edges(self):
         folder=ROOT/'assets/audio'/PET_AUDIO_VERSION
