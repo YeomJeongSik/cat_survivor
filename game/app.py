@@ -17,6 +17,7 @@ from .rewards import settle_run
 from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
+from .cooldown_ui import cooldown_bars, BAR_WIDTH, BAR_HEIGHT, BAR_ALPHA
 from .intro import Intro
 from .menu_cursor import PawCursor
 from .time_skip import COST, TARGET, unlocked as skip_unlocked
@@ -520,6 +521,8 @@ class App:
                 CHARACTER_ART[w.character_id].attack.draw(self.art,projectile.x,projectile.y,projectile.clock,
                                 scale=projectile.scale,rotation=math.atan2(projectile.dy,projectile.dx))
 
+        self.player_cooldown_bars()
+
     def gameplay_ui(self):
         w,c = self.world,self.world.cat
         heart_step=min(34,168/w.max_hp)
@@ -529,15 +532,8 @@ class App:
         if c.hurt_left:
             x=28+c.hp*heart_step
             p.draw_rectangle(x-heart_size/2-2,8,x+heart_size/2+2,40,*ERROR)
-        automatic=w.character_id in ('witch','baby')
-        label=f'츄르 획득 {w.pickups}' if automatic else '평타 준비' if c.ammo else f'평타 {c.ammo_cd:.1f}s'
-        self.art.outlined_text(label,220,24,15,center=False)
-        if automatic:
-            self.art.outlined_text('자동 공격',220,45,11,SECONDARY,center=False)
-        else:
-            fill=1. if c.ammo else 1-c.ammo_cd/w.stats['basic_cooldown']
-            p.draw_rectangle(220,43,316,47,*FRAME,filled=True)
-            p.draw_rectangle(220,43,220+96*max(0.,min(1.,fill)),47,*ACCENT,filled=True)
+        if w.character_id in ('witch','baby'):
+            self.art.outlined_text(f'츄르 획득 {w.pickups}',220,24,15,center=False)
         self.art.outlined_text(f'EXP {w.run_exp:,}   GOLD {w.run_gold:,}',28,605,14,center=False)
         self.charge_hud()
         self.art.outlined_text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d}',480,605,30)
@@ -719,23 +715,6 @@ class App:
             fill=1. if i<c.dash_charges else progress if i==c.dash_charges else 0.
             if fill>0:
                 p.draw_rectangle(left,43,left+width*fill,47,*PRIMARY,filled=True)
-        label=('특수 준비' if c.pierce_charges else f'특수 {c.special_cd:.1f}s') if w.stats['unlock'] else '특수 미해금'
-        if w.stats['unlock'] and w.special_max>1:label=f'특수 {c.pierce_charges}/{w.special_max}'
-        self.art.outlined_text(label,590,24,15,center=False)
-        if w.stats['unlock']:
-            fill=1. if c.pierce_charges else 1-c.special_cd/w.stats['special_cooldown']
-            p.draw_rectangle(590,43,686,47,*FRAME,filled=True)
-            p.draw_rectangle(590,43,590+96*max(0.,min(1.,fill)),47,*ACCENT,filled=True)
-        special_step=min(32,174/w.special_max)
-        special_size=min(24,special_step-4)
-        for i in range(w.special_max if w.stats['unlock'] else 0):
-            x=750+i*special_step
-            ready=i<c.pierce_charges
-            self.art.draw(f'ui/ammo_{"full" if ready else "empty"}.png',x,25,special_size,special_size)
-            if ready:
-                gold=int(195+24*math.sin(self.ui_clock*7+i))
-                p.draw_rectangle(x-10,8,x+10,12,*FRAME,filled=True)
-                p.draw_rectangle(x-8,9,x+8,11,237,gold,111,filled=True)
 
     def draw(self):
         self.cursor.set_menu(self.scene in ('TITLE','LOBBY'))
@@ -989,6 +968,28 @@ class App:
 
     def can_pet(self):
         return self.scene=='LOBBY' and not (self.lobby.panel or self.controls_popup or self.exit_confirm or self.store.pending)
+
+    def player_cooldown_bars(self):
+        bars=cooldown_bars(self.world)
+        if not bars:return
+        blend=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
+        try:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+            for _,left,bottom,progress,color in bars:
+                left=round(left);top=round(p.get_canvas_height()-bottom-BAR_HEIGHT)
+                p.SDL_SetRenderDrawColor(native.renderer,51,43,38,BAR_ALPHA)
+                p.SDL_RenderDrawRect(native.renderer,p.SDL_Rect(left,top,BAR_WIDTH,BAR_HEIGHT))
+                filled=round((BAR_HEIGHT-2)*progress)
+                # Disjoint track and fill keep every pixel at the requested 0.7 alpha.
+                empty=BAR_HEIGHT-2-filled
+                if empty:
+                    p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1,BAR_WIDTH-2,empty))
+                if filled:
+                    p.SDL_SetRenderDrawColor(native.renderer,*color,BAR_ALPHA)
+                    p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1+empty,BAR_WIDTH-2,filled))
+        finally:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
 
 
 def main():
