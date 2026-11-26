@@ -46,7 +46,7 @@ class PlayerCooldownBarTests(unittest.TestCase):
             for _,left,bottom,_,_ in cooldown_bars(w):
                 self.assertGreaterEqual(left,0)
                 self.assertLessEqual(left+BAR_WIDTH,WORLD_WIDTH)
-                self.assertGreaterEqual(bottom,58)
+                self.assertGreaterEqual(bottom,2)
                 self.assertLessEqual(bottom+BAR_HEIGHT,578)
         w.cat.x,w.cat.y=300,150
         self.assertEqual(cooldown_bars(w)[0][1:3],(328,168))

@@ -50,7 +50,7 @@ class DashDotTests(unittest.TestCase):
             w.cat.x,w.cat.y=x,y
             for dx,dy,_,_,_ in dash_dots(w):
                 self.assertTrue(6<=dx<=WORLD_WIDTH-6)
-                self.assertTrue(63<=dy<=573)
+                self.assertTrue(7<=dy<=573)
         w.cat.hp=0
         self.assertFalse(dash_dots(w))
 

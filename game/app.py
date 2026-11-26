@@ -303,6 +303,19 @@ class App:
         self.last_countdown = None
         self.audio.scene('PLAY')
 
+    def use_time_skip(self):
+        if self.scene!='PLAY' or self.exit_confirm or not self.world.time_skip_offered:
+            return
+        try:
+            self.store.transact('time_skip',dict(character_id=self.world.character_id),
+                                request_id='time-skip:'+self.world.run_id)
+        except (OSError,ValueError) as exc:
+            self.error=f'시간 이동 실패: {exc}'
+            return
+        self.world.begin_time_skip()
+        self.keys.clear()
+        self.error=''
+
     def retry_settlement(self):
         try:
             self.settlement = self.store.settle(self.world)
@@ -524,17 +537,37 @@ class App:
         self.player_cooldown_bars()
         self.player_dash_dots()
 
+    def player_cooldown_bars(self):
+        bars=cooldown_bars(self.world)
+        if not bars:return
+        blend=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
+        try:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+            for _,left,bottom,progress,color in bars:
+                left=round(left);top=round(p.get_canvas_height()-bottom-BAR_HEIGHT)
+                p.SDL_SetRenderDrawColor(native.renderer,51,43,38,BAR_ALPHA)
+                p.SDL_RenderDrawRect(native.renderer,p.SDL_Rect(left,top,BAR_WIDTH,BAR_HEIGHT))
+                filled=round((BAR_HEIGHT-2)*progress)
+                # Disjoint track and fill keep every pixel at the requested 0.7 alpha.
+                empty=BAR_HEIGHT-2-filled
+                if empty:
+                    p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1,BAR_WIDTH-2,empty))
+                if filled:
+                    p.SDL_SetRenderDrawColor(native.renderer,*color,BAR_ALPHA)
+                    p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1+empty,BAR_WIDTH-2,filled))
+        finally:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
+
     def gameplay_ui(self):
         w,c = self.world,self.world.cat
         heart_step=min(34,168/w.max_hp)
         heart_size=min(28,heart_step-2)
         for i in range(w.max_hp):
-            self.art.draw(f'ui/heart_{"full" if i<c.hp else "empty"}.png',28+i*heart_step,24,heart_size,heart_size)
-        if c.hurt_left:
-            x=28+c.hp*heart_step
-            p.draw_rectangle(x-heart_size/2-2,8,x+heart_size/2+2,40,*ERROR)
+            size=min(heart_step-1,heart_size*(1+.15*c.hurt_left/.65)) if i==c.hp and c.hurt_left else heart_size
+            self.art.draw(f'ui/heart_{"full" if i<c.hp else "empty"}.png',28+i*heart_step,24,size,size)
         if w.character_id in ('witch','baby'):
-            self.art.outlined_text(f'츄르 획득 {w.pickups}',220,24,15,center=False)
+            self.art.outlined_text(f'츄르 획득 {w.pickups}',28,589,11,center=False)
         self.art.outlined_text(f'EXP {w.run_exp:,}   GOLD {w.run_gold:,}',28,605,14,center=False)
         self.art.outlined_text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d}',480,605,30)
         self.time_skip_ui()
@@ -632,6 +665,36 @@ class App:
             p.draw_circle(c.x,c.y+26,28,153,216,232,round(105*opacity))
         finally:p.SDL_SetRenderDrawBlendMode(native.renderer,previous.value)
 
+    def time_skip_ui(self):
+        w=self.world
+        if w.mode!='PLAYING':return
+        if w.time_skip_offered:
+            y=640*2/3
+            rounded_rect(452,y-26,508,y+26,SURFACE,FRAME,radius=8,alpha=.3)
+            self.art.text('T',480,y,28,INK,True,alpha=.3)
+            self.art.text(f'1분 30초로 이동 · {COST} GOLD',480,y-47,17,LIGHT,True,alpha=.3)
+            if self.store.profile['gold']<COST:
+                self.art.text('GOLD가 부족합니다',480,y-70,14,LIGHT,True,alpha=.3)
+        if w.time_skip_elapsed is None:return
+        x,y=480,640*2/3
+        blend=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
+        p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+        try:
+            p.draw_circle(x,y,43,*FRAME,210,filled=True)
+            p.draw_circle(x,y,43,*LIGHT,230)
+            for i in range(12):
+                a=math.tau*i/12
+                p.draw_line(x+math.sin(a)*34,y+math.cos(a)*34,x+math.sin(a)*39,y+math.cos(a)*39,*LIGHT,210)
+            for speed,length in ((1,23),(12,32)):
+                a=w.time/60*math.tau*speed
+                p.draw_line(x,y,x+math.sin(a)*length,y+math.cos(a)*length,*LIGHT,255)
+            p.draw_circle(x,y,3,*REWARD,255,filled=True)
+        finally:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
+        self.art.text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d} → 01:30',x,y-65,26,LIGHT,True)
+        self.art.text('시간 이동 중',x,y-98,17,LIGHT,True)
+
     def claw_sector(self,x,y,heading,radius,spread,special=False,*,fill=False,opacity=1.):
         arc=claw_arc(x,y,heading,radius,spread)
         polygon=[(x,y),*arc]
@@ -701,6 +764,38 @@ class App:
                                (mx,my-21,mx,my-7),(mx,my+7,mx,my+21)):
                 stroke(ax,ay,bx,by)
 
+    def player_dash_dots(self):
+        dots=dash_dots(self.world)
+        if not dots:return
+        blend=ctypes.c_int()
+        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
+        def arc(x,y,radius,progress,color,alpha):
+            p.SDL_SetRenderDrawColor(native.renderer,*color,alpha)
+            steps=max(1,math.ceil(32*progress))
+            for i in range(steps):
+                a=-math.pi/2+math.tau*progress*i/steps
+                b=-math.pi/2+math.tau*progress*(i+1)/steps
+                p.SDL_RenderDrawLine(native.renderer,round(x+math.cos(a)*radius),round(y+math.sin(a)*radius),
+                                    round(x+math.cos(b)*radius),round(y+math.sin(b)*radius))
+        try:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
+            flashing=self.world.cat.dash_charges==self.world.dash_max
+            for x,y,ready,progress,alpha in dots:
+                x=round(x);y=round(p.get_canvas_height()-y);alpha=round(alpha*255)
+                arc(x,y,4,1.,FRAME,alpha)
+                if ready:
+                    color=REWARD if flashing else (236,245,223)
+                    p.SDL_SetRenderDrawColor(native.renderer,*color,alpha)
+                    for row in range(-2,3):
+                        extent=round(math.sqrt(4-row*row))
+                        p.SDL_RenderDrawLine(native.renderer,x-extent,y+row,x+extent,y+row)
+                    if flashing:
+                        radius=5+math.sin(self.world.cat.dash_ready_left/.55*math.pi)
+                        arc(x,y,radius,1.,REWARD,alpha)
+                elif progress>0:
+                    arc(x,y,5,progress,(114,211,168),alpha)
+        finally:
+            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
 
     def draw(self):
         self.cursor.set_menu(self.scene in ('TITLE','LOBBY'))
@@ -709,7 +804,6 @@ class App:
         self.background()
         if self.scene == 'PLAY':
             self.gameplay()
-            rounded_rect(0,0,WORLD_WIDTH,56,HUD,FRAME,radius=0)
             rounded_rect(0,580,WORLD_WIDTH,640,HUD,FRAME,radius=0)
         viewport = p.SDL_Rect()
         p.SDL_RenderGetViewport(native.renderer,ctypes.byref(viewport))
@@ -820,6 +914,9 @@ class App:
                     self.action(action,x)
                 break
 
+    def can_pet(self):
+        return self.scene=='LOBBY' and not (self.lobby.panel or self.controls_popup or self.exit_confirm or self.store.pending)
+
     def events(self):
         event = p.SDL_Event()
         mapping = KEY_BINDINGS
@@ -908,107 +1005,6 @@ class App:
                         save_volume=self.dragging[0]!='potion_count'
                         self.dragging=None
                         if save_volume:self.save()
-
-    def use_time_skip(self):
-        if self.scene!='PLAY' or self.exit_confirm or not self.world.time_skip_offered:
-            return
-        try:
-            self.store.transact('time_skip',dict(character_id=self.world.character_id),
-                                request_id='time-skip:'+self.world.run_id)
-        except (OSError,ValueError) as exc:
-            self.error=f'시간 이동 실패: {exc}'
-            return
-        self.world.begin_time_skip()
-        self.keys.clear()
-        self.error=''
-
-    def time_skip_ui(self):
-        w=self.world
-        if w.mode!='PLAYING':return
-        if w.time_skip_offered:
-            y=640*2/3
-            rounded_rect(452,y-26,508,y+26,SURFACE,FRAME,radius=8,alpha=.3)
-            self.art.text('T',480,y,28,INK,True,alpha=.3)
-            self.art.text(f'1분 30초로 이동 · {COST} GOLD',480,y-47,17,LIGHT,True,alpha=.3)
-            if self.store.profile['gold']<COST:
-                self.art.text('GOLD가 부족합니다',480,y-70,14,LIGHT,True,alpha=.3)
-        if w.time_skip_elapsed is None:return
-        x,y=480,640*2/3
-        blend=ctypes.c_int()
-        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
-        p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
-        try:
-            p.draw_circle(x,y,43,*FRAME,210,filled=True)
-            p.draw_circle(x,y,43,*LIGHT,230)
-            for i in range(12):
-                a=math.tau*i/12
-                p.draw_line(x+math.sin(a)*34,y+math.cos(a)*34,x+math.sin(a)*39,y+math.cos(a)*39,*LIGHT,210)
-            for speed,length in ((1,23),(12,32)):
-                a=w.time/60*math.tau*speed
-                p.draw_line(x,y,x+math.sin(a)*length,y+math.cos(a)*length,*LIGHT,255)
-            p.draw_circle(x,y,3,*REWARD,255,filled=True)
-        finally:
-            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
-        self.art.text(f'{int(w.time)//60:02d}:{int(w.time)%60:02d} → 01:30',x,y-65,26,LIGHT,True)
-        self.art.text('시간 이동 중',x,y-98,17,LIGHT,True)
-
-    def can_pet(self):
-        return self.scene=='LOBBY' and not (self.lobby.panel or self.controls_popup or self.exit_confirm or self.store.pending)
-
-    def player_cooldown_bars(self):
-        bars=cooldown_bars(self.world)
-        if not bars:return
-        blend=ctypes.c_int()
-        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
-        try:
-            p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
-            for _,left,bottom,progress,color in bars:
-                left=round(left);top=round(p.get_canvas_height()-bottom-BAR_HEIGHT)
-                p.SDL_SetRenderDrawColor(native.renderer,51,43,38,BAR_ALPHA)
-                p.SDL_RenderDrawRect(native.renderer,p.SDL_Rect(left,top,BAR_WIDTH,BAR_HEIGHT))
-                filled=round((BAR_HEIGHT-2)*progress)
-                # Disjoint track and fill keep every pixel at the requested 0.7 alpha.
-                empty=BAR_HEIGHT-2-filled
-                if empty:
-                    p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1,BAR_WIDTH-2,empty))
-                if filled:
-                    p.SDL_SetRenderDrawColor(native.renderer,*color,BAR_ALPHA)
-                    p.SDL_RenderFillRect(native.renderer,p.SDL_Rect(left+1,top+1+empty,BAR_WIDTH-2,filled))
-        finally:
-            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
-
-    def player_dash_dots(self):
-        dots=dash_dots(self.world)
-        if not dots:return
-        blend=ctypes.c_int()
-        p.SDL_GetRenderDrawBlendMode(native.renderer,ctypes.byref(blend))
-        def arc(x,y,radius,progress,color,alpha):
-            p.SDL_SetRenderDrawColor(native.renderer,*color,alpha)
-            steps=max(1,math.ceil(32*progress))
-            for i in range(steps):
-                a=-math.pi/2+math.tau*progress*i/steps
-                b=-math.pi/2+math.tau*progress*(i+1)/steps
-                p.SDL_RenderDrawLine(native.renderer,round(x+math.cos(a)*radius),round(y+math.sin(a)*radius),
-                                    round(x+math.cos(b)*radius),round(y+math.sin(b)*radius))
-        try:
-            p.SDL_SetRenderDrawBlendMode(native.renderer,p.SDL_BLENDMODE_BLEND)
-            flashing=self.world.cat.dash_charges==self.world.dash_max
-            for x,y,ready,progress,alpha in dots:
-                x=round(x);y=round(p.get_canvas_height()-y);alpha=round(alpha*255)
-                arc(x,y,4,1.,FRAME,alpha)
-                if ready:
-                    color=REWARD if flashing else (236,245,223)
-                    p.SDL_SetRenderDrawColor(native.renderer,*color,alpha)
-                    for row in range(-2,3):
-                        extent=round(math.sqrt(4-row*row))
-                        p.SDL_RenderDrawLine(native.renderer,x-extent,y+row,x+extent,y+row)
-                    if flashing:
-                        radius=5+math.sin(self.world.cat.dash_ready_left/.55*math.pi)
-                        arc(x,y,radius,1.,REWARD,alpha)
-                elif progress>0:
-                    arc(x,y,5,progress,(114,211,168),alpha)
-        finally:
-            p.SDL_SetRenderDrawBlendMode(native.renderer,blend.value)
 
 
 def main():

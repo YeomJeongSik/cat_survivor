@@ -13,7 +13,7 @@ def cooldown_bars(world):
     left=cat.x+28
     if left+BAR_WIDTH*2+4>WORLD_WIDTH-2:left=cat.x-44
     left=max(2,left)
-    bottom=max(60,min(578-BAR_HEIGHT,cat.y+18))
+    bottom=max(2,min(578-BAR_HEIGHT,cat.y+18))
     bars=[]
     if world.stats['unlock'] and cat.pierce_charges==0 and cat.special_cd>0:
         progress=max(0.,min(1.,1-cat.special_cd/world.stats['special_cooldown']))
@@ -34,7 +34,7 @@ def dash_dots(world):
     spacing=min(12,72/max(1,world.dash_max-1))
     half=(world.dash_max-1)*spacing/2
     center=max(half+7,min(WORLD_WIDTH-half-7,cat.x))
-    y=max(63,min(573,cat.y-11))
+    y=max(7,min(573,cat.y-11))
     progress=max(0.,min(1.,1-cat.dash_cd/world.dash_cooldown))
     return [(center-half+i*spacing,y,i<cat.dash_charges,
              progress if i==cat.dash_charges else 0.,alpha) for i in range(world.dash_max)]
