@@ -183,7 +183,7 @@ def main():
                         ctypes.cast(sound.wav,ctypes.c_void_p).value for sound in app.audio.variants[name]},name
                 for species in ('magpie','squirrel','bee','snake'):
                     assert p.Mix_Playing(CHANNELS[species+'_attack'])==1
-                print('COMBAT AUDIO PASS: all 8 combat events use the v3 WAV/variation pool on the expected SDL channels')
+                print('COMBAT AUDIO PASS: all 8 combat events use current WAV/variation pools on the expected SDL channels')
                 print('AUDIO MIXER PASS: real BGM playback, live 0/100 volume, siren SFX channel')
             app.dragging=None
             app.world.pause()
@@ -259,7 +259,9 @@ def main():
             assert app.settlement['applied_exp']==0 and app.settlement['converted_gold']==62
             for file in app.art.specs:
                 image=app.art.image(file)
-                assert image.w==app.art.specs[file]['width'] and image.h==app.art.specs[file]['height'],file
+                spec=app.art.specs[file]
+                size=(spec['frame_width']*spec['frames'],spec['frame_height']) if file in app.art.baby_specs else (spec['width'],spec['height'])
+                assert (image.w,image.h)==size,file
             for file,spec in app.art.v2_specs.items():
                 image=app.art.image('v2/'+file)
                 assert (image.w,image.h)==(spec['width'],spec['height']),file

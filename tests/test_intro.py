@@ -19,7 +19,7 @@ class IntroTests(unittest.TestCase):
         self.assertNotEqual(title_part_angle('ear_left',1.5),title_part_angle('ear_right',1.5))
         self.assertEqual(title_part_angle('ear_left',3),0)
 
-    def test_title_layers_keep_their_attachment_points_and_preserve_previous_art(self):
+    def test_current_title_layers_keep_their_attachment_points(self):
         folder=ROOT/'assets/menu'
         layers=json.loads((folder/'title_wordmark_v4/layers.json').read_text())['layers']
         self.assertEqual([v['name'] for v in layers],['tail','ear_left','ear_right','base'])
@@ -31,7 +31,7 @@ class IntroTests(unittest.TestCase):
             self.assertAlmostEqual(w,iw*TITLE_SCALE)
             self.assertAlmostEqual(h,ih*TITLE_SCALE)
             self.assertTrue(all(a==0 for a in rows[0][3::4]))
-        for version in (1,2,3):self.assertTrue((folder/f'title_wordmark_v{version}.png').exists())
+        self.assertTrue((folder/'title_wordmark_v4.png').exists())
 
     def test_lobby_cats_breathe_as_one_image_around_a_low_pivot(self):
         portraits=json.loads((ROOT/'assets/menu/lobby_cats_brush_v1.json').read_text())['portraits']
@@ -77,13 +77,12 @@ class IntroTests(unittest.TestCase):
             if 0<first[1]<640 and 0<second[1]<640:
                 self.assertLess(math.dist(first[:2],second[:2]),25)
 
-    def test_cat_is_a_separate_alpha_asset_and_the_original_is_preserved(self):
+    def test_current_cat_is_a_separate_alpha_asset(self):
         folder=ROOT/'assets/menu'
         w,h,rows=rgba_rows(folder/'sleeping_cat_brush_v1.png')
         self.assertEqual((rows[0][3],rows[-1][-1]),(0,0))
         self.assertGreater(sum(a>=240 for row in rows for a in row[3::4]),100000)
         self.assertTrue((folder/'title_campus_clean_v2.png').exists())
-        self.assertTrue((folder/'sleeping_cat_v1.png').exists())
         self.assertTrue((folder/'title_campus_evening_v1.png').exists())
 
 
