@@ -26,18 +26,25 @@ class GachaTests(unittest.TestCase):
         app.audio.play.assert_called_once_with('gacha_open')
         sound='gacha_'+app.lobby.reveal.result['highest_rarity']
         app.update(.95);app.audio.play.assert_called_once_with('gacha_open')
-        app.update(.10)
+        app.update(.25)
         self.assertEqual([call.args[0] for call in app.audio.play.call_args_list],['gacha_open',sound])
         app.update(10);app.lobby.operate(app)
         self.assertEqual(app.audio.play.call_count,2)
 
-    def test_reveal_cue_is_emitted_only_on_crossing_the_end(self):
-        for rarity in ('common','rare','unique','legendary'):
-            reveal=GachaReveal({'highest_rarity':rarity})
-            self.assertEqual(reveal.update(.4),())
-            self.assertEqual(reveal.update(.7),(f'gacha_{rarity}',))
-            self.assertEqual(reveal.update(0),())
-            self.assertEqual(reveal.update(100),())
+    def test_click_skips_opening_without_closing_or_repeating_payment(self):
+        app=headless_app(self.store,None);app.enter_lobby()
+        app.lobby.open(app,'shop')
+        app.lobby.ask(app,'gacha',{'count':10},['장비 뽑기'])
+        app.lobby.operate(app)
+        reveal=app.lobby.reveal
+        app.click(480,125)
+        self.assertIs(app.lobby.reveal,reveal)
+        self.assertTrue(reveal.ready)
+        self.assertEqual(reveal.revealed_count,10)
+        app.update(10)
+        self.assertEqual([call.args[0] for call in app.audio.play.call_args_list],
+                         ['gacha_open',reveal.result_cue])
+        self.assertEqual((self.store.profile['gold'],len(self.store.profile['items'])),(8500,10))
 
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(dir=ROOT/'tests')
@@ -148,7 +155,7 @@ class GachaTests(unittest.TestCase):
             profile['discovered_equipment']=history
             with self.assertRaises(ValueError):validate_equipment(profile)
 
-    def test_reveal_is_one_finite_animation_for_the_highest_rarity(self):
+    def test_ten_lights_open_in_order_and_the_final_slot_plays_the_result_chord(self):
         rng=Mock()
         rng.choices.side_effect=[[r] for r in ['common','rare','unique','common','legendary']*2]
         rng.choice.return_value='bell'
@@ -156,12 +163,17 @@ class GachaTests(unittest.TestCase):
         reveal=GachaReveal(result)
         self.assertEqual(reveal.result['highest_rarity'],'legendary')
         self.assertFalse(reveal.ready)
-        reveal.update(.9)
+        self.assertEqual(reveal.update(reveal.OPEN_TIME),())
+        self.assertEqual(reveal.revealed_count,0)
+        for count,deadline in enumerate(reveal.reveal_times,1):
+            expected='gacha_reveal' if count<10 else 'gacha_legendary'
+            self.assertEqual(reveal.update(deadline-reveal.clock+.001),(expected,))
+            self.assertEqual(reveal.revealed_count,count)
         self.assertFalse(reveal.ready)
-        reveal.update(.2)
+        self.assertEqual(reveal.update(100),())
         self.assertTrue(reveal.ready)
-        reveal.update(100)
-        self.assertEqual(reveal.clock,reveal.DURATION)
+        self.assertEqual(reveal.clock,reveal.duration)
+        self.assertEqual(reveal.skip(),())
 
     def test_opening_sheets_are_non_looping_and_match_png_files(self):
         root=ROOT/'output/nyangi_art_v6'

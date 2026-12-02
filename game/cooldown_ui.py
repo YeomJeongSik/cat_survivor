@@ -18,8 +18,15 @@ def cooldown_bars(world):
     if world.stats['unlock'] and cat.pierce_charges==0 and cat.special_cd>0:
         progress=max(0.,min(1.,1-cat.special_cd/world.stats['special_cooldown']))
         bars.append(('special',left,bottom,progress,(255,214,61)))
-    if world.character_id not in ('witch','baby') and cat.ammo==0 and cat.ammo_cd>0:
-        progress=max(0.,min(1.,1-cat.ammo_cd/world.stats['basic_cooldown']))
+    basic_progress=None
+    if world.character_id=='baby':
+        interval=world.stats['interval']
+        if world.howl_progress<interval:
+            basic_progress=world.howl_progress/interval
+    elif world.character_id!='witch' and cat.ammo==0 and cat.ammo_cd>0:
+        basic_progress=1-cat.ammo_cd/world.stats['basic_cooldown']
+    if basic_progress is not None:
+        progress=max(0.,min(1.,basic_progress))
         bars.append(('basic',left+BAR_WIDTH+4,bottom,progress,(174,178,184)))
     return bars
 

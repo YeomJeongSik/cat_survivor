@@ -14,16 +14,18 @@ TRACK_FILES={
     'sunset_record':ROOT/'v3/bgm/sunset_record.wav',
 }
 COMBAT_SOUNDS=('shot','hurt','jump','enemy_hit','magpie_attack','squirrel_attack','bee_attack','snake_attack')
-GACHA_SOUNDS=('gacha_open','gacha_common','gacha_rare','gacha_unique','gacha_legendary')
+GACHA_SOUNDS=('gacha_open','gacha_reveal','gacha_common','gacha_rare','gacha_unique','gacha_legendary')
 VARIANTS=('shot','enemy_hit','land','pickup','click')
 HIT_SOUNDS=('hurt','enemy_hit')
 REPEAT_GAP={'shot':.10,'enemy_hit':.055,'pickup':.07,'land':.09}
 GAINS={'shot':.72,'enemy_hit':.9,'hurt':1.,'click':.65,'pickup':.7,'land':.6,
-       'magpie_attack':.7,'squirrel_attack':.7,'bee_attack':.65,'snake_attack':.7,'pet':.7,'clock_tick':.65}
+       'magpie_attack':.7,'squirrel_attack':.7,'bee_attack':.65,'snake_attack':.7,'pet':.7,'clock_tick':.65,
+       'gacha_reveal':.7}
 CHANNELS={'shot':0,'dash':1,'jump':2,'land':2,'enemy_death':3,'magpie_attack':4,'bee_attack':11,
           'squirrel_attack':12,'snake_attack':13,'enemy_hit':14,'siren':5,'click':6,'countdown':6,
           'hurt':7,'cat_death':7,'pickup':8,'heal':8,'unlock':9,'clear':9,'empty':10,'no_target':10}
 CHANNELS.update({name:15 if name=='gacha_open' else 16 for name in GACHA_SOUNDS})
+CHANNELS['gacha_reveal']=19
 CHANNELS['pet']=17
 CHANNELS['clock_tick']=18
 

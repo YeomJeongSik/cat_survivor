@@ -8,6 +8,7 @@ sys.path.insert(0,str(ROOT))
 from game.app import App,p,native,capture
 from game.equipment import DEFINITIONS, item_name
 from game.gacha import GachaReveal
+from game.result_ui import RewardCountup
 from game.skills import CATALOG
 from game.rewards import initial_character
 from game.model import WORLD_WIDTH
@@ -110,7 +111,8 @@ def main():
                 app.lobby.open(app,'shop')
                 app.lobby.reveal=GachaReveal(dict(count=10,cost=1500,highest_rarity='legendary',items=items[:10]))
                 check('reveal_opening',True)
-                app.lobby.reveal.update(2);check('reveal_result',True)
+                app.lobby.reveal.update(GachaReveal.OPEN_TIME);check('reveal_lights',True)
+                app.lobby.reveal.update(app.lobby.reveal.duration);check('reveal_result',True)
                 app.lobby.close(app);app.lobby.close(app)
                 for key,nodes in CATALOG.items():
                     profile['selected_character_id']=key
@@ -132,8 +134,14 @@ def main():
                 app.exit_confirm=True;check('exit_confirm',True,(275,210,685,430));app.exit_confirm=False
                 app.show_result();app.saved_result=True
                 app.settlement=dict(character_id=app.world.character_id,level_before=1,level_after=50,skill_points_gained=100,
-                                    survival_time=3600,applied_exp=12345,exp_percent=150,gold_gained=123456,
+                                    survival_time=3600,raw_exp=16460,raw_gold=74074,combat_gold=111111,
+                                    applied_exp=12345,exp_percent=150,gold_gained=123456,
                                     gold_percent=150,overflow_exp=12345,converted_gold=12345)
+                app.result_countup=RewardCountup(app.settlement)
+                check('result_base',True,(125,45,835,600))
+                app.result_countup.update(app.result_countup.bonus_end+.3)
+                check('result_conversion',True,(125,45,835,600))
+                app.result_countup.skip()
                 check('result',True,(125,45,835,600))
                 if issues:
                     for name,errors in issues[:12]:print(name,errors[:8])

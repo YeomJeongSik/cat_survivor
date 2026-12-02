@@ -31,16 +31,21 @@ def main():
                 app.lobby.operate(app)
                 assert played==['gacha_open'] and p.Mix_Playing(CHANNELS['gacha_open'])
                 app.update(.5);app.draw();capture(OUT/'opening.png')
-                app.update(.51);app.draw();capture(OUT/'result.png')
-                expected='gacha_'+app.lobby.reveal.result['highest_rarity']
-                assert played==['gacha_open',expected]
+                reveal=app.lobby.reveal
+                for index,deadline in enumerate(reveal.reveal_times):
+                    app.update(deadline-reveal.clock+.001)
+                    if index==0:
+                        assert p.Mix_Playing(CHANNELS['gacha_reveal'])
+                app.update(.2);app.draw();capture(OUT/'result.png')
+                expected=['gacha_open']+['gacha_reveal']*9+[reveal.result_cue]
+                assert played==expected
                 for _ in range(5):app.draw();app.update(.1)
-                assert played==['gacha_open',expected],'Redraw repeated a reveal sound'
+                assert played==expected,'Redraw repeated a reveal sound'
                 for name in GACHA_SOUNDS:
                     app.audio.play(name)
                     chunk=p.Mix_GetChunk(CHANNELS[name])
                     assert ctypes.cast(chunk,ctypes.c_void_p).value==ctypes.cast(app.audio.sounds[name].wav,ctypes.c_void_p).value
-                print('GACHA SDL PASS: real committed draw, start/result once, five WAV cues on separate channels')
+                print('GACHA SDL PASS: committed draw, nine slot chimes and one result chord, six WAV cues')
                 app.lobby.close(app);app.lobby.close(app);app.show_play()
                 for special in (False,True):
                     w=World(character_id='black',skills={'unlock':1});app.world=w

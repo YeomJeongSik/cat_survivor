@@ -46,17 +46,19 @@ def main():
                     for key in ('nabi','black','ninja','witch','baby'):
                         w=arena(key);app.world=w
                         app.draw();capture(OUT/f'{key}_initial_{width}.png')
-                        assert not cooldown_bars(w)
+                        idle_bars=['basic'] if key=='baby' else []
+                        assert [b[0] for b in cooldown_bars(w)]==idle_bars
                         for progress in (.05,.5,.95):
                             w.cat.ammo=0;w.cat.ammo_cd=w.stats['basic_cooldown']*(1-progress)
                             w.cat.pierce_charges=0;w.cat.special_cd=w.stats['special_cooldown']*(1-progress)
-                            expected=['special'] if key in ('witch','baby') else ['special','basic']
+                            if key=='baby':w.howl_progress=w.stats['interval']*progress
+                            expected=['special'] if key=='witch' else ['special','basic']
                             assert [b[0] for b in cooldown_bars(w)]==expected
                             app.draw();capture(OUT/f'{key}_fill_{int(progress*100)}_{width}.png')
                         app.update(max(w.cat.ammo_cd,w.cat.special_cd)+.01)
-                        assert not cooldown_bars(w)
+                        assert [b[0] for b in cooldown_bars(w)]==idle_bars
                         app.draw();capture(OUT/f'{key}_settled_{width}.png')
-                print('PASS: player/monster hits; five cats at two sizes; vertical 5/50/95% fill; bars disappear when available')
+                print('PASS: player/monster hits; five cats at two sizes; vertical 5/50/95% fill; baby howl uses the common basic bar')
             finally:app.close()
     finally:p.close_canvas()
 

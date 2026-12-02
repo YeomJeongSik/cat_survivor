@@ -30,13 +30,31 @@ class PlayerCooldownBarTests(unittest.TestCase):
         self.assertEqual(cooldown_bars(w),before)
 
     def test_automatic_attacks_locked_skills_and_available_reserve_stay_hidden(self):
-        for key in ('witch','baby'):
-            w=arena(key);w.cat.ammo=0;w.cat.ammo_cd=.5
-            self.assertEqual(cooldown_bars(w),[])
+        w=arena('witch');w.cat.ammo=0;w.cat.ammo_cd=.5
+        self.assertEqual(cooldown_bars(w),[])
         w=arena('nabi',{'unlock':1});w.special_max=2
         w.cat.pierce_charges=1;w.cat.special_cd=5
         self.assertEqual(cooldown_bars(w),[])
         w.cat.hp=0;w.cat.pierce_charges=0
+        self.assertEqual(cooldown_bars(w),[])
+
+    def test_baby_basic_bar_follows_automatic_howl_cycle(self):
+        w=arena('baby')
+        interval=w.stats['interval']
+        self.assertEqual([(bar[0],bar[3]) for bar in cooldown_bars(w)],[('basic',0)])
+        w.update(interval/2)
+        self.assertAlmostEqual(cooldown_bars(w)[0][3],.5)
+        w.pause()
+        w.update(1)
+        self.assertAlmostEqual(cooldown_bars(w)[0][3],.5)
+        w.pause()
+        w.update(3)
+        w.update(interval/2)
+        self.assertAlmostEqual(cooldown_bars(w)[0][3],0)
+        w.howl_progress=interval
+        self.assertEqual(cooldown_bars(w),[])
+        w.howl_progress=interval/2
+        w.cat.hp=0
         self.assertEqual(cooldown_bars(w),[])
 
     def test_following_player_stays_inside_screen_edges_and_below_top_hud(self):

@@ -107,8 +107,9 @@ class AudioAssetsTest(unittest.TestCase):
                 self.assertEqual((stream.getnchannels(),stream.getsampwidth(),stream.getframerate()),(1,2,22050))
                 samples=array('h',stream.readframes(stream.getnframes()))
             self.assertEqual((samples[0],samples[-1]),(0,0))
-        self.assertEqual(len(hashes),5)
+        self.assertEqual(len(hashes),len(GACHA_SOUNDS))
         self.assertNotEqual(CHANNELS['gacha_open'],CHANNELS['gacha_common'])
+        self.assertNotEqual(CHANNELS['gacha_reveal'],CHANNELS['gacha_common'])
         self.assertNotIn(CHANNELS['click'],{CHANNELS[name] for name in GACHA_SOUNDS})
 
     def test_lobby_and_gameplay_have_new_distinct_tracks_and_intro_is_untouched(self):

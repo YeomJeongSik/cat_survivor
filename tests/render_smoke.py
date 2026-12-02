@@ -223,6 +223,11 @@ def main():
             assert app.store.profile['characters']['nabi']['level']==3
             original_id=app.world.run_id
             app.draw()
+            capture(OUTPUT/'result_countup_base.png')
+            assert not app.buttons
+            app.click(300,100)
+            assert app.scene=='RESULT' and app.result_countup.ready
+            app.draw()
             capture(OUTPUT/'result_complete.png')
             assert [action for _,action,_ in app.buttons]==['start','lobby']
             assert not hasattr(app,'show_ranking')
@@ -252,11 +257,19 @@ def main():
             app.start()
             app.store.profile['characters']['nabi'].update(level=50,exp=0,skill_points=50)
             app.world.run_exp,app.world.run_gold=123,9
+            app.world.time=3600
             app.world.begin_death()
             app.update(DEATH_SECONDS+.01)
+            app.update(app.result_countup.BASE_TIME+.3)
+            app.draw()
+            capture(OUTPUT/'result_countup_bonus.png')
+            app.update(app.result_countup.bonus_end-app.result_countup.clock+.38)
+            app.draw()
+            capture(OUTPUT/'result_countup_conversion.png')
+            app.update(1)
             app.draw()
             capture(OUTPUT/'result_max_level.png')
-            assert app.settlement['applied_exp']==0 and app.settlement['converted_gold']==62
+            assert app.result_countup.frame()[2:]==(0,103)
             for file in app.art.specs:
                 image=app.art.image(file)
                 spec=app.art.specs[file]

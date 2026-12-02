@@ -1,6 +1,6 @@
 {
-  "generator": "Original cues rendered locally with FluidSynth and GeneralUser GS",
-  "style": "Wooden latch and lid rustle; low nylon/piano chord on reveal, no jackpot arpeggio",
+  "generator": "Original cues rendered locally with FluidSynth and GeneralUser GS, plus synthesized slot chime",
+  "style": "Wooden latch and lid rustle, short slot chime, and low nylon/piano result chord",
   "files": [
     {
       "file": "sfx/gacha_open.wav",
@@ -36,6 +36,13 @@
       "peak": 0.533371990112003,
       "rms": 0.1199998879987365,
       "sha256": "2951f111b7752a76c48a7de4e3d319c57a020f5bdd06694d9ca2bddb111ca1e6"
+    },
+    {
+      "file": "sfx/gacha_reveal.wav",
+      "seconds": 0.13,
+      "peak": 0.29007843256935334,
+      "rms": 0.0845226175047105,
+      "sha256": "d68323769a09141abcc457daba3fe28a82ba36200405153dbcf084da4e981555"
     }
   ]
 }

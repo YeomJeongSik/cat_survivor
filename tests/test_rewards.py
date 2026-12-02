@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 
 from game.model import ROOT, World, DEATH_SECONDS, Enemy, Projectile
 from game.rewards import RULES, level_cost, settle_run, bonus_percent
+from game.result_ui import RewardCountup
 from game.storage import Store
 from game.app import App
 from game.framework import scene_machine
@@ -188,13 +189,37 @@ class RewardTest(unittest.TestCase):
         self.assertNotEqual(app.world.run_id,original_id)
         self.assertEqual(self.store.profile,before)
 
-    def test_lobby_button_works_on_the_first_frame_of_results(self):
+    def test_first_result_click_finishes_countup_without_leaving_or_resettling(self):
         app=headless_app(self.store,dead_world())
         app.update(0)
         self.assertTrue(app.saved_result)
+        before=copy.deepcopy(self.store.profile)
         app.buttons=[((505,77,795,125),'lobby',True)]
         app.click(650,100)
+        self.assertEqual(app.scene,'RESULT')
+        self.assertTrue(app.result_countup.ready)
+        self.assertEqual(app.result_countup.frame()[2:],
+                         (app.settlement['applied_exp'],app.settlement['gold_gained']))
+        self.assertEqual(self.store.profile,before)
+        app.click(650,100)
         self.assertEqual(app.scene,'LOBBY')
+
+    def test_countup_shows_base_survival_bonus_then_overflow_conversion(self):
+        self.store.profile['characters']['nabi'].update(level=50,exp=0)
+        result=settle_run(self.store.profile,dead_world(exp=123,gold=40,seconds=3600))
+        countup=RewardCountup(result)
+        self.assertEqual(countup.frame(),('base',0.,0.,0))
+        countup.update(countup.BASE_TIME)
+        self.assertEqual(countup.frame(),('bonus',0.,123.,40))
+        countup.update(countup.bonus_end-countup.clock)
+        self.assertEqual(countup.frame(),('conversion',0.,184.5,50))
+        countup.update(countup.CONVERSION_TIME/2)
+        phase,_,exp,gold=countup.frame()
+        self.assertEqual(phase,'conversion')
+        self.assertTrue(0<exp<184.5)
+        self.assertTrue(50<gold<142)
+        countup.update(10)
+        self.assertEqual(countup.frame(),('done',1.,0.,142))
 
     def test_confirm_exit_cancels_or_discards_without_touching_profile(self):
         w=World();w.run_exp=100;w.run_gold=30;w.pause()

@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from game.app import App,p,native,capture,INK
 from game.storage import Store
-from game.gacha import GachaReveal
+from game.gacha import GachaReveal, draw_light
 OUTPUT=ROOT/'output/nyangi_art_v6/verification'
 
 
@@ -36,14 +36,16 @@ def main():
                 app.click(x,y)
                 draw()
             def finish():
-                for _ in range(21):app.update(.05)
+                for _ in range(60):
+                    if app.lobby.reveal.ready:break
+                    app.update(.05)
                 draw()
                 assert app.lobby.reveal.ready
             try:
                 app.store.profile['gold']=10000
                 app.store.save_profile()
+                app.enter_lobby()
                 draw()
-                click(480,205)
                 click(775,317)
                 draw('shop_ten_draw')
                 click(580,417)
@@ -59,7 +61,6 @@ def main():
                 draw('opening_start')
                 app.lobby.action(app,('gacha',10))
                 app.lobby.close(app)
-                click(20,20)
                 app.action('start',0)
                 assert app.scene=='LOBBY' and app.lobby.reveal is reveal
                 assert len(app.store.profile['items'])==10
@@ -68,6 +69,15 @@ def main():
                     draw('opening_golden')
                     chest=[c.args[0] for c in sprites.call_args_list if '/shop/chest_open_' in c.args[0]]
                     assert chest==['sprites/shop/chest_open_legendary.png']
+                app.update(.5)
+                assert reveal.revealed_count==0
+                with patch('game.gacha.draw_light',wraps=draw_light) as lights:
+                    draw('ten_lights')
+                    assert len(lights.call_args_list)==10
+                    assert len({call.args[2] for call in lights.call_args_list})==4
+                app.update(.58)
+                assert reveal.revealed_count==3
+                draw('ten_partial')
                 finish()
                 with patch.object(app.art,'sprite',wraps=app.art.sprite) as sprites:
                     draw('ten_results')
@@ -110,7 +120,10 @@ def main():
                 click(602,226)
                 assert app.lobby.reveal and not app.store.pending
                 assert (len(app.store.profile['items']),app.store.profile['gold'])==(20,7000)
-                finish()
+                click(480,125)
+                assert app.lobby.reveal and app.lobby.reveal.ready
+                assert app.lobby.reveal.revealed_count==10
+                draw('ten_skipped')
                 click(480,125)
                 assert app.lobby.reveal is None
                 click(340,417)
@@ -123,7 +136,7 @@ def main():
                 for name,spec in app.art.v6_specs.items():
                     image=app.art.image(name)
                     assert (image.w,image.h)==(spec['width'],spec['height'])
-                print('GACHA SDL PASS: 1/10 pulls, one highest-rarity opening, four light colors, input blocking, NEW acknowledgement, failed-save retry, two viewports')
+                print('GACHA SDL PASS: single/ten draws, four slot light colors, partial reveal, click skip, NEW badge, failed-save retry, two viewports')
             finally:
                 app.audio.close()
     finally:

@@ -14,6 +14,7 @@ from .characters import CHARACTERS
 from .visuals import CHARACTER_ART, REWARD_ART
 from .equipment import bonuses as equipment_bonuses
 from .rewards import settle_run
+from .result_ui import RewardCountup
 from .framework import capture, run, scene_machine
 from .audio import Audio
 from .combat import claw_arc, CLAW_CONTACT_MARGIN
@@ -255,6 +256,7 @@ class App:
         self.ui_clock, self.last_mode = 0., None
         self.saved_result, self.error = False, ''
         self.settlement = None
+        self.result_countup = None
         self.exit_confirm = False
         self.controls_popup = False
         self.audio = Audio(self.store.profile)
@@ -297,6 +299,7 @@ class App:
         self.show_play()
         self.saved_result = False
         self.settlement = None
+        self.result_countup = None
         self.exit_confirm = False
         self.error = ''
         self.keys.clear()
@@ -316,7 +319,7 @@ class App:
         self.keys.clear()
         self.error=''
 
-    def retry_settlement(self):
+    def retry_settlement(self, *, animate=False):
         try:
             self.settlement = self.store.settle(self.world)
             self.saved_result = True
@@ -324,6 +327,9 @@ class App:
         except (OSError,ValueError) as exc:
             self.saved_result = False
             self.error = f'보상 저장 실패: {exc}'
+        self.result_countup=RewardCountup(self.settlement)
+        if not (animate and self.saved_result):
+            self.result_countup.skip()
 
     def save(self):
         try:
@@ -339,6 +345,8 @@ class App:
             self.audio.stop_petting()
         if self.scene=='LOBBY':
             for event in self.lobby.update(dt):self.audio.play(event)
+        if self.scene=='RESULT':
+            self.result_countup.update(dt)
         if self.scene == 'PLAY':
             if self.world.mode == 'PLAYING':
                 self.world.aim = self.world_mouse
@@ -352,7 +360,7 @@ class App:
                 self.settlement = settle_run(self.store.profile,self.world)
                 self.keys.clear()
                 self.show_result()
-                self.retry_settlement()
+                self.retry_settlement(animate=True)
             for event in self.world.events:
                 self.audio.play(event)
             self.world.events.clear()
@@ -505,12 +513,6 @@ class App:
                  alpha=1.,
                  tint=(255,105,90) if impact else None)
         self.protection_shield()
-        if w.character_id=='baby' and w.mode in ('PLAYING','PAUSED','COUNTDOWN'):
-            progress=max(0.,min(1.,w.howl_progress/w.stats['interval']))
-            y=min(600,c.y+54)
-            p.draw_rectangle(c.x-22,y-3,c.x+22,y+4,*FRAME,filled=True)
-            p.draw_rectangle(c.x-20,y-1,c.x+20,y+2,*LINE,filled=True)
-            if progress:p.draw_rectangle(c.x-20,y-1,c.x-20+40*progress,y+2,*ACCENT,filled=True)
         if c.hurt_left:
             age=.65-c.hurt_left
             if age<.3:
@@ -610,29 +612,46 @@ class App:
         self.art.text('이번 산책의 기록',166,555,28,INK)
         p.draw_line(166,526,794,526,*LINE)
         result=self.settlement
+        countup=self.result_countup
+        phase,progress,exp,gold=countup.frame()
         self.cat(214,424,'idle',self.ui_clock,scale=2.)
-        self.art.text(f'{CHARACTERS[result["character_id"]]["name"]}   Lv. {result["level_after"]}',278,468,23,INK)
+        level=result['level_after'] if countup.ready else result['level_before']
+        self.art.text(f'{CHARACTERS[result["character_id"]]["name"]}   Lv. {level}',278,468,23,INK)
         seconds=int(result['survival_time'])
         self.art.text('생존 시간',733,484,15,SECONDARY,True)
         self.art.text(f'{seconds//60:02d}:{seconds%60:02d}',733,444,36,INK,True)
-        if result['level_before']!=result['level_after']:
+        if countup.ready and result['level_before']!=result['level_after']:
             self.art.text(f'Lv. {result["level_before"]} → {result["level_after"]}   스킬 포인트 +{result["skill_points_gained"]}',278,431,16,SECONDARY)
         def number(value):
             return f'{value:,.2f}'.rstrip('0').rstrip('.')
-        exp=result['applied_exp']
-        gold=result['gold_gained']
-        for y,kind,value,percent in ((354,'exp',number(exp),result['exp_percent']),
-                                    (273,'gold',f'{gold:,}',result['gold_percent'])):
+        for y,kind,value,with_bonus in ((354,'exp',number(exp),countup.exp_with_bonus),
+                                        (273,'gold',f'{gold:,}',result['combat_gold'])):
+            raw=result[f'raw_{kind}']
+            percent=result[f'{kind}_percent']
+            show_bonus=phase!='base' and raw and percent>100
+            active=(phase=='base' and raw>0 or phase=='bonus' and show_bonus or
+                    phase=='conversion' and (kind=='exp' or result['converted_gold']>0))
             p.draw_line(166,y+31,794,y+31,*LINE)
             REWARD_ART[kind].draw(self.art,186,y,scale=1.4)
-            self.art.text(f'획득 {kind.upper()}',217,y+6,20,INK)
-            self.art.text(f'생존 배율 ×{percent/100:.2f}',217,y-20,15,SECONDARY)
-            self.art.text(value,695,y,28,INK,True)
-        if result['overflow_exp']:
-            self.art.text(f'만렙 초과 EXP {number(result["overflow_exp"])} → GOLD +{result["converted_gold"]}',480,175,16,INK,True)
-        if self.saved_result:
+            label='획득' if countup.ready else '집계 중'
+            self.art.text(f'{kind.upper()} {label}',217,y+6,20,INK)
+            self.art.text(f'기본 {raw:,}',217,y-20,15,ACCENT if phase=='base' else SECONDARY)
+            if show_bonus:
+                self.art.text(f'생존 ×{percent/100:.2f}  +{number(with_bonus-raw)}',
+                              420,y-20,15,ACCENT if phase=='bonus' else SECONDARY,True)
+            if active:
+                rounded_rect(590,y-24,794,y+22,ROW,radius=6,alpha=.32+.48*(1-progress))
+                p.draw_line(596,y-21,596+192*progress,y-21,*REWARD)
+            self.art.fit_text(value,692,y,180,27,ACCENT if active else INK,True)
+        if result['overflow_exp'] and phase in ('conversion','done'):
+            rounded_rect(166,167,794,212,ROW,radius=6,alpha=.6)
+            self.art.fit_text(f'만렙 초과 EXP {number(result["overflow_exp"])} → GOLD +{result["converted_gold"]:,}',
+                              480,190,598,16,ACCENT if phase=='conversion' else INK,True)
+        if self.saved_result and countup.ready:
             self.button('다시 시작하기',(165,77,455,125),'start',primary=True)
             self.button('로비로',(505,77,795,125),'lobby')
+        elif self.saved_result:
+            self.art.text('클릭하면 최종 결과 보기',480,101,15,SECONDARY,True)
         else:
             self.art.text('보상을 저장하지 못했습니다. 저장 후 이동할 수 있습니다.',480,155,16,ERROR,True)
             self.button('저장 재시도',(335,77,625,125),'retry_save',primary=True)
@@ -843,6 +862,9 @@ class App:
         if self.scene=='RESULT' and action!='retry_save':
             if not self.saved_result:
                 return
+            if action in ('start','lobby') and not self.result_countup.ready:
+                self.result_countup.skip()
+                return
         if isinstance(action,tuple):
             if action[0]=='lobby' and self.scene=='LOBBY':
                 self.lobby.action(self,action[1:])
@@ -891,6 +913,13 @@ class App:
             self.audio.volumes(self.store.profile)
 
     def click(self,x,y):
+        if self.scene=='RESULT' and not self.result_countup.ready:
+            self.result_countup.skip()
+            return
+        if self.scene=='LOBBY' and self.lobby.reveal and not self.lobby.reveal.ready:
+            for event in self.lobby.reveal.skip():
+                self.audio.play(event)
+            return
         if self.scene=='LOBBY' and self.lobby.panel:
             if not lobby_contains(self.lobby.bounds,x,y):
                 self.lobby.close(self)
